@@ -20,8 +20,9 @@
   <div id="loginScreen" class="fixed inset-0 z-50 bg-gradient-to-br from-slate-950 via-blue-950 to-sky-900 flex items-center justify-center p-5">
     <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-6">
       <div class="text-center mb-5">
-        <div class="w-14 h-14 bg-blue-100 text-blue-800 rounded-2xl flex items-center justify-center mx-auto mb-2.5 text-2xl font-bold shadow-inner">
-          🔧
+        <div id="loginLogoWrap" class="w-16 h-16 bg-blue-100 text-blue-800 rounded-2xl flex items-center justify-center mx-auto mb-2.5 text-2xl font-bold shadow-inner overflow-hidden border border-slate-200">
+          <span id="loginLogoFallback">🔧</span>
+          <img id="loginLogoImg" src="" alt="Logo" class="hidden w-full h-full object-contain p-1 bg-white" />
         </div>
         <h1 class="text-lg font-extrabold text-blue-950">CÔNG VIỆC KỸ THUẬT PVKB</h1>
         <p class="text-xs text-slate-500 mt-0.5">Đăng nhập hệ thống điều phối & kỹ thuật</p>
@@ -54,15 +55,18 @@
   <div id="appScreen" class="hidden max-w-2xl mx-auto">
 
     <!-- HEADER GỌN NHẸ -->
-    <header class="sticky top-0 z-30 bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 text-white shadow-xl border-b border-white/10 sm:rounded-b-2xl">
+    <header id="appHeader" class="sticky top-0 z-30 bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 text-white shadow-xl border-b border-white/10 sm:rounded-b-2xl transition-colors duration-300">
       <div class="px-3 py-2.5 flex items-center justify-between gap-1.5">
-        <div class="min-w-0">
-          <h1 id="headerTitle" class="font-extrabold text-sm tracking-wide truncate">🔧 CÔNG VIỆC PVKB</h1>
-          <p class="text-[11px] text-blue-300 truncate" id="taskCounter">Đang đồng bộ...</p>
+        <div class="flex items-center gap-2 min-w-0">
+          <img id="headerLogoImg" src="" alt="Logo" class="hidden w-9 h-9 rounded-xl object-contain bg-white p-0.5 shadow-sm shrink-0 border border-white/30" />
+          <div class="min-w-0">
+            <h1 id="headerTitle" class="font-extrabold text-sm tracking-wide truncate">🔧 CÔNG VIỆC PVKB</h1>
+            <p class="text-[11px] text-white/75 truncate" id="taskCounter">Đang đồng bộ...</p>
+          </div>
         </div>
         <div class="flex items-center gap-1 shrink-0">
           <button onclick="toggleFilterPanel()" id="btnFilterToggle" title="Lọc & Tìm kiếm"
-            class="px-2.5 py-1.5 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg text-xs font-bold flex items-center gap-1 transition">
+            class="px-2 py-1.5 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg text-xs font-bold flex items-center gap-1 transition">
             <span>🔍</span><span class="hidden sm:inline">Lọc</span>
             <span id="filterActiveDot" class="hidden w-1.5 h-1.5 rounded-full bg-amber-400"></span>
           </button>
@@ -70,7 +74,8 @@
           <button id="btnAdminSummary" onclick="openSummaryModal()" title="Tổng hợp & Phân loại" class="admin-only p-1.5 bg-sky-500/90 hover:bg-sky-400 border border-sky-300/30 rounded-lg text-xs transition shadow-sm">📊</button>
           <button id="btnAdminTech" onclick="openTechModal()" title="Nhân viên & Tài khoản" class="admin-only p-1.5 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg text-xs transition">👷</button>
           <button id="btnAdminCust" onclick="openCustomerModal()" title="Danh bạ khách" class="admin-only p-1.5 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg text-xs transition">👥</button>
-          <button onclick="logout()" title="Đăng xuất" class="px-2.5 py-1.5 bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-rose-100 rounded-lg text-[11px] font-semibold transition">Thoát</button>
+          <button id="btnAdminTheme" onclick="openThemeModal()" title="Thay Logo & Đổi màu giao diện" class="admin-only p-1.5 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg text-xs transition">🎨</button>
+          <button onclick="logout()" title="Đăng xuất" class="px-2 py-1.5 bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-rose-100 rounded-lg text-[11px] font-semibold transition">Thoát</button>
         </div>
       </div>
 
@@ -79,43 +84,53 @@
         ⚠️ Chưa đọc được Google Sheet. Nhớ mở <b>Chia sẻ -> Bất kỳ ai có đường liên kết (Người xem)</b>!
       </div>
 
-      <!-- Bảng Tổng Việc + Lọc Trạng Thái -->
+      <!-- Bảng Tổng Việc + Lọc Trạng Thái + Kế Toán Chưa Kiểm -->
       <div id="statusBarRow" class="px-3 pb-2.5">
-        <div class="grid grid-cols-4 gap-1.5">
+        <div id="statusBoxGrid" class="grid grid-cols-5 gap-1">
           <button onclick="selectStatusBox('ALL')" id="box-ALL"
-            class="status-box rounded-xl py-1.5 px-1 text-center transition bg-white text-blue-950 shadow">
-            <div class="text-[10px] font-bold opacity-80">Tổng việc</div>
+            class="status-box rounded-xl py-1.5 px-0.5 text-center transition bg-white text-slate-900 shadow-md">
+            <div class="text-[9.5px] sm:text-[10px] font-bold opacity-80 truncate">Tổng việc</div>
             <div id="sumAll" class="text-base font-black leading-tight">0</div>
           </button>
           <button onclick="selectStatusBox('Chờ làm')" id="box-Chờ làm"
-            class="status-box rounded-xl py-1.5 px-1 text-center transition bg-blue-900/80 text-amber-300 border border-blue-800">
-            <div class="text-[10px] font-bold">⏳ Chờ làm</div>
+            class="status-box rounded-xl py-1.5 px-0.5 text-center transition bg-white/10 text-amber-300 border border-white/10">
+            <div class="text-[9.5px] sm:text-[10px] font-bold truncate">⏳ Chờ làm</div>
             <div id="sumPending" class="text-base font-black leading-tight">0</div>
           </button>
           <button onclick="selectStatusBox('Đang làm')" id="box-Đang làm"
-            class="status-box rounded-xl py-1.5 px-1 text-center transition bg-blue-900/80 text-sky-300 border border-blue-800">
-            <div class="text-[10px] font-bold">🔧 Đang làm</div>
+            class="status-box rounded-xl py-1.5 px-0.5 text-center transition bg-white/10 text-sky-300 border border-white/10">
+            <div class="text-[9.5px] sm:text-[10px] font-bold truncate">🔧 Đang làm</div>
             <div id="sumDoing" class="text-base font-black leading-tight">0</div>
           </button>
           <button onclick="selectStatusBox('Đã xong')" id="box-Đã xong"
-            class="status-box rounded-xl py-1.5 px-1 text-center transition bg-blue-900/80 text-emerald-300 border border-blue-800">
-            <div class="text-[10px] font-bold">✅ Đã xong</div>
+            class="status-box rounded-xl py-1.5 px-0.5 text-center transition bg-white/10 text-emerald-300 border border-white/10">
+            <div class="text-[9.5px] sm:text-[10px] font-bold truncate">✅ Đã xong</div>
             <div id="sumDone" class="text-base font-black leading-tight">0</div>
+          </button>
+          <button onclick="switchMainView('KT_AUDIT')" id="box-KT_UNCHECKED"
+            class="admin-only status-box rounded-xl py-1.5 px-0.5 text-center transition bg-white/10 text-rose-300 border border-white/10">
+            <div class="text-[9.5px] sm:text-[10px] font-bold truncate">🧾 Chưa kiểm</div>
+            <div id="sumKtUnchecked" class="text-base font-black leading-tight">0</div>
           </button>
         </div>
       </div>
 
-      <!-- Thanh chuyển nhanh Danh sách / Gom cụm 5-10km (chỉ Admin) -->
+      <!-- Thanh chuyển nhanh 3 mục: Danh sách / Gom cụm 5-10km / KT chưa kiểm (chỉ Admin) -->
       <div id="viewSwitcherRow" class="admin-only px-3 pb-2">
-        <div class="grid grid-cols-2 gap-1 bg-slate-900/70 p-1 rounded-xl border border-white/10">
+        <div class="grid grid-cols-3 gap-1 bg-slate-900/70 p-1 rounded-xl border border-white/10">
           <button onclick="switchMainView('LIST')" id="viewBtn-LIST"
-            class="py-1 rounded-md text-[11px] font-extrabold bg-white text-blue-950 shadow transition">
-            📋 Danh sách việc
+            class="py-1.5 px-1 rounded-lg text-[11px] font-extrabold bg-white text-blue-950 shadow transition truncate">
+            📋 Danh sách
           </button>
           <button onclick="switchMainView('AREA')" id="viewBtn-AREA"
-            class="py-1 rounded-md text-[11px] font-extrabold text-blue-200 transition flex items-center justify-center gap-1">
-            <span>📍 Gom cụm 5-10km</span>
+            class="py-1.5 px-1 rounded-lg text-[11px] font-extrabold text-blue-200 transition flex items-center justify-center gap-1 truncate">
+            <span>📍 Cụm 5-10km</span>
             <span id="areaBadgeCount" class="px-1.5 rounded-full bg-amber-400 text-blue-950 text-[10px] font-black">0</span>
+          </button>
+          <button onclick="switchMainView('KT_AUDIT')" id="viewBtn-KT_AUDIT"
+            class="py-1.5 px-1 rounded-lg text-[11px] font-extrabold text-rose-200 transition flex items-center justify-center gap-1 truncate">
+            <span>🧾 KT chưa kiểm</span>
+            <span id="ktAuditBadgeCount" class="px-1.5 rounded-full bg-rose-500 text-white text-[10px] font-black">0</span>
           </button>
         </div>
       </div>
@@ -180,6 +195,41 @@
       </div>
 
       <div id="areaClusterList" class="space-y-3"></div>
+    </section>
+
+    <!-- CHẾ ĐỘ 3: MỤC RIÊNG NHỮNG VIỆC KẾ TOÁN CHƯA KIỂM TRA (CHỈ ADMIN/KẾ TOÁN) -->
+    <section id="ktAuditView" class="hidden p-2.5 space-y-3">
+      <div class="bg-gradient-to-br from-rose-700 via-red-600 to-rose-700 text-white rounded-2xl p-3.5 shadow-md space-y-2.5">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="font-extrabold text-sm">🧾 Việc kế toán chưa kiểm tra</div>
+            <div id="ktAuditSubtitle" class="text-[11px] text-rose-100 mt-0.5">Kiểm tra phiếu thu, ảnh phiếu & đối chiếu tiền thu</div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-[10px] font-bold text-rose-100 uppercase">Tổng tiền chưa kiểm</div>
+            <div id="ktAuditTotalMoney" class="text-base font-black leading-tight">0đ</div>
+          </div>
+        </div>
+
+        <!-- Các nút lọc nhanh ngay trong mục Kế toán chưa kiểm -->
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pt-1 border-t border-white/20 text-[11px] font-bold">
+          <button onclick="setKtAuditFilter('ALL')" id="ktChip-ALL" class="kt-chip px-2.5 py-1 rounded-lg bg-white text-rose-800 shadow whitespace-nowrap">Tất cả (0)</button>
+          <button onclick="setKtAuditFilter('DONE_ONLY')" id="ktChip-DONE_ONLY" class="kt-chip px-2.5 py-1 rounded-lg bg-white/15 text-white whitespace-nowrap">✅ Đã xong chưa kiểm (0)</button>
+          <button onclick="setKtAuditFilter('HAS_MONEY')" id="ktChip-HAS_MONEY" class="kt-chip px-2.5 py-1 rounded-lg bg-white/15 text-white whitespace-nowrap">💰 Có tiền thu (0)</button>
+          <button onclick="setKtAuditFilter('NOT_DONE')" id="ktChip-NOT_DONE" class="kt-chip px-2.5 py-1 rounded-lg bg-white/15 text-white whitespace-nowrap">⏳ Chờ / Đang làm (0)</button>
+        </div>
+
+        <!-- Lọc nhanh theo Kỹ thuật & Tìm kiếm riêng cho Kế toán -->
+        <div class="grid grid-cols-2 gap-1.5">
+          <select id="ktAuditTech" onchange="renderKtAuditView()" class="w-full bg-white/15 border border-white/25 text-white text-xs font-semibold rounded-lg px-2 py-1.5 focus:outline-none">
+            <option value="ALL" class="text-slate-900">👤 Tất cả kỹ thuật</option>
+          </select>
+          <input id="ktAuditSearch" oninput="renderKtAuditView()" type="text" placeholder="🔍 Tìm khách, SĐT, ghi chú..."
+            class="w-full bg-white text-slate-800 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none" />
+        </div>
+      </div>
+
+      <div id="ktAuditList" class="space-y-3"></div>
     </section>
 
     <!-- Nút nổi Giao việc mới (chỉ Admin/Điều phối) -->
@@ -462,6 +512,72 @@
     </div>
   </div>
 
+  <!-- MODAL THAY LOGO & TỰ CHỈNH MÀU GIAO DIỆN -->
+  <div id="themeModal" class="fixed inset-0 z-40 bg-black/60 hidden items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-lg rounded-t-2xl sm:rounded-2xl max-h-[90vh] flex flex-col p-4 sm:p-5 shadow-2xl">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-2.5 mb-3">
+        <h2 class="font-extrabold text-slate-900 text-base">🎨 Logo & Màu Giao Diện</h2>
+        <button onclick="closeThemeModal()" class="text-slate-400 text-2xl leading-none px-2">&times;</button>
+      </div>
+
+      <div class="overflow-y-auto space-y-4 flex-1 pr-0.5">
+        <!-- Phần 1: Thay Logo -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-3">
+          <div class="text-xs font-extrabold text-slate-800">🖼️ Logo công ty (hiện ở đầu trang & màn hình đăng nhập)</div>
+          <div class="flex items-center gap-3">
+            <div class="w-16 h-16 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
+              <span id="previewLogoFallback" class="text-2xl">🔧</span>
+              <img id="previewLogoImg" src="" alt="Preview Logo" class="hidden w-full h-full object-contain p-1" />
+            </div>
+            <div class="flex-1 space-y-1.5">
+              <label class="block w-full py-2 px-3 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold text-center cursor-pointer shadow-sm active:scale-[0.99]">
+                📤 Chọn ảnh Logo từ máy
+                <input type="file" accept="image/*" class="hidden" onchange="uploadAppLogo(event)" />
+              </label>
+              <button type="button" onclick="removeAppLogo()" id="btnRemoveLogo"
+                class="hidden w-full py-1.5 px-3 bg-white border border-rose-200 text-rose-600 rounded-xl text-[11px] font-bold hover:bg-rose-50">
+                🗑️ Xóa logo (dùng biểu tượng mặc định)
+              </button>
+            </div>
+          </div>
+          <div id="logoUploadStatus" class="text-[11px] text-blue-700 font-semibold hidden"></div>
+        </div>
+
+        <!-- Phần 2: Bộ màu giao diện dựng sẵn -->
+        <div class="space-y-2">
+          <div class="text-xs font-extrabold text-slate-800">✨ Chọn nhanh bộ màu hiện đại</div>
+          <div id="themePresetGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        </div>
+
+        <!-- Phần 3: Tự pha màu theo ý thích -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
+          <div class="text-xs font-extrabold text-slate-800">🎛️ Hoặc tự chọn màu riêng</div>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-3 py-2 cursor-pointer">
+              <span class="text-xs font-bold text-slate-700">Màu thanh đầu</span>
+              <input id="customHeaderColor" type="color" value="#172554" oninput="previewCustomTheme()"
+                class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent" />
+            </label>
+            <label class="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-3 py-2 cursor-pointer">
+              <span class="text-xs font-bold text-slate-700">Màu nền trang</span>
+              <input id="customBgColor" type="color" value="#e2e8f0" oninput="previewCustomTheme()"
+                class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent" />
+            </label>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <button type="button" onclick="resetDefaultTheme()" class="px-3 py-2 bg-white border border-slate-200 text-slate-600 rounded-xl text-xs font-bold">
+              ↺ Về mặc định
+            </button>
+            <button type="button" id="btnSaveThemeSettings" onclick="saveThemeToCloud()"
+              class="flex-1 py-2.5 bg-blue-700 hover:bg-blue-800 text-white font-extrabold rounded-xl text-xs shadow">
+              💾 Lưu giao diện cho mọi máy
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL PHÓNG TO ẢNH -->
   <div id="imageViewer" onclick="this.classList.add('hidden')" class="fixed inset-0 z-50 bg-black/90 hidden items-center justify-center p-4">
     <img id="viewerImg" src="" class="max-w-full max-h-[90vh] rounded-xl shadow-2xl object-contain" />
@@ -486,6 +602,23 @@
     // =========================================================================
 
     const ADMIN_RECORD_NAME = "__ADMIN_ACCOUNT__";
+    const APP_SETTINGS_RECORD_NAME = "__APP_SETTINGS__";
+
+    const THEME_PRESETS = [
+      { id: "navy", name: "Xanh Navy", header1: "#0f172a", header2: "#172554", bg: "#e2e8f0", btn1: "#2563eb", btn2: "#0ea5e9" },
+      { id: "ocean", name: "Xanh Đại Dương", header1: "#0c4a6e", header2: "#0369a1", bg: "#e0f2fe", btn1: "#0284c7", btn2: "#06b6d4" },
+      { id: "emerald", name: "Xanh Ngọc", header1: "#064e3b", header2: "#0f766e", bg: "#ecfdf5", btn1: "#059669", btn2: "#14b8a6" },
+      { id: "indigo", name: "Tím Công Nghệ", header1: "#1e1b4b", header2: "#3730a3", bg: "#eef2ff", btn1: "#4f46e5", btn2: "#7c3aed" },
+      { id: "crimson", name: "Đỏ Đô PVKB", header1: "#450a0a", header2: "#991b1b", bg: "#fef2f2", btn1: "#dc2626", btn2: "#f59e0b" },
+      { id: "carbon", name: "Đen Tối Giản", header1: "#09090b", header2: "#27272a", bg: "#f4f4f5", btn1: "#18181b", btn2: "#52525b" }
+    ];
+
+    let appSettings = {
+      logoUrl: "",
+      themeId: "navy",
+      headerColor: "#172554",
+      bgColor: "#e2e8f0"
+    };
     const DEFAULT_ADMIN_USER = "ktpvkb";
     const DEFAULT_ADMIN_PASS = "pvkb2026@@@";
     const TECH_DEFAULT_PASS = "pvkb2026";
@@ -575,6 +708,7 @@
     let allTechs = [...DEFAULT_TECHS];
     let currentStatusFilter = "ALL";
     let currentMainView = "LIST";
+    let ktAuditFilter = "ALL";
     let editingTaskId = null;
     let currentSummaryPeriod = "MONTH";
     let userGpsCoords = null;
@@ -753,6 +887,20 @@
             if (t.password && t.password.trim()) adminCreds.password = t.password.trim();
             return;
           }
+          if (name === APP_SETTINGS_RECORD_NAME) {
+            try {
+              if (t.username && t.username.trim().startsWith("{")) {
+                const parsed = JSON.parse(t.username.trim());
+                appSettings = { ...appSettings, ...parsed };
+              }
+              if (t.password !== null && t.password !== undefined) {
+                appSettings.logoUrl = String(t.password || "").trim();
+              }
+              saveLocalAppSettings();
+              applyAppAppearance();
+            } catch (e) {}
+            return;
+          }
 
           const key = name.toLowerCase();
           const existing = techMap.get(key);
@@ -785,12 +933,15 @@
       });
 
       const filterGrid = document.getElementById("filterGrid");
+      const statusBoxGrid = document.getElementById("statusBoxGrid");
       if (admin) {
         document.getElementById("headerTitle").textContent = "🔧 CÔNG VIỆC PVKB";
         filterGrid.className = "grid grid-cols-2 sm:grid-cols-3 gap-1.5";
+        if (statusBoxGrid) statusBoxGrid.className = "grid grid-cols-5 gap-1";
       } else {
         document.getElementById("headerTitle").textContent = `👤 ${currentSession.name}`;
         filterGrid.className = "grid grid-cols-1 gap-1.5";
+        if (statusBoxGrid) statusBoxGrid.className = "grid grid-cols-4 gap-1.5";
         switchMainView("LIST");
       }
     }
@@ -1018,24 +1169,32 @@
 
     // ==================== CHUYỂN CHẾ ĐỘ XEM ====================
     function switchMainView(view) {
-      if (!isAdmin() && view === "AREA") view = "LIST";
+      if (!isAdmin() && view !== "LIST") view = "LIST";
       currentMainView = view;
+      const isList = view === "LIST";
       const isArea = view === "AREA";
+      const isKt = view === "KT_AUDIT";
 
       const listBtn = document.getElementById("viewBtn-LIST");
       const areaBtn = document.getElementById("viewBtn-AREA");
-      if (listBtn && areaBtn) {
-        listBtn.className = isArea
-          ? "py-1 rounded-md text-[11px] font-extrabold text-blue-200 transition"
-          : "py-1 rounded-md text-[11px] font-extrabold bg-white text-blue-950 shadow transition";
+      const ktBtn = document.getElementById("viewBtn-KT_AUDIT");
+      if (listBtn && areaBtn && ktBtn) {
+        listBtn.className = isList
+          ? "py-1.5 px-1 rounded-lg text-[11px] font-extrabold bg-white text-blue-950 shadow transition truncate"
+          : "py-1.5 px-1 rounded-lg text-[11px] font-extrabold text-blue-200 transition truncate";
         areaBtn.className = isArea
-          ? "py-1 rounded-md text-[11px] font-extrabold bg-white text-blue-950 shadow transition flex items-center justify-center gap-1"
-          : "py-1 rounded-md text-[11px] font-extrabold text-blue-200 transition flex items-center justify-center gap-1";
+          ? "py-1.5 px-1 rounded-lg text-[11px] font-extrabold bg-white text-blue-950 shadow transition flex items-center justify-center gap-1 truncate"
+          : "py-1.5 px-1 rounded-lg text-[11px] font-extrabold text-blue-200 transition flex items-center justify-center gap-1 truncate";
+        ktBtn.className = isKt
+          ? "py-1.5 px-1 rounded-lg text-[11px] font-extrabold bg-white text-rose-700 shadow transition flex items-center justify-center gap-1 truncate"
+          : "py-1.5 px-1 rounded-lg text-[11px] font-extrabold text-rose-200 transition flex items-center justify-center gap-1 truncate";
       }
 
-      document.getElementById("statusBarRow").classList.toggle("hidden", isArea);
-      document.getElementById("taskList").classList.toggle("hidden", isArea);
+      document.getElementById("statusBarRow").classList.toggle("hidden", !isList);
+      document.getElementById("taskList").classList.toggle("hidden", !isList);
       document.getElementById("areaView").classList.toggle("hidden", !isArea);
+      const ktViewEl = document.getElementById("ktAuditView");
+      if (ktViewEl) ktViewEl.classList.toggle("hidden", !isKt);
 
       renderCurrentView();
     }
@@ -1046,21 +1205,166 @@
         "ALL": { active: "bg-white text-slate-900 shadow-md", inactive: "bg-white/10 text-slate-200 border border-white/10" },
         "Chờ làm": { active: "bg-amber-400 text-slate-950 shadow-md", inactive: "bg-white/10 text-amber-300 border border-white/10" },
         "Đang làm": { active: "bg-sky-400 text-slate-950 shadow-md", inactive: "bg-white/10 text-sky-300 border border-white/10" },
-        "Đã xong": { active: "bg-emerald-400 text-slate-950 shadow-md", inactive: "bg-white/10 text-emerald-300 border border-white/10" }
+        "Đã xong": { active: "bg-emerald-400 text-slate-950 shadow-md", inactive: "bg-white/10 text-emerald-300 border border-white/10" },
+        "KT_UNCHECKED": { active: "bg-rose-400 text-slate-950 shadow-md", inactive: "bg-white/10 text-rose-300 border border-white/10" }
       };
-      ["ALL", "Chờ làm", "Đang làm", "Đã xong"].forEach(st => {
+      ["ALL", "Chờ làm", "Đang làm", "Đã xong", "KT_UNCHECKED"].forEach(st => {
         const el = document.getElementById("box-" + st);
         if (!el) return;
-        el.className = `status-box rounded-xl py-1.5 px-1 text-center transition ${st === status ? styles[st].active : styles[st].inactive}`;
+        const adminCls = st === "KT_UNCHECKED" ? (isAdmin() ? "admin-only " : "admin-only hidden ") : "";
+        el.className = `${adminCls}status-box rounded-xl py-1.5 px-0.5 text-center transition ${st === status ? styles[st].active : styles[st].inactive}`;
       });
       renderTasks();
     }
 
     function renderCurrentView() {
       renderTasks();
+      const totalUnchecked = allTasks.filter(t => !t.kt_checked).length;
+      const ktBadge = document.getElementById("ktAuditBadgeCount");
+      if (ktBadge) ktBadge.textContent = totalUnchecked;
+
       if (isAdmin() && currentMainView === "AREA") {
         renderAreaClusters();
       }
+      if (isAdmin() && currentMainView === "KT_AUDIT") {
+        renderKtAuditView();
+      }
+    }
+
+    // ==================== MỤC RIÊNG: KẾ TOÁN CHƯA KIỂM TRA ====================
+    function setKtAuditFilter(mode) {
+      ktAuditFilter = mode;
+      document.querySelectorAll(".kt-chip").forEach(btn => {
+        btn.className = "kt-chip px-2.5 py-1 rounded-lg bg-white/15 text-white whitespace-nowrap";
+      });
+      const active = document.getElementById("ktChip-" + mode);
+      if (active) active.className = "kt-chip px-2.5 py-1 rounded-lg bg-white text-rose-800 shadow whitespace-nowrap";
+      renderKtAuditView();
+    }
+
+    function renderKtAuditView() {
+      const techSel = document.getElementById("ktAuditTech");
+      const techVal = techSel ? techSel.value : "ALL";
+      const kw = removeAccents((document.getElementById("ktAuditSearch")?.value || "").trim());
+
+      // Tất cả các việc KT chưa kiểm (lọc theo kỹ thuật & từ khóa trước để tính số chip)
+      const baseUnchecked = allTasks.filter(t => {
+        if (t.kt_checked) return false;
+        const tTech = t.technician || UNASSIGNED_LABEL;
+        if (techVal !== "ALL" && tTech !== techVal) return false;
+        if (kw) {
+          const hay = removeAccents(`${t.customer_name} ${t.customer_phone || ""} ${t.customer_map || ""} ${t.task_type} ${t.note || ""} ${tTech}`);
+          if (!hay.includes(kw)) return false;
+        }
+        return true;
+      });
+
+      const doneUnchecked = baseUnchecked.filter(t => t.status === "Đã xong");
+      const moneyUnchecked = baseUnchecked.filter(t => (Number(t.amount) || 0) > 0);
+      const notDoneUnchecked = baseUnchecked.filter(t => t.status !== "Đã xong");
+
+      // Cập nhật số lượng trên các chip lọc nhanh
+      const cAll = document.getElementById("ktChip-ALL");
+      const cDone = document.getElementById("ktChip-DONE_ONLY");
+      const cMoney = document.getElementById("ktChip-HAS_MONEY");
+      const cNotDone = document.getElementById("ktChip-NOT_DONE");
+      if (cAll) cAll.textContent = `Tất cả (${baseUnchecked.length})`;
+      if (cDone) cDone.textContent = `✅ Đã xong chưa kiểm (${doneUnchecked.length})`;
+      if (cMoney) cMoney.textContent = `💰 Có tiền thu (${moneyUnchecked.length})`;
+      if (cNotDone) cNotDone.textContent = `⏳ Chờ / Đang làm (${notDoneUnchecked.length})`;
+
+      let shownList = baseUnchecked;
+      if (ktAuditFilter === "DONE_ONLY") shownList = doneUnchecked;
+      else if (ktAuditFilter === "HAS_MONEY") shownList = moneyUnchecked;
+      else if (ktAuditFilter === "NOT_DONE") shownList = notDoneUnchecked;
+
+      // Sắp xếp ưu tiên: việc Đã xong lên đầu để kế toán duyệt trước, rồi đến việc có tiền
+      shownList = [...shownList].sort((a, b) => {
+        const aDone = a.status === "Đã xong" ? 0 : 1;
+        const bDone = b.status === "Đã xong" ? 0 : 1;
+        if (aDone !== bDone) return aDone - bDone;
+        return new Date(b.created_at) - new Date(a.created_at);
+      });
+
+      const totalMoney = shownList.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+      document.getElementById("ktAuditTotalMoney").textContent = totalMoney > 0 ? formatMoney(totalMoney) : "0đ";
+      document.getElementById("ktAuditSubtitle").textContent =
+        `Đang hiện ${shownList.length} việc • ${doneUnchecked.length} việc đã xong chờ duyệt phiếu`;
+
+      const container = document.getElementById("ktAuditList");
+      if (shownList.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center border border-emerald-200 shadow-sm">
+            <div class="text-3xl mb-1.5">🎉</div>
+            <div class="font-extrabold text-emerald-800 text-sm">Không còn việc nào chưa kiểm tra!</div>
+            <div class="text-xs text-slate-500 mt-1">Tất cả công việc theo bộ lọc này đã được kế toán duyệt xong.</div>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = shownList.map(t => {
+        const isDone = t.status === "Đã xong";
+        const isDoing = t.status === "Đang làm";
+        const statusBadge = isDone
+          ? `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold text-[10px]">✅ Đã xong</span>`
+          : (isDoing
+            ? `<span class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 font-bold text-[10px]">🔧 Đang làm</span>`
+            : `<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold text-[10px]">⏳ Chờ làm</span>`);
+        const amountVal = Number(t.amount) || 0;
+        const custPhoneClean = normalizePhone(t.customer_phone);
+        const techName = t.technician || UNASSIGNED_LABEL;
+        const hasPhotos = t.photo_site || t.photo_slip;
+
+        return `
+        <div class="bg-white rounded-2xl border-2 ${isDone ? 'border-rose-300' : 'border-slate-200'} shadow-md shadow-slate-900/5 overflow-hidden">
+          <div class="px-3.5 py-2 ${isDone ? 'bg-rose-50/80 border-b border-rose-100' : 'bg-slate-50 border-b border-slate-100'} flex items-center justify-between gap-1.5">
+            <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+              ${statusBadge}
+              <span class="px-2 py-0.5 rounded-md bg-slate-900 text-white font-bold text-[10px]">${escapeHtml(t.task_type)}</span>
+              <span class="text-[11px] font-bold text-slate-700">👤 ${escapeHtml(techName)}</span>
+            </div>
+            <span class="text-[10px] text-slate-500 font-semibold shrink-0">${formatTime(t.created_at)}</span>
+          </div>
+
+          <div class="p-3.5 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="font-extrabold text-slate-900 text-[15px] leading-snug">${escapeHtml(t.customer_name)}</div>
+              ${amountVal > 0 ? `<span class="shrink-0 px-2.5 py-0.5 rounded-lg bg-red-600 text-white shadow-sm text-xs font-extrabold">💰 ${formatMoney(amountVal)}</span>` : `<span class="shrink-0 px-2 py-0.5 rounded-lg bg-slate-100 text-slate-500 text-[10px] font-bold">Không thu tiền</span>`}
+            </div>
+
+            ${t.note ? `<div class="text-xs text-slate-700 bg-slate-50 border border-slate-200 px-2.5 py-1.5 rounded-xl whitespace-pre-line font-medium">📝 ${escapeHtml(t.note)}</div>` : ""}
+
+            <!-- Hiện nhanh ảnh hiện trường & ảnh phiếu để kế toán đối chiếu ngay -->
+            ${hasPhotos ? `
+              <div class="grid grid-cols-2 gap-2 pt-0.5">
+                ${t.photo_site ? `
+                  <div onclick="viewTaskPhoto(${t.id}, 'photo_site')" class="cursor-pointer border border-slate-200 rounded-xl p-1 bg-slate-50 text-center">
+                    <img src="${t.photo_site}" class="w-full h-20 object-cover rounded-lg mb-1" />
+                    <div class="text-[10px] font-bold text-slate-600">💵 Ảnh bill / tiền</div>
+                  </div>` : ""}
+                ${t.photo_slip ? `
+                  <div onclick="viewTaskPhoto(${t.id}, 'photo_slip')" class="cursor-pointer border border-emerald-200 rounded-xl p-1 bg-emerald-50/50 text-center">
+                    <img src="${t.photo_slip}" class="w-full h-20 object-cover rounded-lg mb-1" />
+                    <div class="text-[10px] font-bold text-emerald-800">🧾 Ảnh phiếu thu</div>
+                  </div>` : ""}
+              </div>
+            ` : `<div class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200/70 px-2.5 py-1 rounded-lg">⚠️ Kỹ thuật chưa chụp ảnh phiếu / bill tiền</div>`}
+
+            <!-- Thanh nút duyệt nhanh -->
+            <div class="flex items-center gap-1.5 pt-1">
+              <button type="button" onclick="toggleKtChecked(${t.id}, true)"
+                class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-extrabold rounded-xl text-xs shadow-sm transition">
+                ✅ Tích đã kiểm tra
+              </button>
+              <button type="button" onclick="openEditTaskModal(${t.id})"
+                class="px-3 py-2 bg-slate-100 hover:bg-blue-100 text-slate-700 font-bold rounded-xl text-xs border border-slate-200">
+                ✏️ Sửa
+              </button>
+              ${custPhoneClean ? `<a href="tel:${custPhoneClean}" class="px-3 py-2 bg-blue-50 text-blue-800 font-bold rounded-xl text-xs border border-blue-200">📞</a>` : ""}
+            </div>
+          </div>
+        </div>`;
+      }).join("");
     }
 
     // ==================== GOM CỤM GPS 5 - 10 KM ====================
@@ -1437,6 +1741,18 @@
       if (prevFilter && (prevFilter === "ALL" || prevFilter === UNASSIGNED_LABEL || allTechs.some(t => t.name === prevFilter))) {
         filterSel.value = prevFilter;
       }
+
+      const ktTechSel = document.getElementById("ktAuditTech");
+      if (ktTechSel) {
+        const prevKt = ktTechSel.value || "ALL";
+        ktTechSel.innerHTML =
+          `<option value="ALL" class="text-slate-900">👤 Tất cả kỹ thuật</option>` +
+          `<option value="${UNASSIGNED_LABEL}" class="text-slate-900">⚠️ Chưa phân công</option>` +
+          allTechs.map(t => `<option value="${escapeHtml(t.name)}" class="text-slate-900">${escapeHtml(t.name)}</option>`).join("");
+        if (prevKt === "ALL" || prevKt === UNASSIGNED_LABEL || allTechs.some(t => t.name === prevKt)) {
+          ktTechSel.value = prevKt;
+        }
+      }
     }
 
     function showToast(msg) {
@@ -1770,7 +2086,7 @@
         <div class="px-3.5 pb-3.5 pt-2.5 space-y-2.5 bg-slate-50/60 border-t border-dashed border-slate-200">
           <div class="grid grid-cols-2 gap-2">
             <div class="border border-dashed border-blue-300 rounded-xl p-2 text-center bg-white">
-              <div class="text-[11px] font-bold text-blue-900 mb-1">📷 Ảnh hiện trường</div>
+              <div class="text-[11px] font-bold text-blue-900 mb-1">💵 Chụp bill / tiền</div>
               ${t.photo_site ? `
                 <img src="${t.photo_site}" onclick="viewTaskPhoto(${t.id}, 'photo_site')" class="w-full h-24 object-cover rounded-lg mb-1.5 cursor-pointer border border-blue-100" />
               ` : ""}
@@ -1832,12 +2148,15 @@
       const pendingList = baseFiltered.filter(t => t.status === "Chờ làm");
       const doingList = baseFiltered.filter(t => t.status === "Đang làm");
       const doneList = baseFiltered.filter(t => t.status === "Đã xong");
+      const ktUncheckedList = baseFiltered.filter(t => !t.kt_checked);
       const activeTotal = pendingList.length + doingList.length;
 
       document.getElementById("sumAll").textContent = baseFiltered.length;
       document.getElementById("sumPending").textContent = pendingList.length;
       document.getElementById("sumDoing").textContent = doingList.length;
       document.getElementById("sumDone").textContent = doneList.length;
+      const sumKtEl = document.getElementById("sumKtUnchecked");
+      if (sumKtEl) sumKtEl.textContent = ktUncheckedList.length;
 
       const badge = document.getElementById("areaBadgeCount");
       if (badge) badge.textContent = activeTotal;
@@ -1888,6 +2207,24 @@
             </div>
           </section>
         `).join("");
+      } else if (currentStatusFilter === "KT_UNCHECKED") {
+        if (ktUncheckedList.length === 0) {
+          container.innerHTML = `
+            <div class="bg-white rounded-2xl p-8 text-center border border-emerald-200 shadow-sm">
+              <div class="text-2xl mb-1">✅</div>
+              <div class="font-bold text-emerald-800 text-sm">Tất cả công việc đã được kế toán kiểm tra!</div>
+            </div>`;
+          return;
+        }
+        const uncheckedMoney = ktUncheckedList.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        container.innerHTML = `
+          <section class="space-y-2.5">
+            <div class="flex items-center justify-between px-3 py-1.5 rounded-xl border bg-rose-50 text-rose-900 border-rose-200 text-[11px] font-extrabold">
+              <span>🧾 KẾ TOÁN CHƯA KIỂM TRA (${ktUncheckedList.length} việc)</span>
+              ${uncheckedMoney > 0 ? `<span class="text-red-600">💰 ${formatMoney(uncheckedMoney)}</span>` : ""}
+            </div>
+            <div class="space-y-3.5">${ktUncheckedList.map(renderTaskCard).join("")}</div>
+          </section>`;
       } else {
         const list = currentStatusFilter === "Chờ làm" ? pendingList
                    : (currentStatusFilter === "Đang làm" ? doingList : doneList);
@@ -2158,6 +2495,11 @@
     }
 
     async function toggleKtChecked(taskId, isChecked) {
+      if (!isAdmin()) {
+        showToast("🔒 Chỉ tài khoản Điều phối / Kế toán mới có quyền tích kiểm tra!");
+        renderCurrentView();
+        return;
+      }
       const task = allTasks.find(t => t.id === taskId);
       const prev = task ? !!task.kt_checked : false;
       if (task) task.kt_checked = isChecked;
@@ -2722,6 +3064,244 @@
     function escapeHtml(str) {
       return String(str || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
+
+    // ==================== QUẢN LÝ LOGO & MÀU GIAO DIỆN ====================
+    function loadLocalAppSettings() {
+      try {
+        const raw = localStorage.getItem("pvkb_app_settings");
+        if (raw) appSettings = { ...appSettings, ...JSON.parse(raw) };
+      } catch (e) {}
+      applyAppAppearance();
+    }
+
+    function saveLocalAppSettings() {
+      try {
+        localStorage.setItem("pvkb_app_settings", JSON.stringify(appSettings));
+      } catch (e) {}
+    }
+
+    function darkenHex(hex, percent = 22) {
+      const m = String(hex || "").replace("#", "");
+      if (m.length !== 6) return "#0f172a";
+      const r = Math.max(0, Math.round(parseInt(m.slice(0, 2), 16) * (1 - percent / 100)));
+      const g = Math.max(0, Math.round(parseInt(m.slice(2, 4), 16) * (1 - percent / 100)));
+      const b = Math.max(0, Math.round(parseInt(m.slice(4, 6), 16) * (1 - percent / 100)));
+      return `#${[r, g, b].map(x => x.toString(16).padStart(2, "0")).join("")}`;
+    }
+
+    function applyAppAppearance() {
+      const preset = THEME_PRESETS.find(p => p.id === appSettings.themeId);
+      const h1 = preset ? preset.header1 : darkenHex(appSettings.headerColor, 28);
+      const h2 = preset ? preset.header2 : (appSettings.headerColor || "#172554");
+      const bg = preset ? preset.bg : (appSettings.bgColor || "#e2e8f0");
+      const b1 = preset ? preset.btn1 : (appSettings.headerColor || "#2563eb");
+      const b2 = preset ? preset.btn2 : darkenHex(appSettings.headerColor, -15);
+
+      document.body.style.background = `linear-gradient(180deg, ${bg} 0%, #f8fafc 100%)`;
+
+      const headerEl = document.getElementById("appHeader");
+      if (headerEl) headerEl.style.background = `linear-gradient(135deg, ${h1} 0%, ${h2} 55%, ${h1} 100%)`;
+
+      const loginEl = document.getElementById("loginScreen");
+      if (loginEl) loginEl.style.background = `linear-gradient(135deg, ${h1} 0%, ${h2} 100%)`;
+
+      const fab = document.getElementById("btnFloatingNewTask");
+      if (fab) fab.style.background = `linear-gradient(90deg, ${b1} 0%, ${b2} 100%)`;
+
+      const filterPanel = document.getElementById("filterPanel");
+      if (filterPanel) filterPanel.style.backgroundColor = h1;
+
+      // Logo ở Header & Màn hình đăng nhập
+      const logoUrl = (appSettings.logoUrl || "").trim();
+      const headerLogo = document.getElementById("headerLogoImg");
+      const loginLogo = document.getElementById("loginLogoImg");
+      const loginFallback = document.getElementById("loginLogoFallback");
+      const previewLogo = document.getElementById("previewLogoImg");
+      const previewFallback = document.getElementById("previewLogoFallback");
+      const btnRemoveLogo = document.getElementById("btnRemoveLogo");
+
+      if (logoUrl) {
+        if (headerLogo) { headerLogo.src = logoUrl; headerLogo.classList.remove("hidden"); }
+        if (loginLogo) { loginLogo.src = logoUrl; loginLogo.classList.remove("hidden"); }
+        if (loginFallback) loginFallback.classList.add("hidden");
+        if (previewLogo) { previewLogo.src = logoUrl; previewLogo.classList.remove("hidden"); }
+        if (previewFallback) previewFallback.classList.add("hidden");
+        if (btnRemoveLogo) btnRemoveLogo.classList.remove("hidden");
+      } else {
+        if (headerLogo) headerLogo.classList.add("hidden");
+        if (loginLogo) loginLogo.classList.add("hidden");
+        if (loginFallback) loginFallback.classList.remove("hidden");
+        if (previewLogo) previewLogo.classList.add("hidden");
+        if (previewFallback) previewFallback.classList.remove("hidden");
+        if (btnRemoveLogo) btnRemoveLogo.classList.add("hidden");
+      }
+    }
+
+    function openThemeModal() {
+      renderThemePresetGrid();
+      document.getElementById("customHeaderColor").value = appSettings.headerColor || "#172554";
+      document.getElementById("customBgColor").value = appSettings.bgColor || "#e2e8f0";
+      document.getElementById("logoUploadStatus").classList.add("hidden");
+      applyAppAppearance();
+      document.getElementById("themeModal").classList.remove("hidden");
+      document.getElementById("themeModal").classList.add("flex");
+    }
+
+    function closeThemeModal() {
+      document.getElementById("themeModal").classList.add("hidden");
+      document.getElementById("themeModal").classList.remove("flex");
+    }
+
+    function renderThemePresetGrid() {
+      const box = document.getElementById("themePresetGrid");
+      box.innerHTML = THEME_PRESETS.map(p => {
+        const active = appSettings.themeId === p.id;
+        return `
+        <button type="button" onclick="selectThemePreset('${p.id}')"
+          class="p-2.5 rounded-xl border-2 text-left transition ${active ? 'border-blue-600 bg-blue-50/70 shadow-sm' : 'border-slate-200 bg-white hover:border-slate-300'}">
+          <div class="h-6 w-full rounded-lg mb-1.5 shadow-inner" style="background: linear-gradient(90deg, ${p.header1}, ${p.header2});"></div>
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-extrabold text-slate-800 truncate">${escapeHtml(p.name)}</span>
+            ${active ? `<span class="text-[10px] text-blue-700 font-black">✓</span>` : ""}
+          </div>
+        </button>`;
+      }).join("");
+    }
+
+    function selectThemePreset(presetId) {
+      const p = THEME_PRESETS.find(x => x.id === presetId);
+      if (!p) return;
+      appSettings.themeId = p.id;
+      appSettings.headerColor = p.header2;
+      appSettings.bgColor = p.bg;
+      document.getElementById("customHeaderColor").value = p.header2;
+      document.getElementById("customBgColor").value = p.bg;
+      saveLocalAppSettings();
+      applyAppAppearance();
+      renderThemePresetGrid();
+    }
+
+    function previewCustomTheme() {
+      appSettings.themeId = "custom";
+      appSettings.headerColor = document.getElementById("customHeaderColor").value;
+      appSettings.bgColor = document.getElementById("customBgColor").value;
+      saveLocalAppSettings();
+      applyAppAppearance();
+      renderThemePresetGrid();
+    }
+
+    function resetDefaultTheme() {
+      selectThemePreset("navy");
+      showToast("Đã đặt về màu Xanh Navy mặc định (bấm Lưu để đồng bộ)");
+    }
+
+    function resizeLogoImage(file, maxSize = 400) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            let w = img.width, h = img.height;
+            if (w > maxSize || h > maxSize) {
+              if (w >= h) { h = Math.round((h * maxSize) / w); w = maxSize; }
+              else { w = Math.round((w * maxSize) / h); h = maxSize; }
+            }
+            canvas.width = w; canvas.height = h;
+            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+            canvas.toBlob((blob) => resolve(blob), "image/png", 0.92);
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadAppLogo(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const st = document.getElementById("logoUploadStatus");
+      st.textContent = "⏳ Đang tải logo lên hệ thống...";
+      st.classList.remove("hidden");
+
+      try {
+        const blob = await resizeLogoImage(file, 400);
+        const fileName = `app_logo_${Date.now()}.png`;
+        const { error: upErr } = await sb.storage
+          .from("task-photos")
+          .upload(fileName, blob, { contentType: "image/png", upsert: true });
+        if (upErr) throw upErr;
+
+        const { data: urlData } = sb.storage.from("task-photos").getPublicUrl(fileName);
+        appSettings.logoUrl = urlData.publicUrl;
+        saveLocalAppSettings();
+        applyAppAppearance();
+        await saveThemeToCloud(true);
+        st.textContent = "✅ Đã cập nhật logo mới cho toàn hệ thống!";
+      } catch (err) {
+        st.textContent = "❌ Lỗi tải logo: " + err.message;
+      }
+    }
+
+    async function removeAppLogo() {
+      if (!confirm("Xóa logo hiện tại và dùng biểu tượng mặc định?")) return;
+      appSettings.logoUrl = "";
+      saveLocalAppSettings();
+      applyAppAppearance();
+      await saveThemeToCloud(true);
+      showToast("Đã xóa logo!");
+    }
+
+    async function saveThemeToCloud(silent = false) {
+      const btn = document.getElementById("btnSaveThemeSettings");
+      if (btn && !silent) { btn.disabled = true; btn.textContent = "Đang lưu..."; }
+
+      const themeJson = JSON.stringify({
+        themeId: appSettings.themeId,
+        headerColor: appSettings.headerColor,
+        bgColor: appSettings.bgColor
+      });
+
+      const { error } = await sb.from("technicians").upsert(
+        {
+          name: APP_SETTINGS_RECORD_NAME,
+          phone: "",
+          username: themeJson,
+          password: appSettings.logoUrl || ""
+        },
+        { onConflict: "name" }
+      );
+
+      if (btn && !silent) { btn.disabled = false; btn.textContent = "💾 Lưu giao diện cho mọi máy"; }
+
+      if (error) {
+        if (!silent) alert("Lỗi lưu giao diện: " + error.message);
+      } else {
+        saveLocalAppSettings();
+        if (!silent) showToast("✅ Đã lưu màu giao diện cho toàn hệ thống!");
+      }
+    }
+
+    // Tự tải logo & màu ngay cả khi đang ở màn hình đăng nhập
+    async function syncPublicAppearance() {
+      try {
+        const { data } = await sb.from("technicians").select("username, password").eq("name", APP_SETTINGS_RECORD_NAME).maybeSingle();
+        if (data) {
+          if (data.username && data.username.trim().startsWith("{")) {
+            appSettings = { ...appSettings, ...JSON.parse(data.username.trim()) };
+          }
+          if (data.password !== null && data.password !== undefined) {
+            appSettings.logoUrl = String(data.password || "").trim();
+          }
+          saveLocalAppSettings();
+          applyAppAppearance();
+        }
+      } catch (e) {}
+    }
+
+    loadLocalAppSettings();
+    syncPublicAppearance();
+
 
     initTaskTypeDropdown();
     renderTypeFilterDropdown();
