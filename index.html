@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Giao Việc Kỹ Thuật - PVKB</title>
+  <title>Công Việc Kỹ Thuật - PVKB</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -21,7 +21,7 @@
         <div class="w-16 h-16 bg-blue-100 text-blue-800 rounded-2xl flex items-center justify-center mx-auto mb-3 text-3xl font-bold shadow-inner">
           🔧
         </div>
-        <h1 class="text-xl font-extrabold text-blue-950">GIAO VIỆC KỸ THUẬT</h1>
+        <h1 class="text-xl font-extrabold text-blue-950">CÔNG VIỆC KỸ THUẬT</h1>
         <p class="text-xs text-slate-500 mt-1">Đăng nhập hệ thống nội bộ PVKB</p>
       </div>
       <form id="loginForm" class="space-y-4">
@@ -46,30 +46,33 @@
 
   <!-- GIAO DIỆN CHÍNH -->
   <div id="appScreen" class="hidden max-w-2xl mx-auto">
-    <!-- Header -->
     <header class="sticky top-0 z-30 bg-blue-950 text-white px-4 py-3 shadow-md">
-      <div class="flex items-center justify-between">
-        <div>
-          <h1 class="font-extrabold text-base tracking-wide">🔧 GIAO VIỆC KỸ THUẬT</h1>
-          <p class="text-[11px] text-blue-200" id="taskCounter">Đang tải dữ liệu...</p>
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h1 class="font-extrabold text-base tracking-wide truncate">🔧 CÔNG VIỆC PVKB</h1>
+          <p class="text-[11px] text-blue-200 truncate" id="taskCounter">Đang tải dữ liệu...</p>
         </div>
-        <div class="flex items-center gap-2">
-          <button onclick="loadData()" title="Làm mới" class="p-2 bg-blue-800 rounded-lg active:bg-blue-700 text-sm">🔄</button>
-          <button onclick="openCustomerModal()" title="Danh bạ khách" class="px-2.5 py-2 bg-blue-800 rounded-lg active:bg-blue-700 text-xs font-semibold">👥 Khách</button>
-          <button onclick="logout()" title="Đăng xuất" class="px-2.5 py-2 bg-blue-900 border border-blue-700 rounded-lg text-xs">Thoát</button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="loadData()" title="Làm mới" class="p-2 bg-blue-800 rounded-lg active:bg-blue-700 text-xs">🔄</button>
+          <button onclick="openTechModal()" title="Nhân viên" class="px-2 py-2 bg-blue-800 rounded-lg active:bg-blue-700 text-xs font-semibold">👷 NV</button>
+          <button onclick="openCustomerModal()" title="Danh bạ khách" class="px-2 py-2 bg-blue-800 rounded-lg active:bg-blue-700 text-xs font-semibold">👥 Khách</button>
+          <button onclick="logout()" title="Đăng xuất" class="px-2 py-2 bg-blue-900 border border-blue-700 rounded-lg text-xs">Thoát</button>
         </div>
       </div>
 
-      <!-- Bộ lọc nhân viên & tìm kiếm -->
-      <div class="mt-3 flex gap-2">
-        <select id="filterTech" onchange="renderTasks()" class="flex-1 bg-blue-900 text-white text-sm rounded-lg px-3 py-2 border border-blue-700 focus:outline-none">
+      <!-- Cảnh báo nếu Sheet chưa mở quyền xem -->
+      <div id="sheetWarning" class="hidden mt-2 bg-amber-500/20 border border-amber-400/50 text-amber-100 text-[11px] px-2.5 py-1.5 rounded-lg">
+        ⚠️ Chưa đọc được Google Sheet. Bạn nhớ mở <b>Chia sẻ -> Bất kỳ ai có đường liên kết (Người xem)</b> nhé!
+      </div>
+
+      <div class="mt-2.5 flex gap-2">
+        <select id="filterTech" onchange="renderTasks()" class="flex-1 bg-blue-900 text-white text-sm rounded-lg px-2.5 py-2 border border-blue-700 focus:outline-none">
           <option value="ALL">👤 Tất cả kỹ thuật</option>
         </select>
         <input id="searchInput" oninput="renderTasks()" type="text" placeholder="🔍 Tìm khách, SĐT..."
           class="flex-1 bg-white text-slate-800 text-sm rounded-lg px-3 py-2 focus:outline-none" />
       </div>
 
-      <!-- Tab trạng thái -->
       <div class="mt-2.5 flex gap-1.5 overflow-x-auto no-scrollbar text-xs font-bold">
         <button onclick="setStatusFilter('ALL')" id="tab-ALL" class="tab-btn px-3 py-1.5 rounded-full bg-white text-blue-950 whitespace-nowrap">Tất cả</button>
         <button onclick="setStatusFilter('Chờ làm')" id="tab-Chờ làm" class="tab-btn px-3 py-1.5 rounded-full bg-blue-900 text-blue-200 whitespace-nowrap">⏳ Chờ làm</button>
@@ -78,10 +81,8 @@
       </div>
     </header>
 
-    <!-- Danh sách công việc -->
     <main id="taskList" class="p-3 space-y-3"></main>
 
-    <!-- Nút nổi Giao việc mới -->
     <button onclick="openNewTaskModal()"
       class="fixed bottom-5 right-5 z-30 bg-blue-700 hover:bg-blue-800 active:scale-95 text-white font-bold px-5 py-3.5 rounded-full shadow-xl flex items-center gap-2 text-sm border-2 border-blue-300">
       <span class="text-lg leading-none">＋</span> GIAO VIỆC MỚI
@@ -95,36 +96,77 @@
         <h2 class="font-extrabold text-blue-950 text-lg">➕ Giao Việc Mới</h2>
         <button onclick="closeNewTaskModal()" class="text-slate-400 text-2xl leading-none px-2">&times;</button>
       </div>
+
       <form id="newTaskForm" class="space-y-3.5">
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-blue-900 mb-1">Loại công việc *</label>
             <select id="taskType" required class="w-full p-2.5 rounded-xl border border-blue-200 bg-blue-50/40 text-sm font-medium"></select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-blue-900 mb-1">Kỹ thuật nhận *</label>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-bold text-blue-900">Kỹ thuật nhận *</label>
+              <button type="button" onclick="toggleQuickTech()"
+                class="text-[11px] font-bold text-blue-700 bg-blue-100 hover:bg-blue-200 px-2 py-0.5 rounded-md">
+                + Thêm NV
+              </button>
+            </div>
             <select id="taskTech" required class="w-full p-2.5 rounded-xl border border-blue-200 bg-blue-50/40 text-sm font-medium"></select>
           </div>
         </div>
 
-        <!-- Tên khách có tự động gợi ý -->
+        <!-- Khung thêm nhanh nhân viên mới -->
+        <div id="quickTechBox" class="hidden bg-blue-50 border border-blue-200 rounded-xl p-3 space-y-2">
+          <div class="text-xs font-extrabold text-blue-950">👷 Thêm nhân viên mới</div>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="newTechName" type="text" placeholder="Họ tên nhân viên *" class="p-2 rounded-lg border border-blue-200 bg-white text-sm" />
+            <input id="newTechPhone" type="tel" placeholder="Số điện thoại" class="p-2 rounded-lg border border-blue-200 bg-white text-sm" />
+          </div>
+          <div class="flex gap-2 justify-end">
+            <button type="button" onclick="toggleQuickTech()" class="px-3 py-1.5 text-xs font-bold text-slate-600 bg-white rounded-lg border">Hủy</button>
+            <button type="button" onclick="saveQuickTech()" class="px-3 py-1.5 text-xs font-bold text-white bg-blue-700 rounded-lg">Lưu & Chọn NV</button>
+          </div>
+        </div>
+
+        <!-- Tên khách hàng + Nút thêm nhanh khách mới -->
         <div class="relative">
-          <label class="block text-xs font-bold text-blue-900 mb-1">Tên khách hàng / Công ty *</label>
-          <input id="custName" type="text" required autocomplete="off" placeholder="Gõ tên để tự hiện SĐT & định vị..."
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-bold text-blue-900">Tên khách hàng / Công ty *</label>
+            <button type="button" onclick="toggleQuickCust()"
+              class="text-[11px] font-bold text-blue-700 bg-blue-100 hover:bg-blue-200 px-2 py-0.5 rounded-md">
+              + Thêm khách mới
+            </button>
+          </div>
+          <input id="custName" type="text" required autocomplete="off" placeholder="Gõ tên hoặc SĐT để tự nhảy định vị..."
             oninput="showCustomerSuggestions()" onfocus="showCustomerSuggestions()"
             class="w-full p-2.5 rounded-xl border border-blue-300 focus:ring-2 focus:ring-blue-600 text-sm" />
-          <div id="custSuggestions" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-blue-200 rounded-xl shadow-xl max-h-48 overflow-y-auto z-50"></div>
+          <div id="custSuggestions" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-blue-200 rounded-xl shadow-xl max-h-56 overflow-y-auto z-50"></div>
+        </div>
+
+        <!-- Khung thêm nhanh khách hàng mới -->
+        <div id="quickCustBox" class="hidden bg-sky-50 border border-sky-200 rounded-xl p-3 space-y-2">
+          <div class="text-xs font-extrabold text-blue-950">👥 Thêm khách hàng mới vào danh bạ</div>
+          <input id="newCustName" type="text" placeholder="Tên khách hàng / Công ty *" class="w-full p-2 rounded-lg border border-blue-200 bg-white text-sm" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="newCustPhone" type="tel" placeholder="Số điện thoại" class="p-2 rounded-lg border border-blue-200 bg-white text-sm" />
+            <input id="newCustMap" type="text" placeholder="Định vị (Link Maps / Mã)" class="p-2 rounded-lg border border-blue-200 bg-white text-sm" />
+          </div>
+          <input id="newCustAddress" type="text" placeholder="Địa chỉ chi tiết (nếu có)" class="w-full p-2 rounded-lg border border-blue-200 bg-white text-sm" />
+          <div class="flex gap-2 justify-end">
+            <button type="button" onclick="toggleQuickCust()" class="px-3 py-1.5 text-xs font-bold text-slate-600 bg-white rounded-lg border">Hủy</button>
+            <button type="button" onclick="saveQuickCustomer()" class="px-3 py-1.5 text-xs font-bold text-white bg-blue-700 rounded-lg">Lưu & Chọn khách</button>
+          </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-blue-900 mb-1">Số điện thoại</label>
+            <label class="block text-xs font-bold text-blue-900 mb-1">Số điện thoại khách</label>
             <input id="custPhone" type="tel" placeholder="09xx..."
               class="w-full p-2.5 rounded-xl border border-blue-200 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-blue-900 mb-1">Link định vị (Google Maps)</label>
-            <input id="custMap" type="text" placeholder="Dán link Maps hoặc bỏ trống"
+            <label class="block text-xs font-bold text-blue-900 mb-1">Định vị (Link Maps / Mã)</label>
+            <input id="custMap" type="text" placeholder="Tự điền hoặc dán Maps"
               class="w-full p-2.5 rounded-xl border border-blue-200 text-sm" />
           </div>
         </div>
@@ -149,6 +191,29 @@
     </div>
   </div>
 
+  <!-- MODAL GỬI TIN NHẮN CHO KỸ THUẬT SAU KHI GIAO VIỆC -->
+  <div id="notifyModal" class="fixed inset-0 z-50 bg-black/60 hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl p-5 shadow-2xl space-y-4">
+      <div class="text-center">
+        <div class="text-3xl mb-1">✅</div>
+        <h3 class="font-extrabold text-blue-950 text-base">Đã lưu công việc!</h3>
+        <p class="text-xs text-slate-500 mt-1">Bấm nút bên dưới để báo ngay cho <b id="notifyTechName" class="text-blue-900"></b>:</p>
+      </div>
+      <div id="notifyPreview" class="bg-blue-50 border border-blue-100 rounded-xl p-3 text-xs text-slate-700 whitespace-pre-line max-h-40 overflow-y-auto"></div>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btnNotifyZalo" class="py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-sm shadow">
+          💬 Gửi Zalo
+        </button>
+        <button id="btnNotifySms" class="py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm shadow">
+          📩 Gửi SMS
+        </button>
+      </div>
+      <button onclick="closeNotifyModal()" class="w-full py-2.5 bg-slate-100 text-slate-600 font-bold rounded-xl text-xs">
+        Đóng lại
+      </button>
+    </div>
+  </div>
+
   <!-- MODAL DANH BẠ KHÁCH HÀNG -->
   <div id="customerModal" class="fixed inset-0 z-40 bg-black/60 hidden items-end sm:items-center justify-center">
     <div class="bg-white w-full max-w-lg rounded-t-2xl sm:rounded-2xl max-h-[88vh] flex flex-col p-5 shadow-2xl">
@@ -156,8 +221,31 @@
         <h2 class="font-extrabold text-blue-950 text-lg">👥 Danh Bạ Khách Hàng</h2>
         <button onclick="closeCustomerModal()" class="text-slate-400 text-2xl leading-none px-2">&times;</button>
       </div>
-      <p class="text-xs text-slate-500 mb-3">Khách mới sẽ tự động lưu vào đây mỗi khi bạn giao việc.</p>
+      <input id="custModalSearch" oninput="renderCustomerModalList()" type="text" placeholder="🔍 Gõ tên hoặc SĐT để tìm khách..."
+        class="w-full mb-2 px-3 py-2 rounded-xl border border-blue-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      <p id="custModalStats" class="text-[11px] text-slate-500 mb-2"></p>
       <div id="customerList" class="overflow-y-auto space-y-2 flex-1 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- MODAL QUẢN LÝ NHÂN VIÊN -->
+  <div id="techModal" class="fixed inset-0 z-40 bg-black/60 hidden items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-lg rounded-t-2xl sm:rounded-2xl max-h-[88vh] flex flex-col p-5 shadow-2xl">
+      <div class="flex justify-between items-center border-b border-blue-100 pb-3 mb-3">
+        <h2 class="font-extrabold text-blue-950 text-lg">👷 Danh Sách Nhân Viên</h2>
+        <button onclick="closeTechModal()" class="text-slate-400 text-2xl leading-none px-2">&times;</button>
+      </div>
+      <div class="bg-blue-50 border border-blue-100 rounded-xl p-3 mb-3 space-y-2">
+        <div class="text-xs font-bold text-blue-900">Thêm mới hoặc cập nhật SĐT nhân viên:</div>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="modalTechName" type="text" placeholder="Họ tên nhân viên" class="p-2 rounded-lg border border-blue-200 bg-white text-sm" />
+          <input id="modalTechPhone" type="tel" placeholder="Số điện thoại" class="p-2 rounded-lg border border-blue-200 bg-white text-sm" />
+        </div>
+        <button onclick="addTechFromModal()" class="w-full py-2 bg-blue-700 text-white font-bold rounded-lg text-xs">
+          + Lưu nhân viên
+        </button>
+      </div>
+      <div id="techList" class="overflow-y-auto space-y-2 flex-1 pr-1"></div>
     </div>
   </div>
 
@@ -166,15 +254,22 @@
     <img id="viewerImg" src="" class="max-w-full max-h-[90vh] rounded-xl shadow-2xl object-contain" />
   </div>
 
-  <!-- THÔNG BÁO NHANH (TOAST) -->
-  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg hidden"></div>
+  <!-- THÔNG BÁO NHANH -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg hidden text-center max-w-[90vw]"></div>
 
   <script>
     // =========================================================================
-    // DÁN 2 MÃ SUPABASE CỦA BẠN VÀO ĐÂY (GIỮ NGUYÊN DẤU NGOẶC KÉP)
+    // 1. DÁN 2 MÃ SUPABASE CỦA BẠN VÀO ĐÂY (GIỮ NGUYÊN DẤU NGOẶC KÉP)
     // =========================================================================
-    const SUPABASE_URL = "https://kfujfehuoynrjdalwtzd.supabase.co/rest/v1/";
-    const SUPABASE_KEY = "sb_publishable_3ZyaGjrqecvgmPt2jJQVLg_m4LBmXpZ";
+    const SUPABASE_URL = "DAN_URL_SUPABASE_VAO_DAY";
+    const SUPABASE_KEY = "DAN_KEY_SUPABASE_VAO_DAY";
+
+    // =========================================================================
+    // 2. LINK GOOGLE SHEET DATA KHÁCH & NHÂN VIÊN (ĐÃ GẮN SẴN)
+    // =========================================================================
+    const GOOGLE_SHEET_URL = "https://docs.google.com/spreadsheets/d/1EG-v3zNINIbABvfuTmQxvuzkCLcUp04NzS3J2Cojlyo/edit?gid=0#gid=0";
+    const SHEET_TAB_TECH = "tennhavien";
+    const SHEET_TAB_CUST = "datakh";
     // =========================================================================
 
     const AUTH_USER = "ktpvkb";
@@ -187,29 +282,101 @@
       "Hỗ trợ sau bán", "ĐÒI NỢ", "Sửa máy tính", "Sửa máy in", "SC Máy photocopy DV"
     ];
 
-    const TECHNICIANS = [
-      "Tạ Đình Vũ", "Đinh Thanh Bình", "Nguyễn Văn Hoàn", "Nguyễn Tất Dương",
-      "Nguyễn Thị Hoa", "Trần Ngọc Huyền", "Nguyễn Thế Tài", "Nguyễn Thị Duyên", "Trần Quang Lộc"
+    const DEFAULT_TECHS = [
+      { name: "Tạ Đình Vũ", phone: "0888995686" },
+      { name: "Đinh Thanh Bình", phone: "" },
+      { name: "Nguyễn Văn Hoàn", phone: "" },
+      { name: "Nguyễn Tất Dương", phone: "0868958500" },
+      { name: "Nguyễn Thị Hoa", phone: "" },
+      { name: "Trần Ngọc Huyền", phone: "" },
+      { name: "Nguyễn Thế Tài", phone: "" },
+      { name: "Vũ Kim Tình", phone: "" },
+      { name: "Trần Quang Lộc", phone: "" },
+      { name: "Nguyễn Thị Duyên", phone: "" }
     ];
 
     let sb = null;
     let allTasks = [];
     let allCustomers = [];
+    let allTechs = [...DEFAULT_TECHS];
     let currentStatusFilter = "ALL";
 
-    // Khởi tạo dropdown
-    function initDropdowns() {
-      const typeSel = document.getElementById("taskType");
-      const techSel = document.getElementById("taskTech");
-      const filterSel = document.getElementById("filterTech");
-
-      typeSel.innerHTML = TASK_TYPES.map(t => `<option value="${t}">${t}</option>`).join("");
-      techSel.innerHTML = TECHNICIANS.map(t => `<option value="${t}">${t}</option>`).join("");
-      filterSel.innerHTML = `<option value="ALL">👤 Tất cả kỹ thuật</option>` +
-        TECHNICIANS.map(t => `<option value="${t}">${t}</option>`).join("");
+    function normalizePhone(p) {
+      let s = String(p || "").trim();
+      if (/^[35789]\d{8}$/.test(s)) s = "0" + s;
+      return s;
     }
 
-    // Đăng nhập
+    function removeAccents(str) {
+      return String(str || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d").replace(/Đ/g, "D")
+        .toLowerCase();
+    }
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [], cell = "", inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i], next = text[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { cell += '"'; i++; }
+          else if (ch === '"') { inQuotes = false; }
+          else { cell += ch; }
+        } else {
+          if (ch === '"') { inQuotes = true; }
+          else if (ch === ',') { row.push(cell.trim()); cell = ""; }
+          else if (ch === '\r' && next === '\n') { row.push(cell.trim()); rows.push(row); row = []; cell = ""; i++; }
+          else if (ch === '\n' || ch === '\r') { row.push(cell.trim()); rows.push(row); row = []; cell = ""; }
+          else { cell += ch; }
+        }
+      }
+      if (cell.length > 0 || row.length > 0) { row.push(cell.trim()); rows.push(row); }
+      return rows;
+    }
+
+    function extractSheetId(url) {
+      const m = String(url || "").match(/\/d\/([a-zA-Z0-9-_]+)/);
+      return m ? m[1] : "";
+    }
+
+    async function fetchSheetCSV(tabName) {
+      const id = extractSheetId(GOOGLE_SHEET_URL);
+      if (!id) return null;
+      try {
+        const url = `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tabName)}`;
+        const res = await fetch(url);
+        if (!res.ok) return null;
+        const txt = await res.text();
+        if (txt.trim().startsWith("<!DOCTYPE") || txt.trim().startsWith("<html")) return "PRIVATE";
+        return parseCSV(txt);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function initTaskTypeDropdown() {
+      document.getElementById("taskType").innerHTML = TASK_TYPES.map(t => `<option value="${t}">${t}</option>`).join("");
+    }
+
+    function renderTechDropdowns(selectedName = null) {
+      const techSel = document.getElementById("taskTech");
+      const filterSel = document.getElementById("filterTech");
+      const prevTaskTech = selectedName || techSel.value;
+      const prevFilter = filterSel.value || "ALL";
+
+      techSel.innerHTML = allTechs.map(t =>
+        `<option value="${escapeHtml(t.name)}">${escapeHtml(t.name)}${t.phone ? " (" + escapeHtml(t.phone) + ")" : ""}</option>`
+      ).join("");
+
+      filterSel.innerHTML = `<option value="ALL">👤 Tất cả kỹ thuật</option>` +
+        allTechs.map(t => `<option value="${escapeHtml(t.name)}">${escapeHtml(t.name)}</option>`).join("");
+
+      if (prevTaskTech && allTechs.some(t => t.name === prevTaskTech)) techSel.value = prevTaskTech;
+      if (prevFilter && (prevFilter === "ALL" || allTechs.some(t => t.name === prevFilter))) filterSel.value = prevFilter;
+    }
+
     function checkLogin() {
       if (localStorage.getItem("pvkb_logged_in") === "yes") {
         document.getElementById("loginScreen").classList.add("hidden");
@@ -241,8 +408,9 @@
     function initSupabaseAndLoad() {
       if (!SUPABASE_URL.startsWith("http")) {
         document.getElementById("taskList").innerHTML = `
-          <div class="bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl text-sm">
-            <b>Chưa dán mã Supabase!</b> Bạn hãy mở file <code>index.html</code> và dán <b>Project URL</b> cùng <b>anon key</b> vào dòng 150-151 nhé.
+          <div class="bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl text-sm space-y-2">
+            <div><b>Chưa dán mã Supabase!</b></div>
+            <div>Mở file <code>index.html</code> bằng Notepad (hoặc trên GitHub), tìm dòng <b>DAN_URL_SUPABASE_VAO_DAY</b> và dán 2 mã Supabase vào nhé.</div>
           </div>`;
         return;
       }
@@ -254,14 +422,17 @@
       const t = document.getElementById("toast");
       t.textContent = msg;
       t.classList.remove("hidden");
-      setTimeout(() => t.classList.add("hidden"), 2500);
+      setTimeout(() => t.classList.add("hidden"), 2800);
     }
 
     async function loadData() {
-      document.getElementById("taskCounter").textContent = "Đang đồng bộ...";
-      const [tasksRes, custRes] = await Promise.all([
-        sb.from("tasks").select("*").order("created_at", { ascending: false }).limit(150),
-        sb.from("customers").select("*").order("name", { ascending: true })
+      document.getElementById("taskCounter").textContent = "Đang đồng bộ dữ liệu...";
+      const [tasksRes, custRes, techRes, sheetTechRows, sheetCustRows] = await Promise.all([
+        sb.from("tasks").select("*").order("created_at", { ascending: false }).limit(200),
+        sb.from("customers").select("*").order("name", { ascending: true }).limit(2000),
+        sb.from("technicians").select("*").order("name", { ascending: true }),
+        fetchSheetCSV(SHEET_TAB_TECH),
+        fetchSheetCSV(SHEET_TAB_CUST)
       ]);
 
       if (tasksRes.error) {
@@ -269,7 +440,83 @@
         return;
       }
       allTasks = tasksRes.data || [];
-      allCustomers = custRes.data || [];
+
+      const warningEl = document.getElementById("sheetWarning");
+      if (sheetTechRows === "PRIVATE" || sheetCustRows === "PRIVATE") {
+        warningEl.classList.remove("hidden");
+      } else {
+        warningEl.classList.add("hidden");
+      }
+
+      // 1. Gộp danh sách nhân viên
+      const techMap = new Map();
+      DEFAULT_TECHS.forEach(t => techMap.set(t.name.toLowerCase(), { name: t.name, phone: normalizePhone(t.phone), source: "sheet" }));
+
+      if (Array.isArray(sheetTechRows) && sheetTechRows.length > 1) {
+        for (let i = 1; i < sheetTechRows.length; i++) {
+          const name = (sheetTechRows[i][0] || "").trim();
+          const phone = normalizePhone(sheetTechRows[i][1] || "");
+          if (!name) continue;
+          const key = name.toLowerCase();
+          const existing = techMap.get(key);
+          techMap.set(key, { name, phone: phone || (existing ? existing.phone : ""), source: "sheet" });
+        }
+      }
+
+      if (techRes && !techRes.error && Array.isArray(techRes.data)) {
+        techRes.data.forEach(t => {
+          const name = (t.name || "").trim();
+          if (!name) return;
+          const key = name.toLowerCase();
+          const existing = techMap.get(key);
+          techMap.set(key, {
+            id: t.id,
+            name,
+            phone: normalizePhone(t.phone) || (existing ? existing.phone : ""),
+            source: "app"
+          });
+        });
+      }
+      allTechs = Array.from(techMap.values());
+      renderTechDropdowns();
+
+      // 2. Gộp danh sách khách hàng
+      const custMap = new Map();
+      if (Array.isArray(sheetCustRows) && sheetCustRows.length > 1) {
+        for (let i = 1; i < sheetCustRows.length; i++) {
+          const name = (sheetCustRows[i][0] || "").trim();
+          const dinhVi = (sheetCustRows[i][1] || "").trim();
+          const phone = normalizePhone(sheetCustRows[i][2] || "");
+          if (!name) continue;
+          const key = name.toLowerCase();
+          if (!custMap.has(key)) {
+            custMap.set(key, { name, phone, map_link: dinhVi, address: "", source: "sheet" });
+          }
+        }
+      }
+
+      if (custRes && !custRes.error && Array.isArray(custRes.data)) {
+        custRes.data.forEach(c => {
+          const name = (c.name || "").trim();
+          if (!name) return;
+          const key = name.toLowerCase();
+          const old = custMap.get(key) || {};
+          custMap.set(key, {
+            id: c.id,
+            name,
+            phone: normalizePhone(c.phone) || old.phone || "",
+            map_link: (c.map_link || "").trim() || old.map_link || "",
+            address: (c.address || "").trim() || old.address || "",
+            source: "app"
+          });
+        });
+      }
+
+      allCustomers = Array.from(custMap.values()).map(c => ({
+        ...c,
+        _search: removeAccents(`${c.name} ${c.phone} ${c.map_link} ${c.address}`)
+      }));
+
       renderTasks();
     }
 
@@ -284,9 +531,82 @@
     }
 
     function getMapUrl(task) {
-      if (task.customer_map && task.customer_map.startsWith("http")) return task.customer_map;
-      const query = encodeURIComponent(task.customer_address || task.customer_name);
-      return `https://www.google.com/maps/search/?api=1&query=${query}`;
+      const raw = (task.customer_map || task.customer_address || task.customer_name || "").trim();
+      if (/^https?:\/\//i.test(raw)) return raw;
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(raw)}`;
+    }
+
+    function buildTaskMessage(task) {
+      const lines = [
+        `🔧 GIAO VIỆC MỚI - PVKB`,
+        `• Loại việc: ${task.task_type}`,
+        `• Kỹ thuật: ${task.technician}`,
+        `• Khách hàng: ${task.customer_name}`
+      ];
+      if (task.customer_phone) lines.push(`• SĐT khách: ${task.customer_phone}`);
+      if (task.customer_address) lines.push(`• Địa chỉ: ${task.customer_address}`);
+      lines.push(`• Định vị: ${getMapUrl(task)}`);
+      if (task.note) lines.push(`• Ghi chú: ${task.note}`);
+      return lines.join("\n");
+    }
+
+    function getCleanTechPhone(techName) {
+      const found = allTechs.find(t => t.name.toLowerCase() === String(techName || "").toLowerCase());
+      const raw = found ? (found.phone || "") : "";
+      const digits = raw.replace(/\D/g, "");
+      return digits.length >= 9 ? digits : "";
+    }
+
+    async function sendViaZalo(task) {
+      const phone = getCleanTechPhone(task.technician);
+      const msg = buildTaskMessage(task);
+      try {
+        await navigator.clipboard.writeText(msg);
+        showToast("Đã copy nội dung! Vào Zalo chỉ cần Dán -> Gửi");
+      } catch (e) {
+        showToast("Đang mở Zalo...");
+      }
+      if (!phone) {
+        alert(`Chưa có SĐT cho "${task.technician}". Bạn bấm nút "👷 NV" ở góc trên để thêm SĐT cho bạn ấy nhé!`);
+        return;
+      }
+      setTimeout(() => {
+        window.open(`https://zalo.me/${phone}`, "_blank");
+      }, 300);
+    }
+
+    function sendViaSms(task) {
+      const phone = getCleanTechPhone(task.technician);
+      if (!phone) {
+        alert(`Chưa có SĐT cho "${task.technician}". Bạn bấm nút "👷 NV" ở góc trên để thêm SĐT cho bạn ấy nhé!`);
+        return;
+      }
+      const msg = buildTaskMessage(task);
+      window.location.href = `sms:${phone}?&body=${encodeURIComponent(msg)}`;
+    }
+
+    function sendZaloById(taskId) {
+      const t = allTasks.find(x => x.id === taskId);
+      if (t) sendViaZalo(t);
+    }
+
+    function sendSmsById(taskId) {
+      const t = allTasks.find(x => x.id === taskId);
+      if (t) sendViaSms(t);
+    }
+
+    function openNotifyModal(task) {
+      document.getElementById("notifyTechName").textContent = task.technician;
+      document.getElementById("notifyPreview").textContent = buildTaskMessage(task);
+      document.getElementById("btnNotifyZalo").onclick = () => sendViaZalo(task);
+      document.getElementById("btnNotifySms").onclick = () => sendViaSms(task);
+      document.getElementById("notifyModal").classList.remove("hidden");
+      document.getElementById("notifyModal").classList.add("flex");
+    }
+
+    function closeNotifyModal() {
+      document.getElementById("notifyModal").classList.add("hidden");
+      document.getElementById("notifyModal").classList.remove("flex");
     }
 
     function formatTime(iso) {
@@ -297,20 +617,20 @@
 
     function renderTasks() {
       const techFilter = document.getElementById("filterTech").value;
-      const keyword = document.getElementById("searchInput").value.toLowerCase().trim();
+      const keyword = removeAccents(document.getElementById("searchInput").value.trim());
 
       const filtered = allTasks.filter(t => {
         if (currentStatusFilter !== "ALL" && t.status !== currentStatusFilter) return false;
         if (techFilter !== "ALL" && t.technician !== techFilter) return false;
         if (keyword) {
-          const hay = `${t.customer_name} ${t.customer_phone || ""} ${t.task_type} ${t.note || ""} ${t.technician}`.toLowerCase();
+          const hay = removeAccents(`${t.customer_name} ${t.customer_phone || ""} ${t.task_type} ${t.note || ""} ${t.technician}`);
           if (!hay.includes(keyword)) return false;
         }
         return true;
       });
 
       const pendingCount = allTasks.filter(t => t.status !== "Đã xong").length;
-      document.getElementById("taskCounter").textContent = `Hiển thị ${filtered.length} việc • Còn ${pendingCount} việc chưa xong`;
+      document.getElementById("taskCounter").textContent = `${filtered.length} việc • ${pendingCount} chưa xong • ${allCustomers.length} khách`;
 
       const container = document.getElementById("taskList");
       if (filtered.length === 0) {
@@ -321,10 +641,10 @@
       container.innerHTML = filtered.map(t => {
         const borderColor = t.status === "Đã xong" ? "border-emerald-400" : (t.status === "Đang làm" ? "border-blue-500" : "border-amber-400");
         const mapUrl = getMapUrl(t);
+        const showMapText = t.customer_map && !/^https?:\/\//i.test(t.customer_map);
 
         return `
         <div class="bg-white rounded-2xl shadow-sm border-l-4 ${borderColor} p-3.5 space-y-3">
-          <!-- Dòng 1: Loại việc + Kỹ thuật + Giờ -->
           <div class="flex items-start justify-between gap-2">
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="px-2.5 py-0.5 rounded-md bg-blue-100 text-blue-900 font-bold text-xs">${escapeHtml(t.task_type)}</span>
@@ -336,27 +656,33 @@
             </div>
           </div>
 
-          <!-- Dòng 2: Thông tin khách + Nút Gọi & Định vị -->
           <div class="bg-blue-50/60 rounded-xl p-2.5 space-y-1.5">
             <div class="font-extrabold text-blue-950 text-base">${escapeHtml(t.customer_name)}</div>
-            ${t.customer_address ? `<div class="text-xs text-slate-600">📍 ${escapeHtml(t.customer_address)}</div>` : ""}
+            ${showMapText ? `<div class="text-xs text-slate-600">📍 ${escapeHtml(t.customer_map)}</div>` : ""}
+            ${t.customer_address ? `<div class="text-xs text-slate-600">🏠 ${escapeHtml(t.customer_address)}</div>` : ""}
             <div class="flex flex-wrap gap-2 pt-1">
               ${t.customer_phone ? `
-                <a href="tel:${t.customer_phone.replace(/\s+/g, '')}"
+                <a href="tel:${t.customer_phone.replace(/[^\d+]/g, '')}"
                   class="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-700 text-white rounded-lg text-xs font-bold active:bg-blue-800">
                   📞 ${escapeHtml(t.customer_phone)}
                 </a>` : ""}
               <a href="${mapUrl}" target="_blank"
                 class="inline-flex items-center gap-1 px-3 py-1.5 bg-white border border-blue-300 text-blue-800 rounded-lg text-xs font-bold active:bg-blue-100">
-                🗺️ Mở định vị
+                🗺️ Định vị
               </a>
+              <button onclick="sendZaloById(${t.id})"
+                class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-sky-100 text-sky-900 rounded-lg text-xs font-bold active:bg-sky-200">
+                💬 Zalo KT
+              </button>
+              <button onclick="sendSmsById(${t.id})"
+                class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-emerald-100 text-emerald-900 rounded-lg text-xs font-bold active:bg-emerald-200">
+                📩 SMS KT
+              </button>
             </div>
           </div>
 
-          <!-- Ghi chú -->
           ${t.note ? `<div class="text-sm text-slate-700 bg-slate-50 px-3 py-2 rounded-lg border border-slate-100 whitespace-pre-line">${escapeHtml(t.note)}</div>` : ""}
 
-          <!-- 3 nút trạng thái -->
           <div class="grid grid-cols-3 gap-1.5 pt-0.5">
             <button onclick="updateStatus(${t.id}, 'Chờ làm')"
               class="py-2 rounded-xl text-xs font-bold transition ${t.status === 'Chờ làm' ? 'bg-amber-500 text-white shadow' : 'bg-slate-100 text-slate-600'}">
@@ -372,13 +698,11 @@
             </button>
           </div>
 
-          <!-- 2 ô chụp ảnh: Hiện trường & Ảnh phiếu -->
           <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-100">
-            <!-- Ảnh hiện trường -->
             <div class="border border-dashed border-blue-200 rounded-xl p-2 text-center bg-slate-50/50">
               <div class="text-[11px] font-bold text-blue-900 mb-1.5">📷 Ảnh hiện trường</div>
               ${t.photo_site ? `
-                <img src="${t.photo_site}" onclick="viewImage('${t.photo_site}')" class="w-full h-24 object-cover rounded-lg mb-1.5 cursor-pointer border border-blue-100" />
+                <img src="${t.photo_site}" onclick="viewTaskPhoto(${t.id}, 'photo_site')" class="w-full h-24 object-cover rounded-lg mb-1.5 cursor-pointer border border-blue-100" />
               ` : ""}
               <label class="block w-full py-1.5 bg-blue-100 hover:bg-blue-200 text-blue-900 rounded-lg text-xs font-bold cursor-pointer">
                 ${t.photo_site ? "Chụp lại" : "+ Chụp / Chọn ảnh"}
@@ -386,11 +710,10 @@
               </label>
             </div>
 
-            <!-- Ảnh phiếu -->
             <div class="border border-dashed border-blue-200 rounded-xl p-2 text-center bg-slate-50/50">
               <div class="text-[11px] font-bold text-blue-900 mb-1.5">🧾 Ảnh phiếu</div>
               ${t.photo_slip ? `
-                <img src="${t.photo_slip}" onclick="viewImage('${t.photo_slip}')" class="w-full h-24 object-cover rounded-lg mb-1.5 cursor-pointer border border-blue-100" />
+                <img src="${t.photo_slip}" onclick="viewTaskPhoto(${t.id}, 'photo_slip')" class="w-full h-24 object-cover rounded-lg mb-1.5 cursor-pointer border border-blue-100" />
               ` : ""}
               <label class="block w-full py-1.5 bg-blue-100 hover:bg-blue-200 text-blue-900 rounded-lg text-xs font-bold cursor-pointer">
                 ${t.photo_slip ? "Chụp lại" : "+ Chụp / Chọn ảnh"}
@@ -402,7 +725,6 @@
       }).join("");
     }
 
-    // Đổi trạng thái nhanh
     async function updateStatus(taskId, newStatus) {
       const task = allTasks.find(t => t.id === taskId);
       if (task) task.status = newStatus;
@@ -412,7 +734,6 @@
       else showToast("Đã chuyển sang: " + newStatus);
     }
 
-    // Xóa công việc
     async function deleteTask(taskId) {
       if (!confirm("Bạn chắc chắn muốn xóa phiếu việc này?")) return;
       const { error } = await sb.from("tasks").delete().eq("id", taskId);
@@ -423,7 +744,6 @@
       }
     }
 
-    // Nén ảnh nhẹ trên điện thoại trước khi upload
     function compressImage(file, maxWidth = 1200, quality = 0.72) {
       return new Promise((resolve) => {
         const reader = new FileReader();
@@ -443,26 +763,20 @@
       });
     }
 
-    // Tải ảnh lên Supabase Storage
     async function uploadPhoto(event, taskId, fieldName) {
       const file = event.target.files[0];
       if (!file) return;
       showToast("Đang nén & tải ảnh lên...");
-
       try {
         const compressedBlob = await compressImage(file);
         const fileName = `task_${taskId}_${fieldName}_${Date.now()}.jpg`;
-
         const { error: uploadErr } = await sb.storage
           .from("task-photos")
           .upload(fileName, compressedBlob, { contentType: "image/jpeg", upsert: true });
-
         if (uploadErr) throw uploadErr;
 
         const { data: urlData } = sb.storage.from("task-photos").getPublicUrl(fileName);
-        const publicUrl = urlData.publicUrl;
-
-        const { error: dbErr } = await sb.from("tasks").update({ [fieldName]: publicUrl }).eq("id", taskId);
+        const { error: dbErr } = await sb.from("tasks").update({ [fieldName]: urlData.publicUrl }).eq("id", taskId);
         if (dbErr) throw dbErr;
 
         showToast("Đã lưu ảnh thành công!");
@@ -472,54 +786,138 @@
       }
     }
 
-    function viewImage(url) {
-      document.getElementById("viewerImg").src = url;
+    function viewTaskPhoto(taskId, field) {
+      const t = allTasks.find(x => x.id === taskId);
+      if (!t || !t[field]) return;
+      document.getElementById("viewerImg").src = t[field];
       document.getElementById("imageViewer").classList.remove("hidden");
       document.getElementById("imageViewer").classList.add("flex");
     }
 
-    // Gợi ý khách hàng tự điền SĐT & định vị
-    function showCustomerSuggestions() {
-      const val = document.getElementById("custName").value.toLowerCase().trim();
-      const box = document.getElementById("custSuggestions");
-      const matches = allCustomers.filter(c =>
-        c.name.toLowerCase().includes(val) || (c.phone && c.phone.includes(val))
-      ).slice(0, 8);
+    // ==================== THÊM NHANH NHÂN VIÊN TRONG FORM ====================
+    function toggleQuickTech() {
+      const box = document.getElementById("quickTechBox");
+      box.classList.toggle("hidden");
+      if (!box.classList.contains("hidden")) {
+        document.getElementById("newTechName").value = "";
+        document.getElementById("newTechPhone").value = "";
+        document.getElementById("newTechName").focus();
+      }
+    }
 
-      if (matches.length === 0) {
+    async function saveQuickTech() {
+      const name = document.getElementById("newTechName").value.trim();
+      const phone = normalizePhone(document.getElementById("newTechPhone").value.trim());
+      if (!name) { alert("Bạn hãy nhập tên nhân viên!"); return; }
+
+      const { error } = await sb.from("technicians").upsert({ name, phone }, { onConflict: "name" });
+      if (error) {
+        alert("Lỗi lưu nhân viên (hãy chắc chắn bạn đã chạy 6 dòng SQL tạo bảng technicians trên Supabase): " + error.message);
+        return;
+      }
+
+      const idx = allTechs.findIndex(t => t.name.toLowerCase() === name.toLowerCase());
+      if (idx >= 0) allTechs[idx].phone = phone;
+      else allTechs.push({ name, phone, source: "app" });
+
+      renderTechDropdowns(name);
+      document.getElementById("quickTechBox").classList.add("hidden");
+      showToast("Đã thêm nhân viên: " + name);
+    }
+
+    // ==================== THÊM NHANH KHÁCH HÀNG TRONG FORM ====================
+    function toggleQuickCust() {
+      const box = document.getElementById("quickCustBox");
+      box.classList.toggle("hidden");
+      if (!box.classList.contains("hidden")) {
+        document.getElementById("newCustName").value = document.getElementById("custName").value.trim();
+        document.getElementById("newCustPhone").value = "";
+        document.getElementById("newCustMap").value = "";
+        document.getElementById("newCustAddress").value = "";
+        document.getElementById("newCustName").focus();
+      }
+    }
+
+    async function saveQuickCustomer() {
+      const name = document.getElementById("newCustName").value.trim();
+      const phone = normalizePhone(document.getElementById("newCustPhone").value.trim());
+      const map_link = document.getElementById("newCustMap").value.trim();
+      const address = document.getElementById("newCustAddress").value.trim();
+      if (!name) { alert("Bạn hãy nhập tên khách hàng!"); return; }
+
+      const { error } = await sb.from("customers").upsert({ name, phone, map_link, address }, { onConflict: "name" });
+      if (error) {
+        alert("Lỗi lưu khách hàng: " + error.message);
+        return;
+      }
+
+      const newObj = { name, phone, map_link, address, source: "app", _search: removeAccents(`${name} ${phone} ${map_link} ${address}`) };
+      const idx = allCustomers.findIndex(c => c.name.toLowerCase() === name.toLowerCase());
+      if (idx >= 0) allCustomers[idx] = { ...allCustomers[idx], ...newObj };
+      else allCustomers.unshift(newObj);
+
+      document.getElementById("custName").value = name;
+      document.getElementById("custPhone").value = phone;
+      document.getElementById("custMap").value = map_link;
+      document.getElementById("custAddress").value = address;
+      document.getElementById("quickCustBox").classList.add("hidden");
+      showToast("Đã lưu khách mới vào danh bạ!");
+    }
+
+    function showCustomerSuggestions() {
+      const val = removeAccents(document.getElementById("custName").value.trim());
+      const box = document.getElementById("custSuggestions");
+      if (!val) {
         box.classList.add("hidden");
         return;
       }
 
-      box.innerHTML = matches.map(c => `
-        <div onclick="selectCustomer(${c.id})" class="px-3 py-2.5 hover:bg-blue-50 border-b border-slate-100 cursor-pointer">
+      const matches = [];
+      for (let i = 0; i < allCustomers.length; i++) {
+        if (allCustomers[i]._search.includes(val)) {
+          matches.push({ idx: i, c: allCustomers[i] });
+          if (matches.length >= 15) break;
+        }
+      }
+
+      if (matches.length === 0) {
+        box.innerHTML = `<div class="px-3 py-2.5 text-xs text-slate-500">Không tìm thấy khách cũ. Bạn cứ nhập tiếp hoặc bấm <b>+ Thêm khách mới</b>.</div>`;
+        box.classList.remove("hidden");
+        return;
+      }
+
+      box.innerHTML = matches.map(({ idx, c }) => `
+        <div onclick="selectCustomer(${idx})" class="px-3 py-2.5 hover:bg-blue-50 border-b border-slate-100 cursor-pointer">
           <div class="font-bold text-sm text-blue-950">${escapeHtml(c.name)}</div>
-          <div class="text-xs text-slate-500">${escapeHtml(c.phone || "Chưa có SĐT")} ${c.address ? "• " + escapeHtml(c.address) : ""}</div>
+          <div class="text-xs text-slate-500 truncate">
+            ${c.phone ? "📞 " + escapeHtml(c.phone) : "Chưa có SĐT"}
+            ${c.map_link ? " • 📍 " + escapeHtml(c.map_link) : ""}
+          </div>
         </div>
       `).join("");
       box.classList.remove("hidden");
     }
 
-    function selectCustomer(custId) {
-      const c = allCustomers.find(x => x.id === custId);
+    function selectCustomer(idx) {
+      const c = allCustomers[idx];
       if (!c) return;
       document.getElementById("custName").value = c.name;
       document.getElementById("custPhone").value = c.phone || "";
-      document.getElementById("custAddress").value = c.address || "";
       document.getElementById("custMap").value = c.map_link || "";
+      document.getElementById("custAddress").value = c.address || "";
       document.getElementById("custSuggestions").classList.add("hidden");
     }
 
-    // Ẩn gợi ý khi bấm ra ngoài
     document.addEventListener("click", (e) => {
       if (!e.target.closest("#custName") && !e.target.closest("#custSuggestions")) {
         document.getElementById("custSuggestions").classList.add("hidden");
       }
     });
 
-    // Mở/đóng Modal Giao việc
     function openNewTaskModal() {
       document.getElementById("newTaskForm").reset();
+      document.getElementById("quickTechBox").classList.add("hidden");
+      document.getElementById("quickCustBox").classList.add("hidden");
       document.getElementById("newTaskModal").classList.remove("hidden");
       document.getElementById("newTaskModal").classList.add("flex");
     }
@@ -528,7 +926,6 @@
       document.getElementById("newTaskModal").classList.remove("flex");
     }
 
-    // Lưu công việc mới + tự lưu khách hàng vào danh bạ
     document.getElementById("newTaskForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = document.getElementById("btnSaveTask");
@@ -536,18 +933,16 @@
       btn.textContent = "ĐANG LƯU...";
 
       const name = document.getElementById("custName").value.trim();
-      const phone = document.getElementById("custPhone").value.trim();
+      const phone = normalizePhone(document.getElementById("custPhone").value.trim());
       const address = document.getElementById("custAddress").value.trim();
       const mapLink = document.getElementById("custMap").value.trim();
 
-      // 1. Lưu hoặc cập nhật khách hàng vào bảng customers
       await sb.from("customers").upsert(
         { name, phone, address, map_link: mapLink },
         { onConflict: "name" }
       );
 
-      // 2. Tạo công việc mới
-      const { error } = await sb.from("tasks").insert([{
+      const newTaskObj = {
         task_type: document.getElementById("taskType").value,
         technician: document.getElementById("taskTech").value,
         customer_name: name,
@@ -556,7 +951,9 @@
         customer_map: mapLink,
         note: document.getElementById("taskNote").value.trim(),
         status: "Chờ làm"
-      }]);
+      };
+
+      const { error } = await sb.from("tasks").insert([newTaskObj]);
 
       btn.disabled = false;
       btn.textContent = "LƯU & GIAO VIỆC NGAY";
@@ -565,30 +962,43 @@
         alert("Lỗi lưu việc: " + error.message);
       } else {
         closeNewTaskModal();
-        showToast("Đã giao việc thành công!");
-        loadData();
+        await loadData();
+        openNotifyModal(newTaskObj);
       }
     });
 
-    // Modal Danh bạ khách hàng
+    // ==================== MODAL DANH BẠ KHÁCH HÀNG ====================
     function openCustomerModal() {
-      const box = document.getElementById("customerList");
-      if (allCustomers.length === 0) {
-        box.innerHTML = `<div class="text-center text-slate-400 text-sm py-8">Chưa có khách hàng nào.</div>`;
-      } else {
-        box.innerHTML = allCustomers.map(c => `
-          <div class="p-3 rounded-xl bg-blue-50/60 border border-blue-100 flex justify-between items-center gap-2">
-            <div>
-              <div class="font-bold text-sm text-blue-950">${escapeHtml(c.name)}</div>
-              <div class="text-xs text-slate-600">📞 ${escapeHtml(c.phone || "---")}</div>
-              ${c.address ? `<div class="text-xs text-slate-500">📍 ${escapeHtml(c.address)}</div>` : ""}
-            </div>
-            <button onclick="deleteCustomer(${c.id})" class="text-xs text-red-500 px-2 py-1 bg-white rounded-lg border border-red-100">Xóa</button>
-          </div>
-        `).join("");
-      }
+      document.getElementById("custModalSearch").value = "";
+      renderCustomerModalList();
       document.getElementById("customerModal").classList.remove("hidden");
       document.getElementById("customerModal").classList.add("flex");
+    }
+
+    function renderCustomerModalList() {
+      const q = removeAccents(document.getElementById("custModalSearch").value.trim());
+      const box = document.getElementById("customerList");
+      const matches = q ? allCustomers.filter(c => c._search.includes(q)) : allCustomers;
+      const shown = matches.slice(0, 50);
+
+      document.getElementById("custModalStats").textContent =
+        `Tổng ${allCustomers.length} khách (tìm thấy ${matches.length}, đang hiện ${shown.length} khách đầu)`;
+
+      if (shown.length === 0) {
+        box.innerHTML = `<div class="text-center text-slate-400 text-sm py-8">Không tìm thấy khách hàng nào.</div>`;
+        return;
+      }
+
+      box.innerHTML = shown.map(c => `
+        <div class="p-3 rounded-xl bg-blue-50/60 border border-blue-100 flex justify-between items-start gap-2">
+          <div class="min-w-0">
+            <div class="font-bold text-sm text-blue-950 break-words">${escapeHtml(c.name)}</div>
+            <div class="text-xs text-slate-600">📞 ${escapeHtml(c.phone || "---")}</div>
+            ${c.map_link ? `<div class="text-xs text-slate-500 truncate">📍 ${escapeHtml(c.map_link)}</div>` : ""}
+          </div>
+          ${c.source === "app" && c.id ? `<button onclick="deleteCustomer(${c.id})" class="text-xs text-red-500 px-2 py-1 bg-white rounded-lg border border-red-100 shrink-0">Xóa</button>` : `<span class="text-[10px] text-blue-600 bg-blue-100 px-1.5 py-0.5 rounded shrink-0">Sheet</span>`}
+        </div>
+      `).join("");
     }
 
     function closeCustomerModal() {
@@ -597,17 +1007,69 @@
     }
 
     async function deleteCustomer(id) {
-      if (!confirm("Xóa khách hàng này khỏi danh bạ gợi ý?")) return;
+      if (!confirm("Xóa khách hàng này khỏi danh bạ thêm trên app?")) return;
       await sb.from("customers").delete().eq("id", id);
       await loadData();
-      openCustomerModal();
+      renderCustomerModalList();
+    }
+
+    // ==================== MODAL QUẢN LÝ NHÂN VIÊN ====================
+    function openTechModal() {
+      renderTechModalList();
+      document.getElementById("techModal").classList.remove("hidden");
+      document.getElementById("techModal").classList.add("flex");
+    }
+
+    function closeTechModal() {
+      document.getElementById("techModal").classList.add("hidden");
+      document.getElementById("techModal").classList.remove("flex");
+    }
+
+    function renderTechModalList() {
+      const box = document.getElementById("techList");
+      box.innerHTML = allTechs.map((t, idx) => `
+        <div class="p-3 rounded-xl bg-blue-50/60 border border-blue-100 flex justify-between items-center gap-2">
+          <div>
+            <div class="font-bold text-sm text-blue-950">${escapeHtml(t.name)}</div>
+            <div class="text-xs text-slate-600">📞 ${escapeHtml(t.phone || "Chưa có SĐT")}</div>
+          </div>
+          <button onclick="fillTechToEdit(${idx})"
+            class="text-xs text-blue-700 font-bold px-2.5 py-1 bg-white rounded-lg border border-blue-200">Sửa SĐT</button>
+        </div>
+      `).join("");
+    }
+
+    function fillTechToEdit(idx) {
+      const t = allTechs[idx];
+      if (!t) return;
+      document.getElementById("modalTechName").value = t.name;
+      document.getElementById("modalTechPhone").value = t.phone || "";
+      document.getElementById("modalTechPhone").focus();
+    }
+
+    async function addTechFromModal() {
+      const name = document.getElementById("modalTechName").value.trim();
+      const phone = normalizePhone(document.getElementById("modalTechPhone").value.trim());
+      if (!name) { alert("Hãy nhập tên nhân viên!"); return; }
+
+      const { error } = await sb.from("technicians").upsert({ name, phone }, { onConflict: "name" });
+      if (error) {
+        alert("Lỗi lưu nhân viên (kiểm tra lại đã chạy SQL tạo bảng technicians chưa): " + error.message);
+        return;
+      }
+      document.getElementById("modalTechName").value = "";
+      document.getElementById("modalTechPhone").value = "";
+      showToast("Đã lưu nhân viên: " + name);
+      await loadData();
+      renderTechModalList();
     }
 
     function escapeHtml(str) {
       return String(str || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
 
-    initDropdowns();
+    initTaskTypeDropdown();
+    renderTechDropdowns();
     checkLogin();
   </script>
 </body>
