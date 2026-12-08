@@ -281,12 +281,12 @@
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-emerald-800 mb-1">💰 Tiền cần thu (VNĐ)</label>
+          <label class="block text-xs font-bold text-red-700 mb-1">💰 Tiền cần thu (VNĐ)</label>
           <div class="relative">
             <input id="taskAmount" type="text" inputmode="numeric" placeholder="VD: 300.000 (để trống nếu không thu)"
               oninput="formatAmountInput(this)"
-              class="w-full p-2.5 pr-12 rounded-xl border border-emerald-200 bg-emerald-50/40 focus:bg-white focus:ring-2 focus:ring-emerald-500 text-sm font-bold text-emerald-900" />
-            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-emerald-600">VNĐ</span>
+              class="w-full p-2.5 pr-12 rounded-xl border border-red-200 bg-red-50/40 focus:bg-white focus:ring-2 focus:ring-red-500 text-sm font-bold text-red-700" />
+            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-red-500">VNĐ</span>
           </div>
         </div>
 
@@ -348,11 +348,38 @@
 
   <!-- MODAL DANH BẠ KHÁCH HÀNG -->
   <div id="customerModal" class="fixed inset-0 z-40 bg-black/60 hidden items-end sm:items-center justify-center">
-    <div class="bg-white w-full max-w-lg rounded-t-2xl sm:rounded-2xl max-h-[88vh] flex flex-col p-4 sm:p-5 shadow-2xl">
+    <div class="bg-white w-full max-w-lg rounded-t-2xl sm:rounded-2xl max-h-[90vh] flex flex-col p-4 sm:p-5 shadow-2xl">
       <div class="flex justify-between items-center border-b border-blue-100 pb-2.5 mb-3">
         <h2 class="font-extrabold text-blue-950 text-base">👥 Danh Bạ Khách Hàng</h2>
         <button onclick="closeCustomerModal()" class="text-slate-400 text-2xl leading-none px-2">&times;</button>
       </div>
+
+      <!-- Khung Sửa Khách Hàng (tự đồng bộ vào công việc) -->
+      <div id="custEditBox" class="hidden bg-blue-50 border border-blue-200 rounded-xl p-3 mb-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <div class="text-xs font-extrabold text-blue-950">✏️ Sửa thông tin khách hàng</div>
+          <button type="button" onclick="cancelEditCustomer()" class="text-[11px] text-slate-500 underline">Đóng</button>
+        </div>
+        <input type="hidden" id="editCustOldName" />
+        <input id="editCustName" type="text" placeholder="Tên khách hàng / Công ty *"
+          class="w-full p-2 rounded-lg border border-blue-200 bg-white text-xs font-bold text-blue-950" />
+        <div class="grid grid-cols-2 gap-2">
+          <input id="editCustPhone" type="tel" placeholder="Số điện thoại"
+            class="w-full p-2 rounded-lg border border-blue-200 bg-white text-xs" />
+          <input id="editCustMap" type="text" placeholder="Định vị (Link Maps / Plus Code)"
+            class="w-full p-2 rounded-lg border border-blue-200 bg-white text-xs" />
+        </div>
+        <input id="editCustAddress" type="text" placeholder="Địa chỉ chi tiết"
+          class="w-full p-2 rounded-lg border border-blue-200 bg-white text-xs" />
+        <div class="flex items-center justify-between gap-2 pt-0.5">
+          <span class="text-[10px] text-blue-800">🔄 Tự cập nhật SĐT & định vị vào các việc của khách này</span>
+          <button type="button" id="btnSaveCustEdit" onclick="saveEditedCustomer()"
+            class="shrink-0 px-3 py-1.5 bg-blue-700 hover:bg-blue-800 text-white font-bold rounded-lg text-xs shadow">
+            💾 Lưu & Đồng bộ
+          </button>
+        </div>
+      </div>
+
       <input id="custModalSearch" oninput="renderCustomerModalList()" type="text" placeholder="🔍 Gõ tên hoặc SĐT để tìm khách..."
         class="w-full mb-2 px-3 py-2 rounded-xl border border-blue-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
       <p id="custModalStats" class="text-[11px] text-slate-500 mb-2"></p>
@@ -1229,7 +1256,7 @@
                   ${isUnassigned ? `<span class="text-rose-600 font-bold">Chưa giao NV</span>` : `👤 <b>${escapeHtml(t.technician)}</b>`}
                   ${t.customer_map ? ` • ${escapeHtml(t.customer_map)}` : ""}
                 </div>
-                ${Number(t.amount) > 0 ? `<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-extrabold">💰 Cần thu: ${formatMoney(t.amount)}</div>` : ""}
+                ${Number(t.amount) > 0 ? `<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-red-600 text-white text-[11px] font-extrabold shadow-sm">💰 Cần thu: ${formatMoney(t.amount)}</div>` : ""}
                 ${t.note ? `<div class="text-xs text-slate-700 bg-slate-50 px-2 py-1 rounded-lg border border-slate-200/70">${escapeHtml(t.note)}</div>` : ""}
 
                 <div class="flex flex-wrap gap-1.5 pt-0.5">
@@ -1672,7 +1699,7 @@
         <div class="space-y-1.5">
           <div class="flex items-start justify-between gap-2">
             <div class="font-extrabold text-slate-900 text-[15px] leading-snug">${escapeHtml(t.customer_name)}</div>
-            ${amountVal > 0 ? `<span class="shrink-0 px-2 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-extrabold">💰 ${formatMoney(amountVal)}</span>` : ""}
+            ${amountVal > 0 ? `<span class="shrink-0 px-2.5 py-0.5 rounded-lg bg-red-600 text-white shadow-sm text-xs font-extrabold">💰 ${formatMoney(amountVal)}</span>` : ""}
           </div>
           ${addressLine ? `<div class="text-xs text-slate-500 leading-snug">📍 ${escapeHtml(addressLine)}</div>` : ""}
           ${t.note ? `<div class="text-xs text-slate-700 bg-slate-50 border border-slate-200/80 px-2.5 py-1.5 rounded-xl whitespace-pre-line font-medium">📝 ${escapeHtml(t.note)}</div>` : ""}
@@ -1994,13 +2021,13 @@
       const doneAmount = list.filter(t => t.status === "Đã xong").reduce((s, t) => s + (Number(t.amount) || 0), 0);
       const box = document.getElementById("summaryContent");
       box.innerHTML = `
-        <div class="bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-xl p-3 flex items-center justify-between shadow-sm">
+        <div class="bg-gradient-to-r from-red-600 to-rose-600 text-white rounded-xl p-3 flex items-center justify-between shadow-sm">
           <div>
-            <div class="text-[10px] uppercase font-bold text-emerald-100">💰 Tổng tiền cần thu</div>
+            <div class="text-[10px] uppercase font-bold text-red-100">💰 Tổng tiền cần thu</div>
             <div class="text-lg font-black">${totalAmount > 0 ? formatMoney(totalAmount) : "0đ"}</div>
           </div>
           <div class="text-right">
-            <div class="text-[10px] font-bold text-emerald-100">Đã xong</div>
+            <div class="text-[10px] font-bold text-red-100">Đã xong</div>
             <div class="text-sm font-extrabold">${doneAmount > 0 ? formatMoney(doneAmount) : "0đ"}</div>
           </div>
         </div>
@@ -2390,8 +2417,11 @@
     });
 
     // ==================== DANH BẠ KHÁCH HÀNG ====================
+    let lastShownCustomers = [];
+
     function openCustomerModal() {
       document.getElementById("custModalSearch").value = "";
+      cancelEditCustomer();
       renderCustomerModalList();
       document.getElementById("customerModal").classList.remove("hidden");
       document.getElementById("customerModal").classList.add("flex");
@@ -2402,6 +2432,7 @@
       const box = document.getElementById("customerList");
       const matches = q ? allCustomers.filter(c => c._search.includes(q)) : allCustomers;
       const shown = matches.slice(0, 50);
+      lastShownCustomers = shown;
 
       document.getElementById("custModalStats").textContent =
         `Tổng ${allCustomers.length} khách (tìm thấy ${matches.length}, đang hiện ${shown.length} khách đầu)`;
@@ -2411,24 +2442,103 @@
         return;
       }
 
-      box.innerHTML = shown.map(c => {
+      box.innerHTML = shown.map((c, idx) => {
         const zDigits = getZaloDigits(c.phone);
         return `
         <div class="p-3 rounded-xl bg-blue-50/60 border border-blue-100 flex justify-between items-start gap-2">
-          <div class="min-w-0">
+          <div class="min-w-0 flex-1">
             <div class="font-bold text-sm text-blue-950 break-words">${escapeHtml(c.name)}</div>
-            <div class="text-xs text-slate-600 flex items-center gap-2 flex-wrap">
+            <div class="text-xs text-slate-600 flex items-center gap-2 flex-wrap mt-0.5">
               <span>📞 ${escapeHtml(c.phone || "---")}</span>
               ${zDigits.length >= 9 ? `<a href="https://zalo.me/${zDigits}" target="_blank" class="text-[11px] font-bold text-cyan-800 bg-cyan-100 px-1.5 py-0.5 rounded">💬 Zalo</a>` : ""}
             </div>
             ${c.map_link ? `<div class="text-xs text-slate-500 truncate mt-0.5">📍 ${escapeHtml(c.map_link)}</div>` : ""}
+            ${c.address ? `<div class="text-[11px] text-slate-500 truncate">🏠 ${escapeHtml(c.address)}</div>` : ""}
           </div>
-          ${c.source === "app" && c.id ? `<button onclick="deleteCustomer(${c.id})" class="text-xs text-red-500 px-2 py-1 bg-white rounded-lg border border-red-100 shrink-0">Xóa</button>` : `<span class="text-[10px] text-blue-600 bg-blue-100 px-1.5 py-0.5 rounded shrink-0">Sheet</span>`}
+          <div class="flex flex-col gap-1 shrink-0 items-end">
+            <button onclick="openEditCustomer(${idx})" class="text-[11px] text-blue-800 font-bold px-2.5 py-1 bg-white hover:bg-blue-100 rounded-lg border border-blue-200 shadow-sm">✏️ Sửa</button>
+            ${c.source === "app" && c.id
+              ? `<button onclick="deleteCustomer(${c.id})" class="text-[11px] text-red-500 px-2 py-0.5 bg-white rounded-lg border border-red-100">Xóa</button>`
+              : `<span class="text-[10px] text-blue-600 bg-blue-100 px-1.5 py-0.5 rounded">Sheet</span>`}
+          </div>
         </div>`;
       }).join("");
     }
 
+    function openEditCustomer(idx) {
+      const c = lastShownCustomers[idx];
+      if (!c) return;
+      document.getElementById("editCustOldName").value = c.name;
+      document.getElementById("editCustName").value = c.name;
+      document.getElementById("editCustPhone").value = c.phone || "";
+      document.getElementById("editCustMap").value = c.map_link || "";
+      document.getElementById("editCustAddress").value = c.address || "";
+      document.getElementById("custEditBox").classList.remove("hidden");
+      document.getElementById("editCustPhone").focus();
+    }
+
+    function cancelEditCustomer() {
+      document.getElementById("custEditBox").classList.add("hidden");
+      document.getElementById("editCustOldName").value = "";
+    }
+
+    async function saveEditedCustomer() {
+      const oldName = document.getElementById("editCustOldName").value.trim();
+      const newName = document.getElementById("editCustName").value.trim();
+      const phone = normalizePhone(document.getElementById("editCustPhone").value.trim());
+      const map_link = document.getElementById("editCustMap").value.trim();
+      const address = document.getElementById("editCustAddress").value.trim();
+
+      if (!newName) { alert("Tên khách hàng không được để trống!"); return; }
+
+      const btn = document.getElementById("btnSaveCustEdit");
+      btn.disabled = true;
+      btn.textContent = "Đang lưu...";
+
+      // 1. Lưu khách hàng vào Supabase (nếu đổi tên thì xóa bản ghi cũ nếu có rồi upsert tên mới)
+      if (oldName && oldName.toLowerCase() !== newName.toLowerCase()) {
+        await sb.from("customers").delete().eq("name", oldName);
+      }
+      const { error: custErr } = await sb.from("customers").upsert(
+        { name: newName, phone, map_link, address },
+        { onConflict: "name" }
+      );
+
+      if (custErr) {
+        btn.disabled = false;
+        btn.textContent = "💾 Lưu & Đồng bộ";
+        alert("Lỗi lưu danh bạ: " + custErr.message);
+        return;
+      }
+
+      // 2. Tự động đồng bộ Tên, SĐT, Định vị, Địa chỉ vào tất cả công việc của khách này
+      const targetName = oldName || newName;
+      const { error: taskErr } = await sb.from("tasks")
+        .update({
+          customer_name: newName,
+          customer_phone: phone,
+          customer_map: map_link,
+          customer_address: address,
+          updated_at: new Date().toISOString()
+        })
+        .eq("customer_name", targetName);
+
+      btn.disabled = false;
+      btn.textContent = "💾 Lưu & Đồng bộ";
+
+      if (taskErr) {
+        showToast("Đã lưu danh bạ nhưng lỗi đồng bộ việc: " + taskErr.message);
+      } else {
+        showToast("✅ Đã sửa danh bạ & tự cập nhật vào các công việc!");
+      }
+
+      cancelEditCustomer();
+      await loadData();
+      renderCustomerModalList();
+    }
+
     function closeCustomerModal() {
+      cancelEditCustomer();
       document.getElementById("customerModal").classList.add("hidden");
       document.getElementById("customerModal").classList.remove("flex");
     }
