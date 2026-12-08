@@ -259,10 +259,10 @@
 
   <script>
     // =========================================================================
-    // 1. DÁN 2 MÃ SUPABASE CỦA BẠN VÀO ĐÂY (GIỮ NGUYÊN DẤU NGOẶC KÉP)
+    // 1. MÃ KẾT NỐI SUPABASE (ĐÃ GẮN SẴN & CHUẨN HÓA)
     // =========================================================================
-    const SUPABASE_URL = "DAN_URL_SUPABASE_VAO_DAY";
-    const SUPABASE_KEY = "DAN_KEY_SUPABASE_VAO_DAY";
+    const SUPABASE_URL = "https://kfujfehuoynrjdalwtzd.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_3ZyaGjrqecvgmPt2jJQVLg_m4LBmXpZ";
 
     // =========================================================================
     // 2. LINK GOOGLE SHEET DATA KHÁCH & NHÂN VIÊN (ĐÃ GẮN SẴN)
@@ -406,14 +406,6 @@
     }
 
     function initSupabaseAndLoad() {
-      if (!SUPABASE_URL.startsWith("http")) {
-        document.getElementById("taskList").innerHTML = `
-          <div class="bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl text-sm space-y-2">
-            <div><b>Chưa dán mã Supabase!</b></div>
-            <div>Mở file <code>index.html</code> bằng Notepad (hoặc trên GitHub), tìm dòng <b>DAN_URL_SUPABASE_VAO_DAY</b> và dán 2 mã Supabase vào nhé.</div>
-          </div>`;
-        return;
-      }
       sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
       loadData();
     }
@@ -557,22 +549,18 @@
       return digits.length >= 9 ? digits : "";
     }
 
-    async function sendViaZalo(task) {
+    function sendViaZalo(task) {
       const phone = getCleanTechPhone(task.technician);
       const msg = buildTaskMessage(task);
-      try {
-        await navigator.clipboard.writeText(msg);
-        showToast("Đã copy nội dung! Vào Zalo chỉ cần Dán -> Gửi");
-      } catch (e) {
-        showToast("Đang mở Zalo...");
-      }
       if (!phone) {
         alert(`Chưa có SĐT cho "${task.technician}". Bạn bấm nút "👷 NV" ở góc trên để thêm SĐT cho bạn ấy nhé!`);
         return;
       }
-      setTimeout(() => {
-        window.open(`https://zalo.me/${phone}`, "_blank");
-      }, 300);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(msg).catch(() => {});
+      }
+      showToast("Đã copy nội dung! Vào Zalo chỉ cần Dán -> Gửi");
+      window.open(`https://zalo.me/${phone}`, "_blank");
     }
 
     function sendViaSms(task) {
@@ -812,7 +800,7 @@
 
       const { error } = await sb.from("technicians").upsert({ name, phone }, { onConflict: "name" });
       if (error) {
-        alert("Lỗi lưu nhân viên (hãy chắc chắn bạn đã chạy 6 dòng SQL tạo bảng technicians trên Supabase): " + error.message);
+        alert("Lỗi lưu nhân viên: " + error.message);
         return;
       }
 
@@ -1054,7 +1042,7 @@
 
       const { error } = await sb.from("technicians").upsert({ name, phone }, { onConflict: "name" });
       if (error) {
-        alert("Lỗi lưu nhân viên (kiểm tra lại đã chạy SQL tạo bảng technicians chưa): " + error.message);
+        alert("Lỗi lưu nhân viên: " + error.message);
         return;
       }
       document.getElementById("modalTechName").value = "";
