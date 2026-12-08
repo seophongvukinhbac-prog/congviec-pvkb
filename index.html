@@ -50,12 +50,11 @@
     </div>
   </div>
 
-  <!-- GIAO DIỆN CHÍNH (TINH CHỈNH SIÊU GỌN CHO ĐIỆN THOẠI) -->
+  <!-- GIAO DIỆN CHÍNH -->
   <div id="appScreen" class="hidden max-w-2xl mx-auto">
 
-    <!-- HEADER GỌN NHẸ (CHỈ 2 DÒNG CỐ ĐỊNH) -->
+    <!-- HEADER GỌN NHẸ -->
     <header class="sticky top-0 z-30 bg-blue-950 text-white shadow-md">
-      <!-- Dòng 1: Tên app + các nút chức năng gọn -->
       <div class="px-3 py-2.5 flex items-center justify-between gap-1.5">
         <div class="min-w-0">
           <h1 id="headerTitle" class="font-extrabold text-sm tracking-wide truncate">🔧 CÔNG VIỆC PVKB</h1>
@@ -80,7 +79,7 @@
         ⚠️ Chưa đọc được Google Sheet. Nhớ mở <b>Chia sẻ -> Bất kỳ ai có đường liên kết (Người xem)</b>!
       </div>
 
-      <!-- Dòng 2: Bảng Tổng Việc + Lọc Trạng Thái GỘP LÀM MỘT (Tiết kiệm 50% chiều cao) -->
+      <!-- Bảng Tổng Việc + Lọc Trạng Thái -->
       <div id="statusBarRow" class="px-3 pb-2.5">
         <div class="grid grid-cols-4 gap-1.5">
           <button onclick="selectStatusBox('ALL')" id="box-ALL"
@@ -106,7 +105,7 @@
         </div>
       </div>
 
-      <!-- Thanh chuyển nhanh Danh sách / Gom cụm 5-10km (Mảnh & Gọn, chỉ Admin) -->
+      <!-- Thanh chuyển nhanh Danh sách / Gom cụm 5-10km (chỉ Admin) -->
       <div id="viewSwitcherRow" class="admin-only px-3 pb-2">
         <div class="grid grid-cols-2 gap-1 bg-blue-900/80 p-0.5 rounded-lg border border-blue-800">
           <button onclick="switchMainView('LIST')" id="viewBtn-LIST"
@@ -121,7 +120,7 @@
         </div>
       </div>
 
-      <!-- BẢNG LỌC & TÌM KIẾM (MẶC ĐỊNH ẨN GỌN, BẤM 🔍 ĐỂ MỞ) -->
+      <!-- BẢNG LỌC & TÌM KIẾM -->
       <div id="filterPanel" class="hidden px-3 pb-2.5 pt-1 border-t border-blue-900 space-y-2 bg-blue-950">
         <div id="filterGrid" class="grid grid-cols-2 gap-1.5">
           <select id="filterTech" onchange="onFilterChange()" class="admin-only w-full bg-blue-900 text-white text-xs rounded-lg px-2 py-2 border border-blue-700 focus:outline-none">
@@ -148,7 +147,7 @@
       </a>
     </div>
 
-    <!-- CHẾ ĐỘ 1: DANH SÁCH CÔNG VIỆC GỌN GÀNG -->
+    <!-- CHẾ ĐỘ 1: DANH SÁCH CÔNG VIỆC -->
     <main id="taskList" class="p-2.5 space-y-3"></main>
 
     <!-- CHẾ ĐỘ 2: GOM CỤM THEO BÁN KÍNH 5 - 10 KM (CHỈ ADMIN/ĐIỀU PHỐI) -->
@@ -178,7 +177,7 @@
       <div id="areaClusterList" class="space-y-3"></div>
     </section>
 
-    <!-- Nút nổi Giao việc mới gọn gàng (chỉ Admin/Điều phối) -->
+    <!-- Nút nổi Giao việc mới (chỉ Admin/Điều phối) -->
     <button id="btnFloatingNewTask" onclick="openNewTaskModal()"
       class="admin-only fixed bottom-4 right-4 z-30 bg-blue-700 hover:bg-blue-800 active:scale-95 text-white font-extrabold px-4 py-3 rounded-full shadow-xl flex items-center gap-1.5 text-xs border-2 border-blue-200">
       <span class="text-base leading-none">＋</span> GIAO VIỆC
@@ -314,7 +313,7 @@
     </div>
   </div>
 
-  <!-- MODAL GỬI TIN NHẮN CHO KỸ THUẬT -->
+  <!-- MODAL GỬI ZALO CHO KỸ THUẬT (ĐÃ BỎ SMS) -->
   <div id="notifyModal" class="fixed inset-0 z-50 bg-black/60 hidden items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-2xl p-4 sm:p-5 shadow-2xl space-y-3">
       <div class="text-center">
@@ -323,12 +322,14 @@
         <p class="text-xs text-slate-500 mt-0.5">Gửi thông tin ngay cho <b id="notifyTechName" class="text-blue-900"></b>:</p>
       </div>
       <div id="notifyPreview" class="bg-blue-50 border border-blue-100 rounded-xl p-3 text-xs text-slate-700 whitespace-pre-line break-words max-h-44 overflow-y-auto"></div>
-      <button id="btnNotifyZalo" type="button" class="w-full py-3 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-bold rounded-xl text-xs shadow text-center">
-        💬 Gửi Zalo cho kỹ thuật (tự điền)
-      </button>
-      <button id="btnNotifyCopy" type="button" class="w-full py-2 bg-blue-100 hover:bg-blue-200 text-blue-900 font-bold rounded-xl text-xs">
-        📋 Copy nội dung đơn
-      </button>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btnNotifyZalo" type="button" class="py-2.5 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-bold rounded-xl text-xs shadow text-center">
+          💬 Gửi Zalo
+        </button>
+        <button id="btnNotifyCopy" type="button" class="py-2.5 bg-indigo-100 hover:bg-indigo-200 active:scale-[0.98] text-indigo-900 font-bold rounded-xl text-xs text-center">
+          📋 Copy đơn
+        </button>
+      </div>
       <button onclick="closeNotifyModal()" class="w-full py-2 bg-slate-100 text-slate-600 font-bold rounded-xl text-xs">
         Đóng lại
       </button>
@@ -337,33 +338,11 @@
 
   <!-- MODAL DANH BẠ KHÁCH HÀNG -->
   <div id="customerModal" class="fixed inset-0 z-40 bg-black/60 hidden items-end sm:items-center justify-center">
-    <div class="bg-white w-full max-w-lg rounded-t-2xl sm:rounded-2xl max-h-[90vh] flex flex-col p-4 sm:p-5 shadow-2xl">
+    <div class="bg-white w-full max-w-lg rounded-t-2xl sm:rounded-2xl max-h-[88vh] flex flex-col p-4 sm:p-5 shadow-2xl">
       <div class="flex justify-between items-center border-b border-blue-100 pb-2.5 mb-3">
         <h2 class="font-extrabold text-blue-950 text-base">👥 Danh Bạ Khách Hàng</h2>
-        <div class="flex items-center gap-1.5">
-          <button type="button" onclick="openAddCustomerInModal()" class="px-2.5 py-1 bg-blue-700 text-white rounded-lg text-[11px] font-bold">+ Thêm khách</button>
-          <button onclick="closeCustomerModal()" class="text-slate-400 text-2xl leading-none px-2">&times;</button>
-        </div>
+        <button onclick="closeCustomerModal()" class="text-slate-400 text-2xl leading-none px-2">&times;</button>
       </div>
-
-      <!-- Khung Sửa / Thêm khách hàng ngay trong Danh bạ -->
-      <div id="custEditBox" class="hidden bg-blue-50 border border-blue-200 rounded-xl p-3 mb-3 space-y-2">
-        <div class="flex items-center justify-between">
-          <div id="custEditTitle" class="text-xs font-extrabold text-blue-950">✏️ Sửa thông tin khách hàng</div>
-          <button type="button" onclick="closeCustEditBox()" class="text-[11px] text-slate-500 underline">Đóng</button>
-        </div>
-        <input id="editCustName" type="text" placeholder="Tên khách hàng / Công ty *" class="w-full p-2 rounded-lg border border-blue-200 bg-white text-xs font-bold" />
-        <div class="grid grid-cols-2 gap-2">
-          <input id="editCustPhone" type="tel" placeholder="Số điện thoại" class="p-2 rounded-lg border border-blue-200 bg-white text-xs" />
-          <input id="editCustMap" type="text" placeholder="Định vị (Link Maps / Mã)" class="p-2 rounded-lg border border-blue-200 bg-white text-xs" />
-        </div>
-        <input id="editCustAddress" type="text" placeholder="Địa chỉ chi tiết (nếu có)" class="w-full p-2 rounded-lg border border-blue-200 bg-white text-xs" />
-        <div class="flex gap-2 justify-end">
-          <button type="button" onclick="closeCustEditBox()" class="px-3 py-1.5 text-xs font-bold text-slate-600 bg-white rounded-lg border">Hủy</button>
-          <button type="button" onclick="saveCustomerFromModal()" class="px-3.5 py-1.5 text-xs font-bold text-white bg-blue-700 hover:bg-blue-800 rounded-lg shadow">💾 Lưu thay đổi</button>
-        </div>
-      </div>
-
       <input id="custModalSearch" oninput="renderCustomerModalList()" type="text" placeholder="🔍 Gõ tên hoặc SĐT để tìm khách..."
         class="w-full mb-2 px-3 py-2 rounded-xl border border-blue-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
       <p id="custModalStats" class="text-[11px] text-slate-500 mb-2"></p>
@@ -559,7 +538,7 @@
     let userGpsCoords = null;
     let clusterRadiusKm = 5;
     let lastRenderedClusters = [];
-    let expandedTaskExtras = new Set(); // Lưu các phiếu đang mở Ảnh/Bình luận
+    let expandedTaskExtras = new Set();
 
     function isAdmin() {
       return currentSession && currentSession.role === "ADMIN";
@@ -582,6 +561,10 @@
       return s;
     }
 
+    function getZaloDigits(phone) {
+      return normalizePhone(phone).replace(/\D/g, "");
+    }
+
     function removeAccents(str) {
       return String(str || "")
         .normalize("NFD")
@@ -598,12 +581,6 @@
 
     function getTechFullUsername(fullName) {
       return removeAccents(fullName).replace(/[^a-z0-9]/g, "");
-    }
-
-    function buildSmsHref(phone, msg) {
-      const cleanPhone = normalizePhone(phone);
-      const separator = isIOSDevice() ? "&" : "?";
-      return `sms:${cleanPhone}${separator}body=${encodeURIComponent(msg)}`;
     }
 
     function copyTextReliable(text) {
@@ -628,23 +605,19 @@
       return copied;
     }
 
-    // ==================== GỬI ZALO THÔNG MINH (TỰ ĐIỀN TRÊN IPHONE KHÔNG CẦN PASTE) ====================
+    // ==================== GỬI ZALO THÔNG MINH CHO KỸ THUẬT ====================
     async function smartShareToZalo(msg, techPhone = "") {
-      // Luôn copy dự phòng trước
       copyTextReliable(msg);
 
-      // Trên iPhone / điện thoại hỗ trợ Web Share: mở bảng Chia sẻ -> chọn Zalo -> chọn người/nhóm -> Zalo TỰ ĐIỀN SẴN TIN NHẮN, không cần dán!
       if (isMobileDevice() && navigator.share) {
         try {
           await navigator.share({ text: msg });
           return;
         } catch (err) {
-          // Người dùng bấm Hủy bảng chia sẻ thì thôi, không nhảy linh tinh
           if (err && err.name === "AbortError") return;
         }
       }
 
-      // Trên máy tính hoặc trình duyệt không hỗ trợ Share: mở thẳng zalo.me/SĐT
       if (techPhone) {
         showToast("✅ Đã copy sẵn đơn! Vào Zalo bấm Dán -> Gửi");
         window.open(`https://zalo.me/${techPhone}`, "_blank");
@@ -653,7 +626,7 @@
       }
     }
 
-    // ==================== BỘ LỌC GỌN (BẤM 🔍 ĐỂ MỞ / ĐÓNG) ====================
+    // ==================== BỘ LỌC GỌN ====================
     function toggleFilterPanel() {
       document.getElementById("filterPanel").classList.toggle("hidden");
     }
@@ -1174,30 +1147,30 @@
         const isMulti = cluster.items.length >= 2 && cluster.type === "GPS";
 
         return `
-        <div class="bg-white rounded-2xl shadow-sm border ${isMulti ? 'border-blue-300' : 'border-slate-200'} overflow-hidden">
-          <div class="${isMulti ? 'bg-blue-50' : 'bg-slate-50'} px-3 py-2.5 border-b border-blue-100 space-y-2">
+        <div class="bg-white rounded-2xl shadow-sm border ${isMulti ? 'border-pink-300' : 'border-pink-200'} overflow-hidden">
+          <div class="${isMulti ? 'bg-pink-100/90' : 'bg-pink-50'} px-3 py-2.5 border-b border-pink-200 space-y-2">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
-                <div class="font-extrabold text-blue-950 text-xs flex items-center gap-1.5 flex-wrap">
+                <div class="font-extrabold text-pink-950 text-xs flex items-center gap-1.5 flex-wrap">
                   <span>${cluster.icon} ${escapeHtml(cluster.title)}</span>
-                  ${isMulti ? `<span class="px-1.5 py-0.5 rounded bg-blue-700 text-white text-[10px]">≤ ${clusterRadiusKm}km</span>` : ""}
+                  ${isMulti ? `<span class="px-1.5 py-0.5 rounded bg-pink-600 text-white text-[10px]">≤ ${clusterRadiusKm}km</span>` : ""}
                 </div>
-                <div class="text-[11px] text-slate-600 mt-0.5">
-                  ${escapeHtml(cluster.spreadText)} • <b class="text-amber-600">${pendingCount} chờ</b> / <b class="text-blue-700">${doingCount} đang</b>
+                <div class="text-[11px] text-pink-900/75 mt-0.5">
+                  ${escapeHtml(cluster.spreadText)} • <b class="text-amber-700">${pendingCount} chờ</b> / <b class="text-blue-700">${doingCount} đang</b>
                 </div>
               </div>
               <a href="${routeUrl}" target="_blank"
-                class="shrink-0 px-2.5 py-1.5 bg-white border border-blue-300 text-blue-800 rounded-lg text-[11px] font-bold shadow-sm">
+                class="shrink-0 px-2.5 py-1.5 bg-white border border-pink-300 text-pink-800 rounded-lg text-[11px] font-bold shadow-sm active:bg-pink-50">
                 🗺️ Tuyến
               </a>
             </div>
 
             <div class="flex items-center gap-1.5">
-              <select id="cluster-tech-${cIdx}" class="flex-1 bg-white border border-blue-200 text-blue-950 text-xs font-semibold rounded-lg px-2 py-1.5 focus:outline-none">
+              <select id="cluster-tech-${cIdx}" class="flex-1 bg-white border border-pink-200 text-pink-950 text-xs font-semibold rounded-lg px-2 py-1.5 focus:outline-none">
                 ${techOptionsHtml}
               </select>
               <button onclick="assignClusterToTech(${cIdx})"
-                class="shrink-0 px-2.5 py-1.5 bg-blue-800 text-white text-xs font-bold rounded-lg shadow">
+                class="shrink-0 px-2.5 py-1.5 bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold rounded-lg shadow">
                 ⚡ Giao (${cluster.items.length})
               </button>
             </div>
@@ -1210,6 +1183,7 @@
               const isUnassigned = !t.technician || t.technician === UNASSIGNED_LABEL;
               const mapUrl = getMapUrl(t);
               const custPhoneClean = normalizePhone(t.customer_phone);
+              const custZaloDigits = getZaloDigits(t.customer_phone);
               return `
               <div class="p-2.5 space-y-1.5">
                 <div class="flex items-center justify-between gap-1.5">
@@ -1233,9 +1207,9 @@
 
                 <div class="flex flex-wrap gap-1.5 pt-0.5">
                   ${custPhoneClean ? `<a href="tel:${custPhoneClean}" class="px-2 py-1 bg-blue-700 text-white rounded-md text-[11px] font-bold">📞 Gọi</a>` : ""}
-                  ${custPhoneClean ? `<a href="https://zalo.me/${custPhoneClean}" target="_blank" class="px-2 py-1 bg-cyan-50 border border-cyan-200 text-cyan-900 rounded-md text-[11px] font-bold">💬 Zalo KH</a>` : ""}
+                  ${custZaloDigits.length >= 9 ? `<a href="https://zalo.me/${custZaloDigits}" target="_blank" class="px-2 py-1 bg-cyan-50 border border-cyan-200 text-cyan-900 rounded-md text-[11px] font-bold">💬 Zalo KH</a>` : ""}
                   <a href="${mapUrl}" target="_blank" class="px-2 py-1 bg-white border border-blue-200 text-blue-800 rounded-md text-[11px] font-bold">🗺️ Maps</a>
-                  <button onclick="openZaloWithCopy(${t.id})" class="px-2 py-1 bg-sky-100 text-sky-900 rounded-md text-[11px] font-bold">📤 Zalo KT</button>
+                  <button onclick="openZaloWithCopy(${t.id})" class="px-2 py-1 bg-sky-100 text-sky-900 rounded-md text-[11px] font-bold">💬 Zalo KT</button>
                   <button onclick="updateStatus(${t.id}, '${isDoing ? "Đã xong" : "Đang làm"}')"
                     class="px-2 py-1 ${isDoing ? 'bg-emerald-600 text-white' : 'bg-blue-100 text-blue-900'} rounded-md text-[11px] font-bold ml-auto">
                     ${isDoing ? "✅ Xong" : "🔧 Làm"}
@@ -1308,17 +1282,13 @@
       lines.push(`----------------`);
       lines.push(`🗺️ Lộ trình Maps: ${routeUrl}`);
       const msgZalo = lines.join("\n");
-      const msgSms = removeAccents(msgZalo);
 
       document.getElementById("notifyTitle").textContent = `Đã giao ${cluster.items.length} việc cùng tuyến!`;
       document.getElementById("notifyTechName").textContent = techName;
       document.getElementById("notifyPreview").textContent = msgZalo;
 
-      const zaloBtn = document.getElementById("btnNotifyZalo");
-      const copyBtn = document.getElementById("btnNotifyCopy");
-
-      zaloBtn.onclick = () => smartShareToZalo(msgZalo, phone);
-      copyBtn.onclick = () => {
+      document.getElementById("btnNotifyZalo").onclick = () => smartShareToZalo(msgZalo, phone);
+      document.getElementById("btnNotifyCopy").onclick = () => {
         copyTextReliable(msgZalo);
         showToast("✅ Đã copy danh sách tuyến!");
       };
@@ -1524,36 +1494,11 @@
       return lines.join("\n");
     }
 
-    function buildSmsMessage(task) {
-      const lines = [
-        `GIAO VIEC PVKB: ${removeAccents(task.task_type).toUpperCase()}`,
-        `KT: ${removeAccents(task.technician || UNASSIGNED_LABEL)}`,
-        `Khach: ${task.customer_name}`
-      ];
-      if (task.customer_phone) lines.push(`SDT: ${normalizePhone(task.customer_phone)}`);
-      if (task.customer_address) lines.push(`DC: ${task.customer_address}`);
-      else if (task.customer_map && !/^https?:\/\//i.test(task.customer_map)) lines.push(`DC: ${task.customer_map}`);
-      lines.push(`Maps: ${getMapUrl(task)}`);
-      if (task.note) lines.push(`Ghi chu: ${task.note}`);
-      return lines.join("\n");
-    }
-
     function getCleanTechPhone(techName) {
       const found = allTechs.find(t => t.name.toLowerCase() === String(techName || "").toLowerCase());
       const raw = found ? (found.phone || "") : "";
       const digits = normalizePhone(raw).replace(/\D/g, "");
       return digits.length >= 9 ? digits : "";
-    }
-
-    function handleMissingTechPhoneByTaskId(taskId) {
-      const t = allTasks.find(x => x.id === taskId);
-      const techName = t ? (t.technician || UNASSIGNED_LABEL) : "";
-      if (techName === UNASSIGNED_LABEL) {
-        alert("Phiếu này chưa phân công kỹ thuật. Bấm '✏️' để chọn nhân viên trước nhé!");
-      } else {
-        alert(`Chưa có SĐT cho "${techName}". Bấm nút "👷" ở góc trên để thêm SĐT nhé!`);
-      }
-      return false;
     }
 
     function copyTaskToClipboard(btnEl, taskId) {
@@ -1581,17 +1526,13 @@
       const techName = task.technician || UNASSIGNED_LABEL;
       const phone = getCleanTechPhone(techName);
       const msgZalo = buildZaloMessage(task);
-      const msgSms = buildSmsMessage(task);
 
       document.getElementById("notifyTitle").textContent = "Đã lưu công việc!";
       document.getElementById("notifyTechName").textContent = techName;
       document.getElementById("notifyPreview").textContent = msgZalo;
 
-      const zaloBtn = document.getElementById("btnNotifyZalo");
-      const copyBtn = document.getElementById("btnNotifyCopy");
-
-      zaloBtn.onclick = () => smartShareToZalo(msgZalo, phone);
-      copyBtn.onclick = () => {
+      document.getElementById("btnNotifyZalo").onclick = () => smartShareToZalo(msgZalo, phone);
+      document.getElementById("btnNotifyCopy").onclick = () => {
         copyTextReliable(msgZalo);
         showToast("✅ Đã copy nội dung đơn!");
       };
@@ -1612,7 +1553,7 @@
              d.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" });
     }
 
-    // ==================== THẺ CÔNG VIỆC GỌN GÀNG, HIỆN ĐẠI ====================
+    // ==================== THẺ CÔNG VIỆC GỌN GÀNG (CÓ ZALO KHÁCH, ĐÃ BỎ SMS) ====================
     function renderTaskCard(t) {
       const admin = isAdmin();
       const borderColor = t.status === "Đã xong" ? "border-emerald-500" : (t.status === "Đang làm" ? "border-blue-600" : "border-amber-400");
@@ -1621,15 +1562,45 @@
       const addressLine = [showMapText ? t.customer_map : "", t.customer_address || ""].filter(Boolean).join(" • ");
       const techName = t.technician || UNASSIGNED_LABEL;
       const isUnassigned = techName === UNASSIGNED_LABEL;
-      const techPhone = getCleanTechPhone(techName);
-      const msgSms = buildSmsMessage(t);
       const custPhoneClean = normalizePhone(t.customer_phone);
+      const custZaloDigits = getZaloDigits(t.customer_phone);
+      const hasCustPhone = custZaloDigits.length >= 9;
       const comments = Array.isArray(t.comments) ? t.comments : [];
       const photoCount = (t.photo_site ? 1 : 0) + (t.photo_slip ? 1 : 0);
       const isExpanded = expandedTaskExtras.has(t.id);
       const zone = detectAreaZone(t);
 
+      // Tạo danh sách nút thao tác nhanh đều đẹp trên 1 hàng
+      const actionBtns = [];
+      if (hasCustPhone) {
+        actionBtns.push(`
+          <a href="tel:${custPhoneClean}"
+            class="py-1.5 px-2 bg-blue-700 text-white rounded-lg text-[11px] font-bold text-center active:bg-blue-800 truncate">
+            📞 Gọi
+          </a>`);
+        actionBtns.push(`
+          <a href="https://zalo.me/${custZaloDigits}" target="_blank"
+            class="py-1.5 px-2 bg-cyan-50 border border-cyan-200 text-cyan-900 rounded-lg text-[11px] font-bold text-center active:bg-cyan-100 truncate">
+            💬 Zalo KH
+          </a>`);
+      }
+      actionBtns.push(`
+        <a href="${mapUrl}" target="_blank"
+          class="py-1.5 px-2 bg-blue-50 border border-blue-200 text-blue-900 rounded-lg text-[11px] font-bold text-center active:bg-blue-100 truncate">
+          🗺️ Định vị
+        </a>`);
+      if (admin) {
+        actionBtns.push(`
+          <button type="button" onclick="openZaloWithCopy(${t.id})"
+            class="py-1.5 px-2 bg-sky-100 border border-sky-200 text-sky-900 rounded-lg text-[11px] font-bold text-center active:bg-sky-200 truncate">
+            💬 Zalo KT
+          </button>`);
+      }
 
+      const gridColsClass = actionBtns.length === 4 ? "grid-cols-4"
+                          : actionBtns.length === 3 ? "grid-cols-3"
+                          : actionBtns.length === 2 ? "grid-cols-2"
+                          : "grid-cols-1";
 
       const commentsHtml = comments.length > 0
         ? `<div class="space-y-1.5 mb-2 max-h-36 overflow-y-auto">
@@ -1649,7 +1620,7 @@
 
       return `
       <div class="bg-white rounded-2xl shadow-sm border-l-4 ${borderColor} p-3 space-y-2">
-        <!-- Dòng 1: Thông tin phân loại gọn trên 1 hàng -->
+        <!-- Dòng 1: Thông tin phân loại -->
         <div class="flex items-center justify-between gap-1.5">
           <div class="flex items-center gap-1 flex-wrap min-w-0">
             <span class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-950 font-extrabold text-[11px]">${escapeHtml(t.task_type)}</span>
@@ -1674,30 +1645,12 @@
           ${t.note ? `<div class="text-xs text-slate-800 bg-amber-50/70 border border-amber-200/70 px-2.5 py-1.5 rounded-lg whitespace-pre-line font-medium">📝 ${escapeHtml(t.note)}</div>` : ""}
         </div>
 
-        <!-- Dòng 3: Thanh nút thao tác nhanh đều đẹp trên 1 hàng (Đã bỏ SMS, thêm Zalo khách) -->
-        <div class="grid ${admin ? (custPhoneClean ? 'grid-cols-4' : 'grid-cols-2') : (custPhoneClean ? 'grid-cols-3' : 'grid-cols-1')} gap-1.5">
-          ${custPhoneClean ? `
-            <a href="tel:${custPhoneClean}"
-              class="py-1.5 px-1.5 bg-blue-700 text-white rounded-lg text-[11px] font-bold text-center active:bg-blue-800 truncate">
-              📞 Gọi
-            </a>
-            <a href="https://zalo.me/${custPhoneClean}" target="_blank"
-              class="py-1.5 px-1.5 bg-cyan-50 border border-cyan-200 text-cyan-900 rounded-lg text-[11px] font-bold text-center active:bg-cyan-100 truncate">
-              💬 Zalo KH
-            </a>` : ""}
-          <a href="${mapUrl}" target="_blank"
-            class="py-1.5 px-1.5 bg-blue-50 border border-blue-200 text-blue-900 rounded-lg text-[11px] font-bold text-center active:bg-blue-100 truncate">
-            🗺️ Định vị
-          </a>
-          ${admin ? `
-            <button type="button" onclick="openZaloWithCopy(${t.id})"
-              class="py-1.5 px-1.5 bg-sky-100 border border-sky-200 text-sky-900 rounded-lg text-[11px] font-bold text-center active:bg-sky-200 truncate">
-              📤 Zalo KT
-            </button>
-          ` : ""}
+        <!-- Dòng 3: Thanh nút thao tác nhanh (Gọi | Zalo KH | Định vị | Zalo KT) -->
+        <div class="grid ${gridColsClass} gap-1.5">
+          ${actionBtns.join("")}
         </div>
 
-        <!-- Dòng 4: 3 nút trạng thái mảnh gọn -->
+        <!-- Dòng 4: 3 nút trạng thái -->
         <div class="grid grid-cols-3 gap-1.5">
           <button onclick="updateStatus(${t.id}, 'Chờ làm')"
             class="py-1.5 rounded-lg text-[11px] font-bold transition ${t.status === 'Chờ làm' ? 'bg-amber-500 text-white shadow-sm' : 'bg-slate-100 text-slate-500'}">
@@ -1713,7 +1666,7 @@
           </button>
         </div>
 
-        <!-- Dòng 5: Thanh mở gọn Ảnh hiện trường/phiếu + Bình luận + Copy -->
+        <!-- Dòng 5: Thanh mở gọn Ảnh + Bình luận + Copy -->
         <div class="flex items-center justify-between pt-1 border-t border-slate-100 text-[11px]">
           <button type="button" onclick="toggleTaskExtras(${t.id})"
             class="flex items-center gap-2 font-bold ${isExpanded ? 'text-blue-700' : 'text-slate-600'} py-0.5">
@@ -1725,7 +1678,7 @@
           ${admin ? `<button type="button" onclick="copyTaskToClipboard(this, ${t.id})" class="text-indigo-700 font-bold px-2 py-0.5 bg-indigo-50 rounded-md">📋 Copy</button>` : ""}
         </div>
 
-        <!-- Khu vực mở rộng: 2 ô chụp ảnh + Bình luận (Ẩn gọn cho đến khi bấm mở) -->
+        <!-- Khu vực mở rộng: Ảnh + Bình luận -->
         ${isExpanded ? `
         <div class="pt-2 space-y-2.5 border-t border-dashed border-blue-100">
           <div class="grid grid-cols-2 gap-2">
@@ -2389,63 +2342,12 @@
       }
     });
 
-    // ==================== DANH BẠ KHÁCH HÀNG (HỖ TRỢ SỬA & THÊM) ====================
-    let lastShownCustomers = [];
-
+    // ==================== DANH BẠ KHÁCH HÀNG ====================
     function openCustomerModal() {
       document.getElementById("custModalSearch").value = "";
-      closeCustEditBox();
       renderCustomerModalList();
       document.getElementById("customerModal").classList.remove("hidden");
       document.getElementById("customerModal").classList.add("flex");
-    }
-
-    function openAddCustomerInModal() {
-      document.getElementById("custEditTitle").textContent = "➕ Thêm khách hàng mới";
-      document.getElementById("editCustName").value = "";
-      document.getElementById("editCustPhone").value = "";
-      document.getElementById("editCustMap").value = "";
-      document.getElementById("editCustAddress").value = "";
-      document.getElementById("custEditBox").classList.remove("hidden");
-      document.getElementById("editCustName").focus();
-    }
-
-    function editCustomerFromModal(idx) {
-      const c = lastShownCustomers[idx];
-      if (!c) return;
-      document.getElementById("custEditTitle").textContent = "✏️ Sửa thông tin khách hàng";
-      document.getElementById("editCustName").value = c.name || "";
-      document.getElementById("editCustPhone").value = c.phone || "";
-      document.getElementById("editCustMap").value = c.map_link || "";
-      document.getElementById("editCustAddress").value = c.address || "";
-      document.getElementById("custEditBox").classList.remove("hidden");
-      document.getElementById("editCustPhone").focus();
-    }
-
-    function closeCustEditBox() {
-      document.getElementById("custEditBox").classList.add("hidden");
-    }
-
-    async function saveCustomerFromModal() {
-      const name = document.getElementById("editCustName").value.trim();
-      const phone = normalizePhone(document.getElementById("editCustPhone").value.trim());
-      const map_link = document.getElementById("editCustMap").value.trim();
-      const address = document.getElementById("editCustAddress").value.trim();
-      if (!name) { alert("Tên khách hàng không được để trống!"); return; }
-
-      const { error } = await sb.from("customers").upsert(
-        { name, phone, map_link, address },
-        { onConflict: "name" }
-      );
-      if (error) {
-        alert("Lỗi lưu khách hàng: " + error.message);
-        return;
-      }
-
-      closeCustEditBox();
-      showToast("✅ Đã lưu thông tin khách: " + name);
-      await loadData();
-      renderCustomerModalList();
     }
 
     function renderCustomerModalList() {
@@ -2453,7 +2355,6 @@
       const box = document.getElementById("customerList");
       const matches = q ? allCustomers.filter(c => c._search.includes(q)) : allCustomers;
       const shown = matches.slice(0, 50);
-      lastShownCustomers = shown;
 
       document.getElementById("custModalStats").textContent =
         `Tổng ${allCustomers.length} khách (tìm thấy ${matches.length}, đang hiện ${shown.length} khách đầu)`;
@@ -2463,26 +2364,21 @@
         return;
       }
 
-      box.innerHTML = shown.map((c, idx) => `
+      box.innerHTML = shown.map(c => {
+        const zDigits = getZaloDigits(c.phone);
+        return `
         <div class="p-3 rounded-xl bg-blue-50/60 border border-blue-100 flex justify-between items-start gap-2">
-          <div class="min-w-0 flex-1">
+          <div class="min-w-0">
             <div class="font-bold text-sm text-blue-950 break-words">${escapeHtml(c.name)}</div>
-            <div class="text-xs text-slate-600">📞 ${escapeHtml(c.phone || "---")}</div>
-            ${c.map_link ? `<div class="text-xs text-slate-500 truncate">📍 ${escapeHtml(c.map_link)}</div>` : ""}
-            ${c.address ? `<div class="text-xs text-slate-500 truncate">🏠 ${escapeHtml(c.address)}</div>` : ""}
-          </div>
-          <div class="flex flex-col items-end gap-1 shrink-0">
-            <div class="flex items-center gap-1">
-              <button type="button" onclick="editCustomerFromModal(${idx})"
-                class="text-xs text-blue-800 font-bold px-2 py-1 bg-white hover:bg-blue-100 rounded-lg border border-blue-200 shadow-sm">
-                ✏️ Sửa
-              </button>
-              ${c.source === "app" && c.id ? `<button type="button" onclick="deleteCustomer(${c.id})" class="text-xs text-red-500 px-2 py-1 bg-white rounded-lg border border-red-100">Xóa</button>` : ""}
+            <div class="text-xs text-slate-600 flex items-center gap-2 flex-wrap">
+              <span>📞 ${escapeHtml(c.phone || "---")}</span>
+              ${zDigits.length >= 9 ? `<a href="https://zalo.me/${zDigits}" target="_blank" class="text-[11px] font-bold text-cyan-800 bg-cyan-100 px-1.5 py-0.5 rounded">💬 Zalo</a>` : ""}
             </div>
-            ${c.source === "sheet" ? `<span class="text-[10px] text-blue-600 bg-blue-100 px-1.5 py-0.5 rounded">Sheet</span>` : ""}
+            ${c.map_link ? `<div class="text-xs text-slate-500 truncate mt-0.5">📍 ${escapeHtml(c.map_link)}</div>` : ""}
           </div>
-        </div>
-      `).join("");
+          ${c.source === "app" && c.id ? `<button onclick="deleteCustomer(${c.id})" class="text-xs text-red-500 px-2 py-1 bg-white rounded-lg border border-red-100 shrink-0">Xóa</button>` : `<span class="text-[10px] text-blue-600 bg-blue-100 px-1.5 py-0.5 rounded shrink-0">Sheet</span>`}
+        </div>`;
+      }).join("");
     }
 
     function closeCustomerModal() {
