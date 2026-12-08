@@ -9,7 +9,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    body { -webkit-tap-highlight-color: transparent; background-color: #eef4fc; }
+    body { -webkit-tap-highlight-color: transparent; background-color: #f1f5f9; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
@@ -17,7 +17,7 @@
 <body class="text-slate-800 font-sans min-h-screen pb-24">
 
   <!-- MÀN HÌNH ĐĂNG NHẬP -->
-  <div id="loginScreen" class="fixed inset-0 z-50 bg-gradient-to-b from-blue-950 to-blue-800 flex items-center justify-center p-5">
+  <div id="loginScreen" class="fixed inset-0 z-50 bg-gradient-to-br from-slate-950 via-blue-950 to-sky-900 flex items-center justify-center p-5">
     <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-6">
       <div class="text-center mb-5">
         <div class="w-14 h-14 bg-blue-100 text-blue-800 rounded-2xl flex items-center justify-center mx-auto mb-2.5 text-2xl font-bold shadow-inner">
@@ -54,7 +54,7 @@
   <div id="appScreen" class="hidden max-w-2xl mx-auto">
 
     <!-- HEADER GỌN NHẸ -->
-    <header class="sticky top-0 z-30 bg-blue-950 text-white shadow-md">
+    <header class="sticky top-0 z-30 bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 text-white shadow-lg border-b border-white/10">
       <div class="px-3 py-2.5 flex items-center justify-between gap-1.5">
         <div class="min-w-0">
           <h1 id="headerTitle" class="font-extrabold text-sm tracking-wide truncate">🔧 CÔNG VIỆC PVKB</h1>
@@ -62,15 +62,15 @@
         </div>
         <div class="flex items-center gap-1 shrink-0">
           <button onclick="toggleFilterPanel()" id="btnFilterToggle" title="Lọc & Tìm kiếm"
-            class="px-2.5 py-1.5 bg-blue-800 hover:bg-blue-700 rounded-lg text-xs font-bold flex items-center gap-1">
+            class="px-2.5 py-1.5 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg text-xs font-bold flex items-center gap-1 transition">
             <span>🔍</span><span class="hidden sm:inline">Lọc</span>
             <span id="filterActiveDot" class="hidden w-1.5 h-1.5 rounded-full bg-amber-400"></span>
           </button>
-          <button onclick="loadData()" title="Làm mới" class="p-1.5 bg-blue-800 hover:bg-blue-700 rounded-lg text-xs">🔄</button>
-          <button id="btnAdminSummary" onclick="openSummaryModal()" title="Tổng hợp & Phân loại" class="admin-only p-1.5 bg-sky-600 hover:bg-sky-500 rounded-lg text-xs">📊</button>
-          <button id="btnAdminTech" onclick="openTechModal()" title="Nhân viên & Tài khoản" class="admin-only p-1.5 bg-blue-800 hover:bg-blue-700 rounded-lg text-xs">👷</button>
-          <button id="btnAdminCust" onclick="openCustomerModal()" title="Danh bạ khách" class="admin-only p-1.5 bg-blue-800 hover:bg-blue-700 rounded-lg text-xs">👥</button>
-          <button onclick="logout()" title="Đăng xuất" class="px-2 py-1.5 bg-blue-900 border border-blue-700 rounded-lg text-[11px] font-semibold">Thoát</button>
+          <button onclick="loadData()" title="Làm mới" class="p-1.5 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg text-xs transition">🔄</button>
+          <button id="btnAdminSummary" onclick="openSummaryModal()" title="Tổng hợp & Phân loại" class="admin-only p-1.5 bg-sky-500/90 hover:bg-sky-400 border border-sky-300/30 rounded-lg text-xs transition shadow-sm">📊</button>
+          <button id="btnAdminTech" onclick="openTechModal()" title="Nhân viên & Tài khoản" class="admin-only p-1.5 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg text-xs transition">👷</button>
+          <button id="btnAdminCust" onclick="openCustomerModal()" title="Danh bạ khách" class="admin-only p-1.5 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg text-xs transition">👥</button>
+          <button onclick="logout()" title="Đăng xuất" class="px-2.5 py-1.5 bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-rose-100 rounded-lg text-[11px] font-semibold transition">Thoát</button>
         </div>
       </div>
 
@@ -107,7 +107,7 @@
 
       <!-- Thanh chuyển nhanh Danh sách / Gom cụm 5-10km (chỉ Admin) -->
       <div id="viewSwitcherRow" class="admin-only px-3 pb-2">
-        <div class="grid grid-cols-2 gap-1 bg-blue-900/80 p-0.5 rounded-lg border border-blue-800">
+        <div class="grid grid-cols-2 gap-1 bg-slate-900/70 p-1 rounded-xl border border-white/10">
           <button onclick="switchMainView('LIST')" id="viewBtn-LIST"
             class="py-1 rounded-md text-[11px] font-extrabold bg-white text-blue-950 shadow transition">
             📋 Danh sách việc
@@ -121,7 +121,7 @@
       </div>
 
       <!-- BẢNG LỌC & TÌM KIẾM -->
-      <div id="filterPanel" class="hidden px-3 pb-2.5 pt-1 border-t border-blue-900 space-y-2 bg-blue-950">
+      <div id="filterPanel" class="hidden px-3 pb-2.5 pt-2 border-t border-white/10 space-y-2 bg-slate-900/95">
         <div id="filterGrid" class="grid grid-cols-2 gap-1.5">
           <select id="filterTech" onchange="onFilterChange()" class="admin-only w-full bg-blue-900 text-white text-xs rounded-lg px-2 py-2 border border-blue-700 focus:outline-none">
             <option value="ALL">👤 Tất cả kỹ thuật</option>
@@ -179,7 +179,7 @@
 
     <!-- Nút nổi Giao việc mới (chỉ Admin/Điều phối) -->
     <button id="btnFloatingNewTask" onclick="openNewTaskModal()"
-      class="admin-only fixed bottom-4 right-4 z-30 bg-blue-700 hover:bg-blue-800 active:scale-95 text-white font-extrabold px-4 py-3 rounded-full shadow-xl flex items-center gap-1.5 text-xs border-2 border-blue-200">
+      class="admin-only fixed bottom-4 right-4 z-30 bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-700 hover:to-sky-600 active:scale-95 text-white font-extrabold px-4 py-3 rounded-full shadow-xl shadow-blue-600/30 flex items-center gap-1.5 text-xs border border-white/30">
       <span class="text-base leading-none">＋</span> GIAO VIỆC
     </button>
   </div>
@@ -278,6 +278,16 @@
           <label class="block text-xs font-bold text-blue-900 mb-1">Địa chỉ chi tiết</label>
           <input id="custAddress" type="text" placeholder="Số nhà, đường, khu công nghiệp..."
             class="w-full p-2.5 rounded-xl border border-blue-200 text-sm" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-emerald-800 mb-1">💰 Tiền cần thu (VNĐ)</label>
+          <div class="relative">
+            <input id="taskAmount" type="text" inputmode="numeric" placeholder="VD: 300.000 (để trống nếu không thu)"
+              oninput="formatAmountInput(this)"
+              class="w-full p-2.5 pr-12 rounded-xl border border-emerald-200 bg-emerald-50/40 focus:bg-white focus:ring-2 focus:ring-emerald-500 text-sm font-bold text-emerald-900" />
+            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-emerald-600">VNĐ</span>
+          </div>
         </div>
 
         <div>
@@ -563,6 +573,22 @@
 
     function getZaloDigits(phone) {
       return normalizePhone(phone).replace(/\D/g, "");
+    }
+
+    function parseAmount(val) {
+      const digits = String(val || "").replace(/\D/g, "");
+      return digits ? parseInt(digits, 10) : 0;
+    }
+
+    function formatMoney(num) {
+      const n = Number(num) || 0;
+      if (n <= 0) return "";
+      return n.toLocaleString("vi-VN") + "đ";
+    }
+
+    function formatAmountInput(el) {
+      const n = parseAmount(el.value);
+      el.value = n > 0 ? n.toLocaleString("vi-VN") : "";
     }
 
     function removeAccents(str) {
@@ -991,10 +1017,10 @@
     function selectStatusBox(status) {
       currentStatusFilter = status;
       const styles = {
-        "ALL": { active: "bg-white text-blue-950 shadow", inactive: "bg-blue-900/80 text-blue-200 border border-blue-800" },
-        "Chờ làm": { active: "bg-amber-400 text-blue-950 shadow", inactive: "bg-blue-900/80 text-amber-300 border border-blue-800" },
-        "Đang làm": { active: "bg-sky-400 text-blue-950 shadow", inactive: "bg-blue-900/80 text-sky-300 border border-blue-800" },
-        "Đã xong": { active: "bg-emerald-400 text-blue-950 shadow", inactive: "bg-blue-900/80 text-emerald-300 border border-blue-800" }
+        "ALL": { active: "bg-white text-slate-900 shadow-md", inactive: "bg-white/10 text-slate-200 border border-white/10" },
+        "Chờ làm": { active: "bg-amber-400 text-slate-950 shadow-md", inactive: "bg-white/10 text-amber-300 border border-white/10" },
+        "Đang làm": { active: "bg-sky-400 text-slate-950 shadow-md", inactive: "bg-white/10 text-sky-300 border border-white/10" },
+        "Đã xong": { active: "bg-emerald-400 text-slate-950 shadow-md", inactive: "bg-white/10 text-emerald-300 border border-white/10" }
       };
       ["ALL", "Chờ làm", "Đang làm", "Đã xong"].forEach(st => {
         const el = document.getElementById("box-" + st);
@@ -1203,7 +1229,8 @@
                   ${isUnassigned ? `<span class="text-rose-600 font-bold">Chưa giao NV</span>` : `👤 <b>${escapeHtml(t.technician)}</b>`}
                   ${t.customer_map ? ` • ${escapeHtml(t.customer_map)}` : ""}
                 </div>
-                ${t.note ? `<div class="text-xs text-slate-700 bg-slate-50 px-2 py-1 rounded border border-slate-100">${escapeHtml(t.note)}</div>` : ""}
+                ${Number(t.amount) > 0 ? `<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-extrabold">💰 Cần thu: ${formatMoney(t.amount)}</div>` : ""}
+                ${t.note ? `<div class="text-xs text-slate-700 bg-slate-50 px-2 py-1 rounded-lg border border-slate-200/70">${escapeHtml(t.note)}</div>` : ""}
 
                 <div class="flex flex-wrap gap-1.5 pt-0.5">
                   ${custPhoneClean ? `<a href="tel:${custPhoneClean}" class="px-2 py-1 bg-blue-700 text-white rounded-md text-[11px] font-bold">📞 Gọi</a>` : ""}
@@ -1276,7 +1303,8 @@
       cluster.items.forEach((item, idx) => {
         const t = item.task;
         const p = normalizePhone(t.customer_phone);
-        lines.push(`${idx + 1}. [${t.task_type}] ${t.customer_name}${p ? " - " + p : ""}`);
+        const amt = Number(t.amount) > 0 ? ` | Thu: ${formatMoney(t.amount)}` : "";
+        lines.push(`${idx + 1}. [${t.task_type}] ${t.customer_name}${p ? " - " + p : ""}${amt}`);
         if (t.note) lines.push(`   📝 ${t.note}`);
       });
       lines.push(`----------------`);
@@ -1490,6 +1518,7 @@
       if (task.customer_address) lines.push(`🏠 Địa chỉ: ${task.customer_address}`);
       else if (task.customer_map && !/^https?:\/\//i.test(task.customer_map)) lines.push(`📍 Địa chỉ: ${task.customer_map}`);
       lines.push(`🗺️ Định vị: ${getMapUrl(task)}`);
+      if (Number(task.amount) > 0) lines.push(`💰 Tiền cần thu: ${formatMoney(task.amount)}`);
       if (task.note) lines.push(`📝 Nội dung: ${task.note}`);
       return lines.join("\n");
     }
@@ -1618,31 +1647,35 @@
           </div>`
         : "";
 
+      const amountVal = Number(t.amount) || 0;
       return `
-      <div class="bg-white rounded-2xl shadow-sm border-l-4 ${borderColor} p-3 space-y-2">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 border-l-4 ${borderColor} p-3.5 space-y-2.5">
         <!-- Dòng 1: Thông tin phân loại -->
         <div class="flex items-center justify-between gap-1.5">
           <div class="flex items-center gap-1 flex-wrap min-w-0">
-            <span class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-950 font-extrabold text-[11px]">${escapeHtml(t.task_type)}</span>
-            <span class="px-1.5 py-0.5 rounded-md ${isUnassigned ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-700'} font-bold text-[11px]">
+            <span class="px-2 py-0.5 rounded-md bg-slate-900 text-white font-bold text-[10px] tracking-wide">${escapeHtml(t.task_type)}</span>
+            <span class="px-2 py-0.5 rounded-md ${isUnassigned ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-blue-50 text-blue-900 border border-blue-100'} font-bold text-[11px]">
               ${isUnassigned ? "⚠️ Chưa giao" : "👤 " + escapeHtml(techName)}
             </span>
-            <span class="px-1.5 py-0.5 rounded-md bg-sky-50 text-sky-800 text-[10px] font-bold">${zone.icon} ${escapeHtml(zone.name)}</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-semibold">${zone.icon} ${escapeHtml(zone.name)}</span>
           </div>
           <div class="flex items-center gap-1 shrink-0">
-            <span class="text-[10px] text-slate-400">${formatTime(t.created_at)}</span>
+            <span class="text-[10px] text-slate-400 font-medium">${formatTime(t.created_at)}</span>
             ${admin ? `
-              <button onclick="openEditTaskModal(${t.id})" class="p-1 bg-blue-50 text-blue-800 border border-blue-200 rounded-md text-[11px]" title="Sửa">✏️</button>
-              <button onclick="deleteTask(${t.id})" class="p-1 text-slate-300 hover:text-red-500 text-[11px]" title="Xóa">🗑️</button>
+              <button onclick="openEditTaskModal(${t.id})" class="p-1 bg-slate-100 hover:bg-blue-100 text-slate-700 rounded-lg text-[11px] transition" title="Sửa">✏️</button>
+              <button onclick="deleteTask(${t.id})" class="p-1 text-slate-300 hover:text-rose-500 text-[11px] transition" title="Xóa">🗑️</button>
             ` : ""}
           </div>
         </div>
 
-        <!-- Dòng 2: Tên khách hàng + Địa chỉ + Nội dung -->
-        <div class="space-y-1">
-          <div class="font-extrabold text-blue-950 text-[15px] leading-snug">${escapeHtml(t.customer_name)}</div>
+        <!-- Dòng 2: Tên khách hàng + Địa chỉ + Tiền cần thu + Nội dung -->
+        <div class="space-y-1.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-extrabold text-slate-900 text-[15px] leading-snug">${escapeHtml(t.customer_name)}</div>
+            ${amountVal > 0 ? `<span class="shrink-0 px-2 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-extrabold">💰 ${formatMoney(amountVal)}</span>` : ""}
+          </div>
           ${addressLine ? `<div class="text-xs text-slate-500 leading-snug">📍 ${escapeHtml(addressLine)}</div>` : ""}
-          ${t.note ? `<div class="text-xs text-slate-800 bg-amber-50/70 border border-amber-200/70 px-2.5 py-1.5 rounded-lg whitespace-pre-line font-medium">📝 ${escapeHtml(t.note)}</div>` : ""}
+          ${t.note ? `<div class="text-xs text-slate-700 bg-slate-50 border border-slate-200/80 px-2.5 py-1.5 rounded-xl whitespace-pre-line font-medium">📝 ${escapeHtml(t.note)}</div>` : ""}
         </div>
 
         <!-- Dòng 3: Thanh nút thao tác nhanh (Gọi | Zalo KH | Định vị | Zalo KT) -->
@@ -1782,9 +1815,9 @@
 
       if (currentStatusFilter === "ALL") {
         const groups = [
-          { title: "🔧 ĐANG LÀM", items: doingList, headerClass: "bg-blue-100 text-blue-900 border-blue-200" },
-          { title: "⏳ CHỜ LÀM", items: pendingList, headerClass: "bg-amber-100 text-amber-900 border-amber-200" },
-          { title: "✅ ĐÃ XONG", items: doneList, headerClass: "bg-emerald-100 text-emerald-900 border-emerald-200" }
+          { title: "🔧 ĐANG LÀM", items: doingList, headerClass: "bg-sky-50 text-sky-900 border-sky-200" },
+          { title: "⏳ CHỜ LÀM", items: pendingList, headerClass: "bg-slate-200/80 text-slate-800 border-slate-300/80" },
+          { title: "✅ ĐÃ XONG", items: doneList, headerClass: "bg-emerald-50 text-emerald-900 border-emerald-200" }
         ].filter(g => g.items.length > 0);
 
         container.innerHTML = groups.map(g => `
@@ -1957,8 +1990,20 @@
       });
       const typeRows = Array.from(byType.values()).sort((a, b) => b.total - a.total);
 
+      const totalAmount = list.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+      const doneAmount = list.filter(t => t.status === "Đã xong").reduce((s, t) => s + (Number(t.amount) || 0), 0);
       const box = document.getElementById("summaryContent");
       box.innerHTML = `
+        <div class="bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-xl p-3 flex items-center justify-between shadow-sm">
+          <div>
+            <div class="text-[10px] uppercase font-bold text-emerald-100">💰 Tổng tiền cần thu</div>
+            <div class="text-lg font-black">${totalAmount > 0 ? formatMoney(totalAmount) : "0đ"}</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] font-bold text-emerald-100">Đã xong</div>
+            <div class="text-sm font-extrabold">${doneAmount > 0 ? formatMoney(doneAmount) : "0đ"}</div>
+          </div>
+        </div>
         <div class="grid grid-cols-4 gap-2 text-center">
           <div class="bg-slate-100 rounded-xl p-2">
             <div class="text-[10px] font-bold text-slate-500">TỔNG</div>
@@ -2269,6 +2314,7 @@
       document.getElementById("custPhone").value = t.customer_phone || "";
       document.getElementById("custMap").value = t.customer_map || "";
       document.getElementById("custAddress").value = t.customer_address || "";
+      document.getElementById("taskAmount").value = Number(t.amount) > 0 ? Number(t.amount).toLocaleString("vi-VN") : "";
       document.getElementById("taskNote").value = t.note || "";
 
       document.getElementById("newTaskModal").classList.remove("hidden");
@@ -2305,6 +2351,7 @@
         customer_phone: phone,
         customer_address: address,
         customer_map: mapLink,
+        amount: parseAmount(document.getElementById("taskAmount").value),
         note: document.getElementById("taskNote").value.trim(),
         updated_at: new Date().toISOString()
       };
