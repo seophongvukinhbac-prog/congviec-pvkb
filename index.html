@@ -74,7 +74,7 @@
           <button id="btnAdminSummary" onclick="openSummaryModal()" title="Tổng hợp & Phân loại" class="admin-only p-1.5 bg-sky-500/90 hover:bg-sky-400 border border-sky-300/30 rounded-lg text-xs transition shadow-sm">📊</button>
           <button id="btnAdminTech" onclick="openTechModal()" title="Nhân viên & Tài khoản" class="admin-only p-1.5 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg text-xs transition">👷</button>
           <button id="btnAdminCust" onclick="openCustomerModal()" title="Danh bạ khách" class="admin-only p-1.5 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg text-xs transition">👥</button>
-          <button id="btnAdminTheme" onclick="openThemeModal()" title="Thay Logo & Đổi màu giao diện" class="admin-only p-1.5 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg text-xs transition">🎨</button>
+          <button id="btnAdminTheme" onclick="openThemeModal()" title="Thay Logo & Đổi màu giao diện" class="admin-only px-2 py-1.5 bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/40 text-amber-100 rounded-lg text-xs font-bold flex items-center gap-1 transition"><span>🎨</span><span class="hidden sm:inline">Logo/Màu</span></button>
           <button onclick="logout()" title="Đăng xuất" class="px-2 py-1.5 bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-rose-100 rounded-lg text-[11px] font-semibold transition">Thoát</button>
         </div>
       </div>
@@ -539,6 +539,14 @@
                 🗑️ Xóa logo (dùng biểu tượng mặc định)
               </button>
             </div>
+          </div>
+          <div class="flex gap-1.5 pt-1">
+            <input id="customLogoUrlInput" type="url" placeholder="Hoặc dán link ảnh logo (https://...)"
+              class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <button type="button" onclick="applyCustomLogoUrl()"
+              class="shrink-0 px-2.5 py-1.5 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-xs font-bold">
+              Áp dụng
+            </button>
           </div>
           <div id="logoUploadStatus" class="text-[11px] text-blue-700 font-semibold hidden"></div>
         </div>
@@ -3141,6 +3149,8 @@
       renderThemePresetGrid();
       document.getElementById("customHeaderColor").value = appSettings.headerColor || "#172554";
       document.getElementById("customBgColor").value = appSettings.bgColor || "#e2e8f0";
+      const urlInp = document.getElementById("customLogoUrlInput");
+      if (urlInp) urlInp.value = appSettings.logoUrl || "";
       document.getElementById("logoUploadStatus").classList.add("hidden");
       applyAppAppearance();
       document.getElementById("themeModal").classList.remove("hidden");
@@ -3241,6 +3251,16 @@
       } catch (err) {
         st.textContent = "❌ Lỗi tải logo: " + err.message;
       }
+    }
+
+    async function applyCustomLogoUrl() {
+      const val = (document.getElementById("customLogoUrlInput")?.value || "").trim();
+      if (!val) { alert("Hãy dán đường link ảnh logo trước!"); return; }
+      appSettings.logoUrl = val;
+      saveLocalAppSettings();
+      applyAppAppearance();
+      await saveThemeToCloud(true);
+      showToast("✅ Đã cập nhật logo từ link!");
     }
 
     async function removeAppLogo() {
