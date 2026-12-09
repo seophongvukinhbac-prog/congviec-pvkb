@@ -238,30 +238,31 @@
       </div>
 
       <!-- Hàng 2 (trên điện thoại) / Bên phải (trên máy tính): Các nút chức năng -->
-      <div class="flex items-center justify-between lg:justify-end gap-1 sm:gap-1.5 shrink-0">
+      <div class="flex items-center justify-between lg:justify-end gap-2 lg:gap-1.5 shrink-0">
         <button onclick="openNewTaskModal()" title="Giao việc mới"
-          class="admin-only px-2.5 sm:px-3 py-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-lg text-[11px] sm:text-xs font-medium shadow-sm flex items-center gap-1 transition whitespace-nowrap">
-          <span>＋</span><span>Giao việc</span>
+          class="admin-only flex-1 lg:flex-none justify-center px-3.5 lg:px-3 py-2 lg:py-1.5 bg-gradient-to-r from-orange-500 via-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 lg:bg-none lg:bg-amber-400 lg:hover:bg-amber-300 text-white lg:text-slate-950 rounded-xl lg:rounded-lg text-xs font-medium ring-2 ring-white/85 lg:ring-0 shadow-[0_2px_14px_rgba(249,115,22,0.65)] lg:shadow-sm flex items-center gap-1.5 lg:gap-1 active:scale-[0.97] transition whitespace-nowrap">
+          <span class="w-4 h-4 lg:w-auto lg:h-auto rounded-full bg-white text-orange-600 lg:bg-transparent lg:text-slate-950 inline-flex items-center justify-center text-xs leading-none shrink-0">＋</span>
+          <span class="tracking-wide uppercase lg:normal-case">Giao việc</span>
         </button>
-        <div class="flex items-center gap-1 sm:gap-1.5 ml-auto">
+        <div class="flex items-center gap-1 sm:gap-1.5 ml-auto shrink-0">
           <button onclick="loadData()" title="Làm mới dữ liệu"
-            class="px-2 sm:px-2.5 py-1.5 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg text-xs font-normal flex items-center gap-1 transition whitespace-nowrap">
+            class="p-1.5 sm:px-2.5 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg text-xs font-normal flex items-center gap-1 transition whitespace-nowrap">
             <span>🔄</span><span class="hidden sm:inline">Làm mới</span>
           </button>
           <button id="btnAdminSummary" onclick="openSummaryModal()" title="Tổng hợp & Phân loại"
-            class="admin-only px-2 sm:px-2.5 py-1.5 bg-sky-500/85 hover:bg-sky-500 border border-sky-300/30 rounded-lg text-xs font-normal flex items-center gap-1 transition whitespace-nowrap">
+            class="admin-only p-1.5 sm:px-2.5 bg-sky-500/85 hover:bg-sky-500 border border-sky-300/30 rounded-lg text-xs font-normal flex items-center gap-1 transition whitespace-nowrap">
             <span>📊</span><span class="hidden md:inline">Tổng hợp</span>
           </button>
           <button id="btnAdminTech" onclick="openTechModal()" title="Nhân viên & Tài khoản"
-            class="admin-only px-2 sm:px-2.5 py-1.5 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg text-xs font-normal flex items-center gap-1 transition whitespace-nowrap">
+            class="admin-only p-1.5 sm:px-2.5 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg text-xs font-normal flex items-center gap-1 transition whitespace-nowrap">
             <span>👷</span><span class="hidden md:inline">Nhân viên</span>
           </button>
           <button id="btnAdminCust" onclick="openCustomerModal()" title="Danh bạ khách hàng"
-            class="admin-only px-2 sm:px-2.5 py-1.5 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg text-xs font-normal flex items-center gap-1 transition whitespace-nowrap">
+            class="admin-only p-1.5 sm:px-2.5 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg text-xs font-normal flex items-center gap-1 transition whitespace-nowrap">
             <span>👥</span><span class="hidden md:inline">Khách hàng</span>
           </button>
           <button id="btnAdminTheme" onclick="openThemeModal()" title="Thay Logo & Đổi màu giao diện"
-            class="admin-only px-2 sm:px-2.5 py-1.5 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg text-xs font-normal flex items-center gap-1 transition whitespace-nowrap">
+            class="admin-only p-1.5 sm:px-2.5 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg text-xs font-normal flex items-center gap-1 transition whitespace-nowrap">
             <span>🎨</span><span class="hidden sm:inline">Logo/Màu</span>
           </button>
           <button onclick="logout()" title="Đăng xuất"
@@ -1468,16 +1469,13 @@
           </td>
           <td class="px-2 py-1 text-center align-middle whitespace-nowrap">${statusBadge}</td>
           <td class="px-2 py-1 text-center align-middle whitespace-nowrap">
-            <div class="inline-flex items-center gap-1.5">
-              <label title="Tích để xác nhận kế toán đã kiểm tra"
-                class="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-slate-300 bg-white hover:border-emerald-500 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 text-[10px] cursor-pointer select-none transition">
-                <input type="checkbox" onchange="toggleKtChecked(${t.id}, this.checked)"
-                  class="w-3.5 h-3.5 rounded accent-emerald-600 cursor-pointer" />
-                <span>Duyệt</span>
-              </label>
+            <div class="inline-flex items-center justify-center gap-2.5">
+              <input type="checkbox" ${t.kt_checked ? "checked" : ""} onchange="toggleKtChecked(${t.id}, this.checked)"
+                title="Tích khi kế toán đã kiểm tra"
+                class="w-4 h-4 rounded border border-slate-400 accent-emerald-600 cursor-pointer" />
               <button type="button" onclick="openTaskDetailModal(${t.id})" title="Xem chi tiết & ảnh bill"
-                class="px-1.5 py-0.5 bg-blue-50 hover:bg-blue-100 text-blue-800 rounded text-[10px] border border-blue-200">
-                👁️
+                class="px-2 py-0.5 bg-blue-50 hover:bg-blue-100 text-blue-800 rounded text-[10px] border border-blue-200">
+                👁️ Xem
               </button>
             </div>
           </td>
@@ -1522,10 +1520,10 @@
           ${t.note ? `<div class="text-[11px] text-slate-700 bg-slate-50 border border-slate-200 px-2 py-1 rounded-lg ${isExpanded ? 'whitespace-pre-line' : 'line-clamp-2'}">📝 ${escapeHtml(t.note)}</div>` : ""}
 
           <div class="flex items-center gap-1.5 pt-0.5">
-            <label class="flex-1 py-1.5 px-2.5 bg-white hover:bg-emerald-50 border border-slate-300 hover:border-emerald-500 text-slate-800 rounded-lg text-[11px] flex items-center justify-center gap-1.5 cursor-pointer select-none transition">
-              <input type="checkbox" onchange="toggleKtChecked(${t.id}, this.checked)"
-                class="w-3.5 h-3.5 rounded accent-emerald-600 cursor-pointer" />
-              <span>Tích duyệt kiểm tra</span>
+            <label class="flex-1 py-1.5 px-2.5 bg-white hover:bg-emerald-50 border border-slate-300 hover:border-emerald-500 text-slate-700 rounded-lg text-[11px] flex items-center justify-center gap-2 cursor-pointer select-none transition">
+              <input type="checkbox" ${t.kt_checked ? "checked" : ""} onchange="toggleKtChecked(${t.id}, this.checked)"
+                class="w-4 h-4 rounded border border-slate-400 accent-emerald-600 cursor-pointer" />
+              <span>Chưa kiểm tra</span>
             </label>
             <button type="button" onclick="toggleTaskExtras(${t.id})"
               class="px-2.5 py-1.5 bg-slate-100 text-[#172554] rounded-lg text-[11px] border border-slate-200 shrink-0">
@@ -1636,7 +1634,7 @@
             <th class="px-2 py-1.5 w-32">Nhân viên đi</th>
             <th class="px-2 py-1.5 text-right w-24">Tiền thu</th>
             <th class="px-2 py-1.5 text-center w-40">Trạng thái & Giờ xong</th>
-            <th class="px-2 py-1.5 text-center w-32">KT duyệt & Xem</th>
+            <th class="px-2 py-1.5 text-center w-32">KT kiểm & Xem</th>
           </tr>
         </thead>`;
 
@@ -2426,7 +2424,7 @@
                 <input type="checkbox" ${t.kt_checked ? "checked" : ""} onchange="toggleKtChecked(${t.id}, this.checked)"
                   class="w-4 h-4 rounded accent-emerald-600 cursor-pointer" />
                 <span class="text-[11px] ${t.kt_checked ? 'text-emerald-700' : 'text-slate-700'}">
-                  ${t.kt_checked ? "✅ KT đã kiểm tra" : "🧾 Kế toán kiểm tra"}
+                  ${t.kt_checked ? "✅ KT đã kiểm tra" : "Chưa kiểm tra"}
                 </span>
               </label>
             ` : `
@@ -2688,7 +2686,7 @@
               <input type="checkbox" ${t.kt_checked ? "checked" : ""} onchange="toggleKtChecked(${t.id}, this.checked)"
                 class="w-4 h-4 rounded accent-emerald-600 cursor-pointer" />
               <span class="text-xs font-medium ${t.kt_checked ? 'text-emerald-800' : 'text-slate-700'}">
-                ${t.kt_checked ? "✅ Kế toán đã kiểm tra (phiếu & tiền)" : "🧾 Tích xác nhận kế toán đã kiểm tra"}
+                ${t.kt_checked ? "✅ Kế toán đã kiểm tra (phiếu & tiền)" : "Chưa kiểm tra (tích để xác nhận)"}
               </span>
             </label>
           ` : `
@@ -2816,12 +2814,10 @@
 
             <!-- 6. KT Kiểm & Nút Xem Chi Tiết -->
             <td class="px-2 py-1 text-center align-middle whitespace-nowrap">
-              <div class="inline-flex items-center gap-1.5">
-                <label title="Kế toán kiểm tra" class="inline-flex items-center gap-1 cursor-pointer select-none">
-                  <input type="checkbox" ${t.kt_checked ? "checked" : ""} onchange="toggleKtChecked(${t.id}, this.checked)"
-                    class="w-3.5 h-3.5 rounded accent-emerald-600 cursor-pointer" />
-                  <span class="text-[10px] ${t.kt_checked ? 'text-emerald-700' : 'text-slate-400'}">KT</span>
-                </label>
+              <div class="inline-flex items-center justify-center gap-2">
+                <input type="checkbox" ${t.kt_checked ? "checked" : ""} onchange="toggleKtChecked(${t.id}, this.checked)"
+                  title="${t.kt_checked ? 'Kế toán đã kiểm tra' : 'Tích khi kế toán đã kiểm tra'}"
+                  class="w-4 h-4 rounded border border-slate-400 accent-emerald-600 cursor-pointer" />
                 <button type="button" onclick="openTaskDetailModal(${t.id})"
                   class="px-2 py-0.5 rounded bg-[#1d4ed8] hover:bg-blue-800 text-white text-[10px] transition">
                   👁️ Chi tiết
@@ -2853,7 +2849,7 @@
                   <th class="px-2 py-1.5 w-28">Cụm địa điểm</th>
                   <th class="px-1.5 py-1.5 w-32">Nhân viên đi</th>
                   <th class="px-1.5 py-1.5 text-center w-40">Trạng thái & Giờ xong</th>
-                  <th class="px-2 py-1.5 text-center w-32">Chi tiết</th>
+                  <th class="px-2 py-1.5 text-center w-32">KT kiểm & Chi tiết</th>
                 </tr>
               </thead>
               <tbody>
