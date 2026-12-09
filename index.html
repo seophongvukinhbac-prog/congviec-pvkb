@@ -23,12 +23,13 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; background: linear-gradient(180deg, #e2e8f0 0%, #eaf0f8 100%); }
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; font-weight: 400; -webkit-tap-highlight-color: transparent; background: linear-gradient(180deg, #e2e8f0 0%, #eaf0f8 100%); }
+    th, b, strong { font-weight: 500 !important; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .pvkb-table { border-collapse: collapse; width: 100%; }
-    .pvkb-table th, .pvkb-table td { border: 1px solid #cbd5e1; }
-    .pvkb-table thead th { border-color: #334155; }
+    .pvkb-table th, .pvkb-table td { border: 1px solid #cbd5e1; font-weight: 400; }
+    .pvkb-table thead th { border-color: #1e3a8a; font-weight: 500; }
     .pvkb-table tbody tr:hover td { background-color: #f0f9ff; }
     .pvkb-table tbody tr.row-checked td { background-color: #ecfdf5; }
     .pvkb-table tbody tr.row-checked:hover td { background-color: #d1fae5; }
@@ -40,7 +41,7 @@
   <div id="loginScreen" class="fixed inset-0 z-50 bg-gradient-to-br from-slate-950 via-blue-950 to-sky-900 flex items-center justify-center p-5">
     <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-6">
       <div class="text-center mb-5">
-        <div id="loginLogoWrap" class="w-16 h-16 bg-blue-100 text-blue-800 rounded-2xl flex items-center justify-center mx-auto mb-2.5 text-2xl font-bold shadow-inner overflow-hidden border border-slate-200">
+        <div id="loginLogoWrap" class="w-16 h-16 bg-blue-100 text-blue-800 rounded-2xl flex items-center justify-center mx-auto mb-2.5 text-2xl font-normal shadow-inner overflow-hidden border border-slate-200">
           <span id="loginLogoFallback">🔧</span>
           <img id="loginLogoImg" src="" alt="Logo" class="hidden w-full h-full object-contain p-1 bg-white" />
         </div>
@@ -49,18 +50,18 @@
       </div>
       <form id="loginForm" class="space-y-3.5">
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1 uppercase">Tên đăng nhập / SĐT</label>
+          <label class="block text-xs font-normal text-slate-600 mb-1 uppercase">Tên đăng nhập / SĐT</label>
           <input id="loginUser" type="text" required placeholder="Nhập tên đăng nhập hoặc SĐT"
             class="w-full px-3.5 py-2.5 rounded-xl border border-blue-200 focus:outline-none focus:ring-2 focus:ring-blue-600 text-base" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1 uppercase">Mật khẩu</label>
+          <label class="block text-xs font-normal text-slate-600 mb-1 uppercase">Mật khẩu</label>
           <input id="loginPass" type="password" required placeholder="Nhập mật khẩu"
             class="w-full px-3.5 py-2.5 rounded-xl border border-blue-200 focus:outline-none focus:ring-2 focus:ring-blue-600 text-base" />
         </div>
         <p id="loginError" class="text-red-600 text-sm font-medium hidden text-center">Sai tên đăng nhập hoặc mật khẩu!</p>
         <button id="btnLoginSubmit" type="submit"
-          class="w-full py-3 bg-blue-800 hover:bg-blue-900 active:scale-[0.99] text-white font-bold rounded-xl shadow-lg transition text-sm">
+          class="w-full py-3 bg-blue-800 hover:bg-blue-900 active:scale-[0.99] text-white font-normal rounded-xl shadow-lg transition text-sm">
           ĐĂNG NHẬP
         </button>
       </form>
@@ -74,102 +75,72 @@
   <!-- GIAO DIỆN CHÍNH -->
   <div id="appScreen" class="hidden max-w-2xl mx-auto">
 
-    <!-- HEADER GỌN NHẸ -->
-    <header id="appHeader" class="sticky top-0 z-30 bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 text-white shadow-xl border-b border-white/10 sm:rounded-b-2xl transition-colors duration-300">
-      <div class="px-3 py-2.5 flex items-center justify-between gap-1.5">
+    <!-- HEADER MÀU XANH NAVY GỌN NHẸ -->
+    <header id="appHeader" class="sticky top-0 z-30 bg-[#172554] text-white shadow-md border-b border-blue-900/60 sm:rounded-b-xl transition-colors duration-300">
+      <div class="px-3 py-1.5 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
-          <img id="headerLogoImg" src="" alt="Logo" class="hidden w-9 h-9 rounded-xl object-contain bg-white p-0.5 shadow-sm shrink-0 border border-white/30" />
-          <div class="min-w-0">
+          <img id="headerLogoImg" src="" alt="Logo" class="hidden w-7 h-7 rounded-lg object-contain bg-white p-0.5 shrink-0 border border-white/25" />
+          <div class="flex items-baseline gap-2 min-w-0 flex-wrap">
             <h1 id="headerTitle" class="font-medium text-sm tracking-wide truncate">🔧 CÔNG VIỆC PVKB</h1>
-            <p class="text-[11px] text-white/75 truncate" id="taskCounter">Đang đồng bộ...</p>
+            <span class="text-[11px] text-blue-200 truncate" id="taskCounter">Đang đồng bộ...</span>
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button onclick="openNewTaskModal()" title="Giao việc mới"
-            class="admin-only hidden lg:inline-flex items-center gap-1 px-3 py-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-lg text-xs font-medium shadow transition">
-            <span>＋</span><span>Giao việc</span>
-          </button>
           <button onclick="toggleFilterPanel()" id="btnFilterToggle" title="Lọc & Tìm kiếm"
-            class="lg:hidden px-2 py-1.5 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg text-xs font-bold flex items-center gap-1 transition">
-            <span>🔍</span><span class="hidden sm:inline">Lọc</span>
+            class="lg:hidden px-2.5 py-1 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg text-xs font-normal flex items-center gap-1 transition">
+            <span>🔍</span><span>Lọc</span>
             <span id="filterActiveDot" class="hidden w-1.5 h-1.5 rounded-full bg-amber-400"></span>
           </button>
-          <button onclick="loadData()" title="Làm mới" class="p-1.5 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg text-xs transition">🔄</button>
-          <button id="btnAdminSummary" onclick="openSummaryModal()" title="Tổng hợp & Phân loại" class="admin-only p-1.5 bg-sky-500/90 hover:bg-sky-400 border border-sky-300/30 rounded-lg text-xs transition shadow-sm">📊</button>
-          <button id="btnAdminTech" onclick="openTechModal()" title="Nhân viên & Tài khoản" class="admin-only p-1.5 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg text-xs transition">👷</button>
-          <button id="btnAdminCust" onclick="openCustomerModal()" title="Danh bạ khách" class="admin-only p-1.5 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg text-xs transition">👥</button>
-          <button id="btnAdminTheme" onclick="openThemeModal()" title="Thay Logo & Đổi màu giao diện" class="admin-only px-2 py-1.5 bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/40 text-amber-100 rounded-lg text-xs font-bold flex items-center gap-1 transition"><span>🎨</span><span class="hidden sm:inline">Logo/Màu</span></button>
-          <button onclick="logout()" title="Đăng xuất" class="px-2 py-1.5 bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-rose-100 rounded-lg text-[11px] font-semibold transition">Thoát</button>
         </div>
       </div>
 
       <!-- Cảnh báo nếu Sheet chưa mở quyền xem -->
-      <div id="sheetWarning" class="hidden mx-3 mb-2 bg-amber-500/20 border border-amber-400/50 text-amber-100 text-[11px] px-2.5 py-1.5 rounded-lg">
+      <div id="sheetWarning" class="hidden mx-3 mb-1.5 bg-amber-500/20 border border-amber-400/50 text-amber-100 text-[11px] px-2.5 py-1 rounded-lg">
         ⚠️ Chưa đọc được Google Sheet. Nhớ mở <b>Chia sẻ -> Bất kỳ ai có đường liên kết (Người xem)</b>!
       </div>
 
-      <!-- Bảng Tổng Việc + Lọc Trạng Thái + Kế Toán Chưa Kiểm -->
-      <div id="statusBarRow" class="px-3 pb-2.5">
-        <div id="statusBoxGrid" class="grid grid-cols-5 gap-1">
+      <!-- Bảng Tổng Việc + Lọc Trạng Thái + Kế Toán Chưa Kiểm (Co gọn chiều cao) -->
+      <div id="statusBarRow" class="px-3 pb-1.5">
+        <div id="statusBoxGrid" class="grid grid-cols-5 gap-1.5">
           <button onclick="selectStatusBox('ALL')" id="box-ALL"
-            class="status-box rounded-xl py-1.5 px-0.5 text-center transition bg-white text-slate-900 shadow-md">
-            <div class="text-[9.5px] sm:text-[10px] font-bold opacity-80 truncate">Tổng việc</div>
-            <div id="sumAll" class="text-base font-semibold leading-tight">0</div>
+            class="status-box rounded-lg py-1 px-1.5 text-center transition bg-white text-slate-900 shadow-sm flex items-center justify-center gap-1.5">
+            <span class="text-[11px] opacity-80 truncate">Tổng việc</span>
+            <span id="sumAll" class="text-sm font-medium leading-none">0</span>
           </button>
           <button onclick="selectStatusBox('Chờ làm')" id="box-Chờ làm"
-            class="status-box rounded-xl py-1.5 px-0.5 text-center transition bg-white/10 text-amber-300 border border-white/10">
-            <div class="text-[9.5px] sm:text-[10px] font-bold truncate">⏳ Chờ làm</div>
-            <div id="sumPending" class="text-base font-semibold leading-tight">0</div>
+            class="status-box rounded-lg py-1 px-1.5 text-center transition bg-white/10 text-amber-300 border border-white/10 flex items-center justify-center gap-1.5">
+            <span class="text-[11px] truncate">⏳ Chờ làm</span>
+            <span id="sumPending" class="text-sm font-medium leading-none">0</span>
           </button>
           <button onclick="selectStatusBox('Đang làm')" id="box-Đang làm"
-            class="status-box rounded-xl py-1.5 px-0.5 text-center transition bg-white/10 text-sky-300 border border-white/10">
-            <div class="text-[9.5px] sm:text-[10px] font-bold truncate">🔧 Đang làm</div>
-            <div id="sumDoing" class="text-base font-semibold leading-tight">0</div>
+            class="status-box rounded-lg py-1 px-1.5 text-center transition bg-white/10 text-sky-300 border border-white/10 flex items-center justify-center gap-1.5">
+            <span class="text-[11px] truncate">🔧 Đang làm</span>
+            <span id="sumDoing" class="text-sm font-medium leading-none">0</span>
           </button>
           <button onclick="selectStatusBox('Đã xong')" id="box-Đã xong"
-            class="status-box rounded-xl py-1.5 px-0.5 text-center transition bg-white/10 text-emerald-300 border border-white/10">
-            <div class="text-[9.5px] sm:text-[10px] font-bold truncate">✅ Đã xong</div>
-            <div id="sumDone" class="text-base font-semibold leading-tight">0</div>
+            class="status-box rounded-lg py-1 px-1.5 text-center transition bg-white/10 text-emerald-300 border border-white/10 flex items-center justify-center gap-1.5">
+            <span class="text-[11px] truncate">✅ Đã xong</span>
+            <span id="sumDone" class="text-sm font-medium leading-none">0</span>
           </button>
           <button onclick="switchMainView('KT_AUDIT')" id="box-KT_UNCHECKED"
-            class="admin-only status-box rounded-xl py-1.5 px-0.5 text-center transition bg-white/10 text-rose-300 border border-white/10">
-            <div class="text-[9.5px] sm:text-[10px] font-bold truncate">🧾 Chưa kiểm</div>
-            <div id="sumKtUnchecked" class="text-base font-semibold leading-tight">0</div>
+            class="admin-only status-box rounded-lg py-1 px-1.5 text-center transition bg-white/10 text-rose-300 border border-white/10 flex items-center justify-center gap-1.5">
+            <span class="text-[11px] truncate">🧾 Chưa kiểm</span>
+            <span id="sumKtUnchecked" class="text-sm font-medium leading-none">0</span>
           </button>
         </div>
       </div>
 
-      <!-- Thanh chuyển nhanh 3 mục: Danh sách / Gom cụm 5-10km / KT chưa kiểm (chỉ Admin) -->
-      <div id="viewSwitcherRow" class="admin-only px-3 pb-2">
-        <div class="grid grid-cols-3 gap-1 bg-slate-900/70 p-1 rounded-xl border border-white/10">
-          <button onclick="switchMainView('LIST')" id="viewBtn-LIST"
-            class="py-1.5 px-1 rounded-lg text-[11px] font-medium bg-white text-blue-950 shadow transition truncate">
-            📋 Danh sách
-          </button>
-          <button onclick="switchMainView('AREA')" id="viewBtn-AREA"
-            class="py-1.5 px-1 rounded-lg text-[11px] font-medium text-blue-200 transition flex items-center justify-center gap-1 truncate">
-            <span>📍 Cụm 5-10km</span>
-            <span id="areaBadgeCount" class="px-1.5 rounded-full bg-amber-400 text-blue-950 text-[10px] font-semibold">0</span>
-          </button>
-          <button onclick="switchMainView('KT_AUDIT')" id="viewBtn-KT_AUDIT"
-            class="py-1.5 px-1 rounded-lg text-[11px] font-medium text-rose-200 transition flex items-center justify-center gap-1 truncate">
-            <span>🧾 KT chưa kiểm</span>
-            <span id="ktAuditBadgeCount" class="px-1.5 rounded-full bg-rose-500 text-white text-[10px] font-semibold">0</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- BẢNG LỌC & TÌM KIẾM (Điện thoại ẩn/mở qua nút Lọc; Máy tính hiện sẵn 1 hàng ngang) -->
-      <div id="filterPanel" class="hidden lg:block px-3 pb-2.5 pt-2 border-t border-white/10 bg-slate-900/95">
+      <!-- BẢNG LỌC & TÌM KIẾM (1 hàng gọn) -->
+      <div id="filterPanel" class="hidden lg:block px-3 pb-2 pt-1.5 border-t border-white/10 bg-[#0f172a]/90">
         <div class="flex flex-col lg:flex-row lg:items-center gap-1.5">
           <div id="filterGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 lg:w-[54%] shrink-0">
-            <select id="filterTech" onchange="onFilterChange()" class="admin-only w-full bg-blue-900 text-white text-xs rounded-lg px-2 py-2 border border-blue-700 focus:outline-none">
+            <select id="filterTech" onchange="onFilterChange()" class="admin-only w-full bg-[#1e3a8a] text-white text-xs font-normal rounded-lg px-2 py-1.5 border border-blue-700/80 focus:outline-none">
               <option value="ALL">👤 Tất cả kỹ thuật</option>
             </select>
-            <select id="filterType" onchange="onFilterChange()" class="w-full bg-blue-900 text-white text-xs rounded-lg px-2 py-2 border border-blue-700 focus:outline-none">
+            <select id="filterType" onchange="onFilterChange()" class="w-full bg-[#1e3a8a] text-white text-xs font-normal rounded-lg px-2 py-1.5 border border-blue-700/80 focus:outline-none">
               <option value="ALL">📋 Tất cả loại việc</option>
             </select>
-            <select id="filterKtCheck" onchange="onFilterChange()" class="admin-only col-span-2 sm:col-span-1 w-full bg-blue-900 text-white text-xs rounded-lg px-2 py-2 border border-blue-700 focus:outline-none">
+            <select id="filterKtCheck" onchange="onFilterChange()" class="admin-only col-span-2 sm:col-span-1 w-full bg-[#1e3a8a] text-white text-xs font-normal rounded-lg px-2 py-1.5 border border-blue-700/80 focus:outline-none">
               <option value="ALL">🧾 KT kiểm tra: Tất cả</option>
               <option value="UNCHECKED">⭕ Chưa kiểm tra</option>
               <option value="CHECKED">☑️ Đã kiểm tra</option>
@@ -177,63 +148,112 @@
           </div>
           <div class="flex gap-1.5 flex-1">
             <input id="searchInput" oninput="onFilterChange()" type="text" placeholder="🔍 Tìm tên khách, SĐT, địa chỉ, ghi chú..."
-              class="flex-1 bg-white text-slate-800 text-xs rounded-lg px-3 py-2 focus:outline-none" />
-            <button type="button" onclick="clearAllFilters()" class="px-3 py-2 bg-blue-800 hover:bg-blue-700 text-blue-100 rounded-lg text-xs font-bold shrink-0">Xóa lọc</button>
+              class="flex-1 bg-white text-slate-800 text-xs font-normal rounded-lg px-3 py-1.5 focus:outline-none" />
+            <button type="button" onclick="clearAllFilters()" class="px-3 py-1.5 bg-[#1e3a8a] hover:bg-blue-700 text-blue-100 rounded-lg text-xs font-normal shrink-0">Xóa lọc</button>
           </div>
         </div>
       </div>
     </header>
 
     <!-- Nút mở lộ trình Maps riêng cho Kỹ thuật -->
-    <div id="techMyRouteBar" class="hidden px-3 pt-2.5">
+    <div id="techMyRouteBar" class="hidden px-3 pt-2">
       <a id="techMyRouteLink" href="#" target="_blank"
-        class="flex items-center justify-between bg-gradient-to-r from-blue-800 to-sky-700 text-white px-3.5 py-2.5 rounded-xl shadow text-xs font-bold active:scale-[0.99]">
+        class="flex items-center justify-between bg-[#172554] text-white px-3.5 py-2 rounded-xl shadow text-xs font-normal active:scale-[0.99]">
         <span id="techMyRouteLabel">🗺️ Mở lộ trình đi liền các việc của tôi</span>
         <span>Đi ngay →</span>
       </a>
     </div>
 
     <!-- CHẾ ĐỘ 1: DANH SÁCH CÔNG VIỆC -->
-    <main id="taskList" class="p-2.5 space-y-3"></main>
+    <main id="taskList" class="p-2.5 space-y-2.5"></main>
 
     <!-- CHẾ ĐỘ 2: GOM CỤM THEO BÁN KÍNH 5 - 10 KM (CHỈ ADMIN/ĐIỀU PHỐI) -->
-    <section id="areaView" class="hidden p-2.5 space-y-3">
-      <div class="bg-gradient-to-r from-blue-950 to-blue-800 text-white rounded-xl p-3 shadow-sm space-y-2">
+    <section id="areaView" class="hidden p-2.5 space-y-2.5">
+      <div class="bg-[#172554] text-white rounded-xl p-2.5 shadow-sm space-y-2">
         <div class="flex items-center justify-between gap-2">
           <div>
             <div class="font-medium text-xs">📍 Gom cụm GPS theo bán kính 5 – 10 km</div>
-            <div class="text-[11px] text-blue-200">Chỉ gom việc <b>Chờ làm / Đang làm</b> gần nhau.</div>
+            <div class="text-[11px] text-blue-200">Chỉ gom việc Chờ làm / Đang làm gần nhau.</div>
           </div>
           <button onclick="getMyGpsLocation()" id="btnMyGps"
-            class="shrink-0 px-2.5 py-1.5 bg-white/15 border border-white/30 rounded-lg text-[11px] font-bold active:scale-95">
+            class="shrink-0 px-2.5 py-1 bg-white/15 border border-white/30 rounded-lg text-[11px] font-normal active:scale-95">
             🎯 Vị trí tôi
           </button>
         </div>
         <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-white/15">
-          <span class="text-[11px] font-semibold text-blue-200">Bán kính:</span>
+          <span class="text-[11px] text-blue-200">Bán kính:</span>
           <div class="flex gap-1.5">
-            <button onclick="setClusterRadius(5)" id="radBtn-5" class="rad-btn px-3 py-1 rounded-lg text-xs font-medium bg-amber-400 text-blue-950 shadow">5 km</button>
-            <button onclick="setClusterRadius(7)" id="radBtn-7" class="rad-btn px-3 py-1 rounded-lg text-xs font-bold bg-white/15 text-white">7 km</button>
-            <button onclick="setClusterRadius(10)" id="radBtn-10" class="rad-btn px-3 py-1 rounded-lg text-xs font-bold bg-white/15 text-white">10 km</button>
+            <button onclick="setClusterRadius(5)" id="radBtn-5" class="rad-btn px-3 py-0.5 rounded-lg text-xs font-medium bg-amber-400 text-blue-950 shadow">5 km</button>
+            <button onclick="setClusterRadius(7)" id="radBtn-7" class="rad-btn px-3 py-0.5 rounded-lg text-xs font-normal bg-white/15 text-white">7 km</button>
+            <button onclick="setClusterRadius(10)" id="radBtn-10" class="rad-btn px-3 py-0.5 rounded-lg text-xs font-normal bg-white/15 text-white">10 km</button>
           </div>
         </div>
         <div id="gpsStatusText" class="text-[11px] text-sky-200 hidden"></div>
       </div>
 
-      <div id="areaClusterList" class="space-y-3"></div>
+      <div id="areaClusterList" class="space-y-2.5"></div>
     </section>
 
     <!-- CHẾ ĐỘ 3: MỤC RIÊNG NHỮNG VIỆC KẾ TOÁN CHƯA KIỂM TRA (DÙNG CHUNG THANH LỌC TRÊN ĐẦU) -->
-    <section id="ktAuditView" class="hidden p-2.5 space-y-3">
-      <div id="ktAuditList" class="space-y-3"></div>
+    <section id="ktAuditView" class="hidden p-2.5 space-y-2.5">
+      <div id="ktAuditList" class="space-y-2.5"></div>
     </section>
-
-    <!-- Nút nổi Giao việc mới (chỉ Admin/Điều phối) -->
-    <button id="btnFloatingNewTask" onclick="openNewTaskModal()"
-      class="admin-only fixed bottom-4 right-4 z-30 bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-700 hover:to-sky-600 active:scale-95 text-white font-medium px-4 py-3 rounded-full shadow-xl shadow-blue-600/30 flex items-center gap-1.5 text-xs border border-white/30">
-      <span class="text-base leading-none">＋</span> GIAO VIỆC
-    </button>
   </div>
+
+  <!-- THANH CHÂN TRANG CỐ ĐỊNH Ở ĐÁY MÀN HÌNH (CHUYỂN CÁC NÚT XUỐNG CHÂN) -->
+  <footer id="bottomBar" class="hidden fixed bottom-0 left-0 right-0 z-30 bg-[#172554] text-white border-t border-blue-900/80 shadow-[0_-4px_16px_rgba(15,23,42,0.18)]">
+    <div class="max-w-5xl mx-auto px-2.5 py-1.5 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+      <!-- Nhóm trái: Chuyển chế độ xem (Admin) -->
+      <div class="admin-only flex items-center gap-1 bg-slate-950/50 p-1 rounded-xl border border-white/10 shrink-0">
+        <button onclick="switchMainView('LIST')" id="viewBtn-LIST"
+          class="py-1 px-2.5 rounded-lg text-xs font-medium bg-white text-blue-950 shadow transition whitespace-nowrap">
+          📋 Danh sách
+        </button>
+        <button onclick="switchMainView('AREA')" id="viewBtn-AREA"
+          class="py-1 px-2.5 rounded-lg text-xs font-normal text-blue-200 transition flex items-center gap-1 whitespace-nowrap">
+          <span>📍 Cụm 5-10km</span>
+          <span id="areaBadgeCount" class="px-1.5 rounded-full bg-amber-400 text-blue-950 text-[10px] font-medium">0</span>
+        </button>
+        <button onclick="switchMainView('KT_AUDIT')" id="viewBtn-KT_AUDIT"
+          class="py-1 px-2.5 rounded-lg text-xs font-normal text-rose-200 transition flex items-center gap-1 whitespace-nowrap">
+          <span>🧾 KT chưa kiểm</span>
+          <span id="ktAuditBadgeCount" class="px-1.5 rounded-full bg-rose-500 text-white text-[10px] font-medium">0</span>
+        </button>
+      </div>
+
+      <!-- Nhóm phải: Toàn bộ nút chức năng -->
+      <div class="flex items-center gap-1.5 shrink-0 ml-auto">
+        <button onclick="openNewTaskModal()" title="Giao việc mới"
+          class="admin-only px-3 py-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-lg text-xs font-medium shadow-sm flex items-center gap-1 transition whitespace-nowrap">
+          <span>＋</span><span>Giao việc</span>
+        </button>
+        <button onclick="loadData()" title="Làm mới dữ liệu"
+          class="px-2.5 py-1.5 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg text-xs font-normal flex items-center gap-1 transition whitespace-nowrap">
+          <span>🔄</span><span class="hidden sm:inline">Làm mới</span>
+        </button>
+        <button id="btnAdminSummary" onclick="openSummaryModal()" title="Tổng hợp & Phân loại"
+          class="admin-only px-2.5 py-1.5 bg-sky-500/85 hover:bg-sky-500 border border-sky-300/30 rounded-lg text-xs font-normal flex items-center gap-1 transition whitespace-nowrap">
+          <span>📊</span><span class="hidden md:inline">Tổng hợp</span>
+        </button>
+        <button id="btnAdminTech" onclick="openTechModal()" title="Nhân viên & Tài khoản"
+          class="admin-only px-2.5 py-1.5 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg text-xs font-normal flex items-center gap-1 transition whitespace-nowrap">
+          <span>👷</span><span class="hidden md:inline">Nhân viên</span>
+        </button>
+        <button id="btnAdminCust" onclick="openCustomerModal()" title="Danh bạ khách hàng"
+          class="admin-only px-2.5 py-1.5 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg text-xs font-normal flex items-center gap-1 transition whitespace-nowrap">
+          <span>👥</span><span class="hidden md:inline">Khách hàng</span>
+        </button>
+        <button id="btnAdminTheme" onclick="openThemeModal()" title="Thay Logo & Đổi màu giao diện"
+          class="admin-only px-2.5 py-1.5 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg text-xs font-normal flex items-center gap-1 transition whitespace-nowrap">
+          <span>🎨</span><span class="hidden sm:inline">Logo/Màu</span>
+        </button>
+        <button onclick="logout()" title="Đăng xuất"
+          class="px-2.5 py-1.5 bg-rose-500/25 hover:bg-rose-500/35 border border-rose-400/30 text-rose-100 rounded-lg text-xs font-normal transition whitespace-nowrap">
+          Thoát
+        </button>
+      </div>
+    </div>
+  </footer>
 
   <!-- MODAL GIAO VIỆC MỚI / SỬA CÔNG VIỆC -->
   <div id="newTaskModal" class="fixed inset-0 z-40 bg-black/60 hidden items-end sm:items-center justify-center">
@@ -246,14 +266,14 @@
       <form id="newTaskForm" class="space-y-3">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-xs font-bold text-blue-900 mb-1">Loại công việc *</label>
+            <label class="block text-xs font-normal text-blue-900 mb-1">Loại công việc *</label>
             <select id="taskType" required class="w-full p-2.5 rounded-xl border border-blue-200 bg-blue-50/40 text-sm font-medium"></select>
           </div>
           <div>
             <div class="flex items-center justify-between mb-1">
-              <label class="text-xs font-bold text-blue-900">Kỹ thuật nhận</label>
+              <label class="text-xs font-normal text-blue-900">Kỹ thuật nhận</label>
               <button type="button" onclick="toggleQuickTech()"
-                class="text-[11px] font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded-md">
+                class="text-[11px] font-normal text-blue-700 bg-blue-100 px-2 py-0.5 rounded-md">
                 + Thêm NV
               </button>
             </div>
@@ -262,8 +282,8 @@
         </div>
 
         <div id="editStatusRow" class="hidden">
-          <label class="block text-xs font-bold text-blue-900 mb-1">Trạng thái công việc</label>
-          <select id="taskStatusEdit" class="w-full p-2.5 rounded-xl border border-blue-200 bg-blue-50/40 text-sm font-bold">
+          <label class="block text-xs font-normal text-blue-900 mb-1">Trạng thái công việc</label>
+          <select id="taskStatusEdit" class="w-full p-2.5 rounded-xl border border-blue-200 bg-blue-50/40 text-sm font-normal">
             <option value="Chờ làm">⏳ Chờ làm</option>
             <option value="Đang làm">🔧 Đang làm</option>
             <option value="Đã xong">✅ Đã xong</option>
@@ -279,16 +299,16 @@
             <input id="newTechPass" type="text" placeholder="Mật khẩu (mặc định pvkb2026)" class="p-2 rounded-lg border border-blue-200 bg-white text-xs" />
           </div>
           <div class="flex gap-2 justify-end">
-            <button type="button" onclick="toggleQuickTech()" class="px-3 py-1.5 text-xs font-bold text-slate-600 bg-white rounded-lg border">Hủy</button>
-            <button type="button" onclick="saveQuickTech()" class="px-3 py-1.5 text-xs font-bold text-white bg-blue-700 rounded-lg">Lưu & Chọn NV</button>
+            <button type="button" onclick="toggleQuickTech()" class="px-3 py-1.5 text-xs font-normal text-slate-600 bg-white rounded-lg border">Hủy</button>
+            <button type="button" onclick="saveQuickTech()" class="px-3 py-1.5 text-xs font-normal text-white bg-blue-700 rounded-lg">Lưu & Chọn NV</button>
           </div>
         </div>
 
         <div class="relative">
           <div class="flex items-center justify-between mb-1">
-            <label class="text-xs font-bold text-blue-900">Tên khách hàng / Công ty *</label>
+            <label class="text-xs font-normal text-blue-900">Tên khách hàng / Công ty *</label>
             <button type="button" onclick="toggleQuickCust()"
-              class="text-[11px] font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded-md">
+              class="text-[11px] font-normal text-blue-700 bg-blue-100 px-2 py-0.5 rounded-md">
               + Thêm khách mới
             </button>
           </div>
@@ -307,48 +327,48 @@
           </div>
           <input id="newCustAddress" type="text" placeholder="Địa chỉ chi tiết (nếu có)" class="w-full p-2 rounded-lg border border-blue-200 bg-white text-xs" />
           <div class="flex gap-2 justify-end">
-            <button type="button" onclick="toggleQuickCust()" class="px-3 py-1.5 text-xs font-bold text-slate-600 bg-white rounded-lg border">Hủy</button>
-            <button type="button" onclick="saveQuickCustomer()" class="px-3 py-1.5 text-xs font-bold text-white bg-blue-700 rounded-lg">Lưu & Chọn khách</button>
+            <button type="button" onclick="toggleQuickCust()" class="px-3 py-1.5 text-xs font-normal text-slate-600 bg-white rounded-lg border">Hủy</button>
+            <button type="button" onclick="saveQuickCustomer()" class="px-3 py-1.5 text-xs font-normal text-white bg-blue-700 rounded-lg">Lưu & Chọn khách</button>
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-xs font-bold text-blue-900 mb-1">Số điện thoại khách</label>
+            <label class="block text-xs font-normal text-blue-900 mb-1">Số điện thoại khách</label>
             <input id="custPhone" type="tel" placeholder="09xx..."
               class="w-full p-2.5 rounded-xl border border-blue-200 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-blue-900 mb-1">Định vị (Link Maps / Mã)</label>
+            <label class="block text-xs font-normal text-blue-900 mb-1">Định vị (Link Maps / Mã)</label>
             <input id="custMap" type="text" placeholder="Tự điền hoặc dán Maps"
               class="w-full p-2.5 rounded-xl border border-blue-200 text-sm" />
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-blue-900 mb-1">Địa chỉ chi tiết</label>
+          <label class="block text-xs font-normal text-blue-900 mb-1">Địa chỉ chi tiết</label>
           <input id="custAddress" type="text" placeholder="Số nhà, đường, khu công nghiệp..."
             class="w-full p-2.5 rounded-xl border border-blue-200 text-sm" />
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-red-700 mb-1">💰 Tiền cần thu (VNĐ)</label>
+          <label class="block text-xs font-normal text-red-700 mb-1">💰 Tiền cần thu (VNĐ)</label>
           <div class="relative">
             <input id="taskAmount" type="text" inputmode="numeric" placeholder="VD: 300.000 (để trống nếu không thu)"
               oninput="formatAmountInput(this)"
-              class="w-full p-2.5 pr-12 rounded-xl border border-red-200 bg-red-50/40 focus:bg-white focus:ring-2 focus:ring-red-500 text-sm font-bold text-red-700" />
-            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-red-500">VNĐ</span>
+              class="w-full p-2.5 pr-12 rounded-xl border border-red-200 bg-red-50/40 focus:bg-white focus:ring-2 focus:ring-red-500 text-sm font-normal text-red-700" />
+            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-normal text-red-500">VNĐ</span>
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-blue-900 mb-1">Nội dung / Ghi chú công việc</label>
+          <label class="block text-xs font-normal text-blue-900 mb-1">Nội dung / Ghi chú công việc</label>
           <textarea id="taskNote" rows="3" placeholder="VD: Máy báo lỗi SC542, mang theo mực + gạt..."
             class="w-full p-2.5 rounded-xl border border-blue-200 text-sm"></textarea>
         </div>
 
         <button type="submit" id="btnSaveTask"
-          class="w-full py-3 bg-blue-800 hover:bg-blue-900 text-white font-bold rounded-xl shadow-md text-sm">
+          class="w-full py-3 bg-blue-800 hover:bg-blue-900 text-white font-normal rounded-xl shadow-md text-sm">
           LƯU & GIAO VIỆC NGAY
         </button>
       </form>
@@ -363,7 +383,7 @@
         <button onclick="closeSummaryModal()" class="text-slate-400 text-2xl leading-none px-2">&times;</button>
       </div>
 
-      <div class="grid grid-cols-4 gap-1.5 mb-3 text-xs font-bold">
+      <div class="grid grid-cols-4 gap-1.5 mb-3 text-xs font-normal">
         <button onclick="setSummaryPeriod('TODAY')" id="sumPeriod-TODAY" class="sum-period-btn py-1.5 rounded-lg bg-blue-800 text-white">Hôm nay</button>
         <button onclick="setSummaryPeriod('WEEK')" id="sumPeriod-WEEK" class="sum-period-btn py-1.5 rounded-lg bg-blue-50 text-blue-900">7 ngày</button>
         <button onclick="setSummaryPeriod('MONTH')" id="sumPeriod-MONTH" class="sum-period-btn py-1.5 rounded-lg bg-blue-50 text-blue-900">Tháng này</button>
@@ -384,14 +404,14 @@
       </div>
       <div id="notifyPreview" class="bg-blue-50 border border-blue-100 rounded-xl p-3 text-xs text-slate-700 whitespace-pre-line break-words max-h-44 overflow-y-auto"></div>
       <div class="grid grid-cols-2 gap-2">
-        <button id="btnNotifyZalo" type="button" class="py-2.5 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-bold rounded-xl text-xs shadow text-center">
+        <button id="btnNotifyZalo" type="button" class="py-2.5 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-normal rounded-xl text-xs shadow text-center">
           💬 Gửi Zalo
         </button>
-        <button id="btnNotifyCopy" type="button" class="py-2.5 bg-indigo-100 hover:bg-indigo-200 active:scale-[0.98] text-indigo-900 font-bold rounded-xl text-xs text-center">
+        <button id="btnNotifyCopy" type="button" class="py-2.5 bg-indigo-100 hover:bg-indigo-200 active:scale-[0.98] text-indigo-900 font-normal rounded-xl text-xs text-center">
           📋 Copy đơn
         </button>
       </div>
-      <button onclick="closeNotifyModal()" class="w-full py-2 bg-slate-100 text-slate-600 font-bold rounded-xl text-xs">
+      <button onclick="closeNotifyModal()" class="w-full py-2 bg-slate-100 text-slate-600 font-normal rounded-xl text-xs">
         Đóng lại
       </button>
     </div>
@@ -413,7 +433,7 @@
         </div>
         <input type="hidden" id="editCustOldName" />
         <input id="editCustName" type="text" placeholder="Tên khách hàng / Công ty *"
-          class="w-full p-2 rounded-lg border border-blue-200 bg-white text-xs font-bold text-blue-950" />
+          class="w-full p-2 rounded-lg border border-blue-200 bg-white text-xs font-normal text-blue-950" />
         <div class="grid grid-cols-2 gap-2">
           <input id="editCustPhone" type="tel" placeholder="Số điện thoại"
             class="w-full p-2 rounded-lg border border-blue-200 bg-white text-xs" />
@@ -425,7 +445,7 @@
         <div class="flex items-center justify-between gap-2 pt-0.5">
           <span class="text-[10px] text-blue-800">🔄 Tự cập nhật SĐT & định vị vào các việc của khách này</span>
           <button type="button" id="btnSaveCustEdit" onclick="saveEditedCustomer()"
-            class="shrink-0 px-3 py-1.5 bg-blue-700 hover:bg-blue-800 text-white font-bold rounded-lg text-xs shadow">
+            class="shrink-0 px-3 py-1.5 bg-blue-700 hover:bg-blue-800 text-white font-normal rounded-lg text-xs shadow">
             💾 Lưu & Đồng bộ
           </button>
         </div>
@@ -450,23 +470,23 @@
         <div class="bg-blue-950 text-white rounded-xl p-3 space-y-2 shadow-sm">
           <div class="flex items-center justify-between">
             <div class="text-xs font-medium">👑 Tài khoản Điều phối (Quản trị)</div>
-            <button type="button" onclick="toggleAdminEditBox()" class="text-[11px] font-bold bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-lg">
+            <button type="button" onclick="toggleAdminEditBox()" class="text-[11px] font-normal bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-lg">
               ✏️ Đổi TK / MK
             </button>
           </div>
           <div class="text-[11px] text-blue-200">
-            TK: <code id="displayAdminUser" class="bg-white/15 px-1.5 py-0.5 rounded text-white font-bold">ktpvkb</code>
-            • MK: <code id="displayAdminPass" class="bg-white/15 px-1.5 py-0.5 rounded text-white font-bold">pvkb2026@@@</code>
+            TK: <code id="displayAdminUser" class="bg-white/15 px-1.5 py-0.5 rounded text-white font-normal">ktpvkb</code>
+            • MK: <code id="displayAdminPass" class="bg-white/15 px-1.5 py-0.5 rounded text-white font-normal">pvkb2026@@@</code>
           </div>
           <div id="adminEditBox" class="hidden pt-2 border-t border-white/15 space-y-2">
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="block text-[10px] text-blue-200 mb-0.5">Tên đăng nhập mới</label>
-                <input id="adminNewUser" type="text" placeholder="VD: ktpvkb" class="w-full p-2 rounded-lg text-slate-900 bg-white text-xs font-bold" />
+                <input id="adminNewUser" type="text" placeholder="VD: ktpvkb" class="w-full p-2 rounded-lg text-slate-900 bg-white text-xs font-normal" />
               </div>
               <div>
                 <label class="block text-[10px] text-blue-200 mb-0.5">Mật khẩu mới</label>
-                <input id="adminNewPass" type="text" placeholder="Nhập mật khẩu mới" class="w-full p-2 rounded-lg text-slate-900 bg-white text-xs font-bold" />
+                <input id="adminNewPass" type="text" placeholder="Nhập mật khẩu mới" class="w-full p-2 rounded-lg text-slate-900 bg-white text-xs font-normal" />
               </div>
             </div>
             <button type="button" onclick="saveAdminCredentials()" class="w-full py-2 bg-amber-400 hover:bg-amber-300 text-blue-950 font-medium rounded-lg text-xs">
@@ -482,23 +502,23 @@
           </div>
           <div class="grid grid-cols-2 gap-2">
             <div>
-              <label class="block text-[10px] font-bold text-blue-900 mb-0.5">Họ tên nhân viên *</label>
-              <input id="modalTechName" type="text" placeholder="VD: Nguyễn Tất Dương" class="w-full p-2 rounded-lg border border-blue-200 bg-white text-xs font-semibold" />
+              <label class="block text-[10px] font-normal text-blue-900 mb-0.5">Họ tên nhân viên *</label>
+              <input id="modalTechName" type="text" placeholder="VD: Nguyễn Tất Dương" class="w-full p-2 rounded-lg border border-blue-200 bg-white text-xs font-normal" />
             </div>
             <div>
-              <label class="block text-[10px] font-bold text-blue-900 mb-0.5">Số điện thoại</label>
+              <label class="block text-[10px] font-normal text-blue-900 mb-0.5">Số điện thoại</label>
               <input id="modalTechPhone" type="tel" placeholder="09xx..." class="w-full p-2 rounded-lg border border-blue-200 bg-white text-xs" />
             </div>
             <div>
-              <label class="block text-[10px] font-bold text-blue-900 mb-0.5">🔑 Tên đăng nhập</label>
-              <input id="modalTechUser" type="text" placeholder="VD: tatduong" class="w-full p-2 rounded-lg border border-blue-300 bg-white text-xs font-bold text-blue-950" />
+              <label class="block text-[10px] font-normal text-blue-900 mb-0.5">🔑 Tên đăng nhập</label>
+              <input id="modalTechUser" type="text" placeholder="VD: tatduong" class="w-full p-2 rounded-lg border border-blue-300 bg-white text-xs font-normal text-blue-950" />
             </div>
             <div>
-              <label class="block text-[10px] font-bold text-blue-900 mb-0.5">🔒 Mật khẩu</label>
-              <input id="modalTechPass" type="text" placeholder="VD: pvkb2026" class="w-full p-2 rounded-lg border border-blue-300 bg-white text-xs font-bold text-blue-950" />
+              <label class="block text-[10px] font-normal text-blue-900 mb-0.5">🔒 Mật khẩu</label>
+              <input id="modalTechPass" type="text" placeholder="VD: pvkb2026" class="w-full p-2 rounded-lg border border-blue-300 bg-white text-xs font-normal text-blue-950" />
             </div>
           </div>
-          <button onclick="addTechFromModal()" class="w-full py-2.5 bg-blue-700 hover:bg-blue-800 text-white font-bold rounded-lg text-xs shadow">
+          <button onclick="addTechFromModal()" class="w-full py-2.5 bg-blue-700 hover:bg-blue-800 text-white font-normal rounded-lg text-xs shadow">
             💾 Lưu nhân viên & Tài khoản
           </button>
         </div>
@@ -526,12 +546,12 @@
               <img id="previewLogoImg" src="" alt="Preview Logo" class="hidden w-full h-full object-contain p-1" />
             </div>
             <div class="flex-1 space-y-1.5">
-              <label class="block w-full py-2 px-3 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-bold text-center cursor-pointer shadow-sm active:scale-[0.99]">
+              <label class="block w-full py-2 px-3 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-normal text-center cursor-pointer shadow-sm active:scale-[0.99]">
                 📤 Chọn ảnh Logo từ máy
                 <input type="file" accept="image/*" class="hidden" onchange="uploadAppLogo(event)" />
               </label>
               <button type="button" onclick="removeAppLogo()" id="btnRemoveLogo"
-                class="hidden w-full py-1.5 px-3 bg-white border border-rose-200 text-rose-600 rounded-xl text-[11px] font-bold hover:bg-rose-50">
+                class="hidden w-full py-1.5 px-3 bg-white border border-rose-200 text-rose-600 rounded-xl text-[11px] font-normal hover:bg-rose-50">
                 🗑️ Xóa logo (dùng biểu tượng mặc định)
               </button>
             </div>
@@ -540,11 +560,11 @@
             <input id="customLogoUrlInput" type="url" placeholder="Hoặc dán link ảnh logo (https://...)"
               class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
             <button type="button" onclick="applyCustomLogoUrl()"
-              class="shrink-0 px-2.5 py-1.5 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-xs font-bold">
+              class="shrink-0 px-2.5 py-1.5 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-xs font-normal">
               Áp dụng
             </button>
           </div>
-          <div id="logoUploadStatus" class="text-[11px] text-blue-700 font-semibold hidden"></div>
+          <div id="logoUploadStatus" class="text-[11px] text-blue-700 font-normal hidden"></div>
         </div>
 
         <!-- Phần 2: Bộ màu giao diện dựng sẵn -->
@@ -558,18 +578,18 @@
           <div class="text-xs font-medium text-slate-800">🎛️ Hoặc tự chọn màu riêng</div>
           <div class="grid grid-cols-2 gap-3">
             <label class="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-3 py-2 cursor-pointer">
-              <span class="text-xs font-bold text-slate-700">Màu thanh đầu</span>
+              <span class="text-xs font-normal text-slate-700">Màu thanh đầu</span>
               <input id="customHeaderColor" type="color" value="#172554" oninput="previewCustomTheme()"
                 class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent" />
             </label>
             <label class="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-3 py-2 cursor-pointer">
-              <span class="text-xs font-bold text-slate-700">Màu nền trang</span>
+              <span class="text-xs font-normal text-slate-700">Màu nền trang</span>
               <input id="customBgColor" type="color" value="#e2e8f0" oninput="previewCustomTheme()"
                 class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent" />
             </label>
           </div>
           <div class="flex items-center justify-between gap-2 pt-1">
-            <button type="button" onclick="resetDefaultTheme()" class="px-3 py-2 bg-white border border-slate-200 text-slate-600 rounded-xl text-xs font-bold">
+            <button type="button" onclick="resetDefaultTheme()" class="px-3 py-2 bg-white border border-slate-200 text-slate-600 rounded-xl text-xs font-normal">
               ↺ Về mặc định
             </button>
             <button type="button" id="btnSaveThemeSettings" onclick="saveThemeToCloud()"
@@ -602,7 +622,7 @@
   </div>
 
   <!-- THÔNG BÁO NHANH -->
-  <div id="toast" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg hidden text-center max-w-[90vw]"></div>
+  <div id="toast" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-normal px-4 py-2 rounded-full shadow-lg hidden text-center max-w-[90vw]"></div>
 
   <script>
     // =========================================================================
@@ -623,7 +643,7 @@
     const APP_SETTINGS_RECORD_NAME = "__APP_SETTINGS__";
 
     const THEME_PRESETS = [
-      { id: "navy", name: "Xanh Navy", header1: "#0f172a", header2: "#172554", bg: "#e2e8f0", btn1: "#2563eb", btn2: "#0ea5e9" },
+      { id: "navy", name: "Xanh Navy", header1: "#0b192c", header2: "#172554", bg: "#e2e8f0", btn1: "#1d4ed8", btn2: "#0284c7" },
       { id: "ocean", name: "Xanh Đại Dương", header1: "#0c4a6e", header2: "#0369a1", bg: "#e0f2fe", btn1: "#0284c7", btn2: "#06b6d4" },
       { id: "emerald", name: "Xanh Ngọc", header1: "#064e3b", header2: "#0f766e", bg: "#ecfdf5", btn1: "#059669", btn2: "#14b8a6" },
       { id: "indigo", name: "Tím Công Nghệ", header1: "#1e1b4b", header2: "#3730a3", bg: "#eef2ff", btn1: "#4f46e5", btn2: "#7c3aed" },
@@ -1026,6 +1046,7 @@
           if (currentSession && currentSession.role) {
             document.getElementById("loginScreen").classList.add("hidden");
             document.getElementById("appScreen").classList.remove("hidden");
+            document.getElementById("bottomBar")?.classList.remove("hidden");
             applyRoleUI();
             loadData();
             return;
@@ -1037,6 +1058,7 @@
         localStorage.setItem("pvkb_session", JSON.stringify(currentSession));
         document.getElementById("loginScreen").classList.add("hidden");
         document.getElementById("appScreen").classList.remove("hidden");
+            document.getElementById("bottomBar")?.classList.remove("hidden");
         applyRoleUI();
         loadData();
       }
@@ -1232,7 +1254,7 @@
     function setClusterRadius(km) {
       clusterRadiusKm = km;
       document.querySelectorAll(".rad-btn").forEach(btn => {
-        btn.className = "rad-btn px-3 py-1 rounded-lg text-xs font-bold bg-white/15 text-white";
+        btn.className = "rad-btn px-3 py-1 rounded-lg text-xs font-normal bg-white/15 text-white";
       });
       const active = document.getElementById("radBtn-" + km);
       if (active) active.className = "rad-btn px-3 py-1 rounded-lg text-xs font-medium bg-amber-400 text-blue-950 shadow";
@@ -1262,14 +1284,14 @@
       const ktBtn = document.getElementById("viewBtn-KT_AUDIT");
       if (listBtn && areaBtn && ktBtn) {
         listBtn.className = isList
-          ? "py-1.5 px-1 rounded-lg text-xs font-medium bg-white text-blue-950 shadow transition truncate"
-          : "py-1.5 px-1 rounded-lg text-xs font-normal text-blue-200 transition truncate";
+          ? "py-1 px-2.5 rounded-lg text-xs font-medium bg-white text-blue-950 shadow transition whitespace-nowrap"
+          : "py-1 px-2.5 rounded-lg text-xs font-normal text-blue-200 transition whitespace-nowrap";
         areaBtn.className = isArea
-          ? "py-1.5 px-1 rounded-lg text-xs font-medium bg-white text-blue-950 shadow transition flex items-center justify-center gap-1 truncate"
-          : "py-1.5 px-1 rounded-lg text-xs font-normal text-blue-200 transition flex items-center justify-center gap-1 truncate";
+          ? "py-1 px-2.5 rounded-lg text-xs font-medium bg-white text-blue-950 shadow transition flex items-center gap-1 whitespace-nowrap"
+          : "py-1 px-2.5 rounded-lg text-xs font-normal text-blue-200 transition flex items-center gap-1 whitespace-nowrap";
         ktBtn.className = isKt
-          ? "py-1.5 px-1 rounded-lg text-xs font-medium bg-white text-rose-700 shadow transition flex items-center justify-center gap-1 truncate"
-          : "py-1.5 px-1 rounded-lg text-xs font-normal text-rose-200 transition flex items-center justify-center gap-1 truncate";
+          ? "py-1 px-2.5 rounded-lg text-xs font-medium bg-white text-rose-700 shadow transition flex items-center gap-1 whitespace-nowrap"
+          : "py-1 px-2.5 rounded-lg text-xs font-normal text-rose-200 transition flex items-center gap-1 whitespace-nowrap";
       }
 
       document.getElementById("statusBarRow").classList.toggle("hidden", !isList);
@@ -1294,7 +1316,7 @@
         const el = document.getElementById("box-" + st);
         if (!el) return;
         const adminCls = st === "KT_UNCHECKED" ? (isAdmin() ? "admin-only " : "admin-only hidden ") : "";
-        el.className = `${adminCls}status-box rounded-xl py-1.5 px-0.5 text-center transition ${st === status ? styles[st].active : styles[st].inactive}`;
+        el.className = `${adminCls}status-box rounded-lg py-1 px-1.5 text-center transition flex items-center justify-center gap-1.5 ${st === status ? styles[st].active : styles[st].inactive}`;
       });
       renderTasks();
     }
@@ -1416,25 +1438,25 @@
       }).join("");
 
       const desktopKtTableHtml = `
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-300 overflow-hidden">
-          <div class="px-4 py-2 bg-slate-800 text-white flex items-center justify-between text-xs font-medium">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-300 overflow-hidden">
+          <div class="px-3 py-1.5 bg-[#1e3a8a] text-white flex items-center justify-between text-xs font-normal">
             <span>🧾 VIỆC KẾ TOÁN CHƯA KIỂM TRA (${shownList.length} việc • ${doneCount} việc đã xong)</span>
-            ${totalMoney > 0 ? `<span class="px-2.5 py-0.5 rounded-full bg-red-600 text-white text-[11px]">💰 Tổng thu chưa kiểm: ${formatMoney(totalMoney)}</span>` : ""}
+            ${totalMoney > 0 ? `<span class="px-2 py-0.5 rounded-full bg-red-600 text-white text-[11px]">💰 Tổng thu chưa kiểm: ${formatMoney(totalMoney)}</span>` : ""}
           </div>
           <div class="overflow-x-auto">
             <table class="pvkb-table table-fixed text-left">
-              <thead class="bg-slate-900 text-white text-[11px] uppercase tracking-wide font-medium">
+              <thead class="bg-[#172554] text-white text-[11px] uppercase tracking-wide">
                 <tr>
-                  <th class="px-2 py-2 text-center w-20">STT / Nhận</th>
-                  <th class="px-3 py-2 w-[36%]">Tên khách hàng</th>
-                  <th class="px-2.5 py-2 w-32">Cụm địa điểm</th>
-                  <th class="px-2.5 py-2 w-36">Nhân viên đi</th>
-                  <th class="px-2.5 py-2 text-right w-28">Tiền thu</th>
-                  <th class="px-2.5 py-2 text-center w-44">Trạng thái & Giờ xong</th>
-                  <th class="px-2.5 py-2 text-center w-36">Duyệt & Chi tiết</th>
+                  <th class="px-1.5 py-1.5 text-center w-24">STT / Nhận</th>
+                  <th class="px-2.5 py-1.5 w-[40%]">Tên khách hàng</th>
+                  <th class="px-2 py-1.5 w-28">Cụm địa điểm</th>
+                  <th class="px-2 py-1.5 w-32">Nhân viên đi</th>
+                  <th class="px-2 py-1.5 text-right w-24">Tiền thu</th>
+                  <th class="px-2 py-1.5 text-center w-40">Trạng thái & Giờ xong</th>
+                  <th class="px-2 py-1.5 text-center w-32">Duyệt & Chi tiết</th>
                 </tr>
               </thead>
-              <tbody class="text-xs font-normal">
+              <tbody class="text-xs">
                 ${shownList.map((t, idx) => {
                   const zone = detectAreaZone(t);
                   const isDone = t.status === "Đã xong";
@@ -1442,47 +1464,47 @@
                   const doneIso = isDone ? getTaskCompletedAt(t) : null;
                   const durShort = isDone ? formatDuration(t.created_at, doneIso, false) : "";
                   const statusBadge = isDone
-                    ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[11px]">✅ Xong ${formatTime(doneIso)} (${durShort})</span>`
+                    ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px]">✅ ${formatTime(doneIso)} (${durShort})</span>`
                     : (isDoing
-                      ? `<span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-[11px]">🔧 Đang làm</span>`
-                      : `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[11px]">⏳ Chờ làm</span>`);
+                      ? `<span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px]">🔧 Đang làm</span>`
+                      : `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px]">⏳ Chờ làm</span>`);
                   const amountVal = Number(t.amount) || 0;
                   const techName = t.technician || UNASSIGNED_LABEL;
                   const photoCount = (t.photo_site ? 1 : 0) + (t.photo_slip ? 1 : 0);
                   return `
                   <tr onclick="if(!event.target.closest('button')) openTaskDetailModal(${t.id})"
-                    class="${isDone ? 'bg-amber-50/40' : 'bg-white'} cursor-pointer transition-colors">
-                    <td class="px-2 py-2 text-center align-middle whitespace-nowrap">
-                      <div class="text-slate-700">${idx + 1}</div>
-                      <div class="text-[10px] text-slate-400">${formatTime(t.created_at)}</div>
+                    class="${isDone ? 'bg-amber-50/40' : 'bg-white'} cursor-pointer transition-colors leading-tight">
+                    <td class="px-1.5 py-1 text-center align-middle whitespace-nowrap">
+                      <span class="text-slate-700">${idx + 1}</span>
+                      <span class="text-[10px] text-slate-400 ml-1">${formatTime(t.created_at)}</span>
                     </td>
-                    <td class="px-3 py-2 align-middle">
-                      <div class="font-normal text-slate-900 text-[13px] leading-snug break-words">${escapeHtml(t.customer_name)}</div>
-                      <div class="flex items-center gap-1.5 mt-0.5 text-[11px] text-slate-500">
-                        <span class="px-1.5 py-0.2 rounded bg-slate-100 text-slate-700 border border-slate-200">${escapeHtml(t.task_type)}</span>
-                        ${photoCount > 0 ? `<span class="text-emerald-700">📷${photoCount} ảnh</span>` : `<span class="text-amber-700">Chưa ảnh</span>`}
+                    <td class="px-2.5 py-1 align-middle">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-slate-900 text-xs break-words">${escapeHtml(t.customer_name)}</span>
+                        <span class="px-1.5 py-0 rounded bg-slate-100 text-slate-600 border border-slate-200 text-[10px]">${escapeHtml(t.task_type)}</span>
+                        ${photoCount > 0 ? `<span class="text-emerald-700 text-[10px]">📷${photoCount}</span>` : ""}
                       </div>
                     </td>
-                    <td class="px-2.5 py-2 align-middle truncate">
-                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50/80 border border-blue-200/80 text-blue-950 text-[11px]">
+                    <td class="px-2 py-1 align-middle truncate">
+                      <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-50/80 border border-blue-200/80 text-blue-950 text-[11px]">
                         <span>${zone.icon}</span><span class="truncate">${escapeHtml(zone.name)}</span>
                       </span>
                     </td>
-                    <td class="px-2.5 py-2 align-middle text-blue-950 truncate">👤 ${escapeHtml(techName)}</td>
-                    <td class="px-2.5 py-2 text-right align-middle whitespace-nowrap">
+                    <td class="px-2 py-1 align-middle text-blue-950 truncate">👤 ${escapeHtml(techName)}</td>
+                    <td class="px-2 py-1 text-right align-middle whitespace-nowrap">
                       ${amountVal > 0
-                        ? `<span class="inline-block px-2 py-0.5 rounded bg-red-600 text-white font-medium text-[11px]">${formatMoney(amountVal)}</span>`
-                        : `<span class="text-slate-400 text-[11px]">—</span>`}
+                        ? `<span class="inline-block px-1.5 py-0.5 rounded bg-red-600 text-white text-[10px]">${formatMoney(amountVal)}</span>`
+                        : `<span class="text-slate-400 text-[10px]">—</span>`}
                     </td>
-                    <td class="px-2.5 py-2 text-center align-middle whitespace-nowrap">${statusBadge}</td>
-                    <td class="px-2.5 py-2 text-center align-middle whitespace-nowrap">
-                      <div class="inline-flex items-center gap-1.5">
+                    <td class="px-2 py-1 text-center align-middle whitespace-nowrap">${statusBadge}</td>
+                    <td class="px-2 py-1 text-center align-middle whitespace-nowrap">
+                      <div class="inline-flex items-center gap-1">
                         <button type="button" onclick="toggleKtChecked(${t.id}, true)"
-                          class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-lg text-[11px] transition">
+                          class="px-2 py-0.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[10px] transition">
                           ✅ Đã kiểm
                         </button>
                         <button type="button" onclick="openTaskDetailModal(${t.id})"
-                          class="px-2 py-1 bg-blue-50 hover:bg-blue-100 text-blue-800 rounded-lg text-[11px] border border-blue-200">
+                          class="px-1.5 py-0.5 bg-blue-50 hover:bg-blue-100 text-blue-800 rounded text-[10px] border border-blue-200">
                           👁️
                         </button>
                       </div>
@@ -1522,7 +1544,7 @@
         container.innerHTML = `
           <div class="bg-white rounded-2xl p-8 text-center border border-blue-100 shadow-sm">
             <div class="text-2xl mb-1">🎉</div>
-            <div class="font-bold text-blue-950 text-sm">Không có việc Chờ làm / Đang làm nào!</div>
+            <div class="font-normal text-blue-950 text-sm">Không có việc Chờ làm / Đang làm nào!</div>
           </div>`;
         lastRenderedClusters = [];
         return;
@@ -1641,7 +1663,7 @@
               <div class="min-w-0">
                 <div class="font-medium text-white text-xs flex items-center gap-1.5 flex-wrap">
                   <span>${cluster.icon} ${escapeHtml(cluster.title)}</span>
-                  ${isMulti ? `<span class="px-1.5 py-0.5 rounded bg-white text-pink-700 text-[10px] font-semibold shadow-sm">≤ ${clusterRadiusKm}km</span>` : ""}
+                  ${isMulti ? `<span class="px-1.5 py-0.5 rounded bg-white text-pink-700 text-[10px] font-normal shadow-sm">≤ ${clusterRadiusKm}km</span>` : ""}
                 </div>
                 <div class="text-[11px] text-pink-100 mt-0.5">
                   ${escapeHtml(cluster.spreadText)} • <b class="text-amber-200">${pendingCount} chờ</b> / <b class="text-sky-200">${doingCount} đang</b>
@@ -1654,7 +1676,7 @@
             </div>
 
             <div class="flex items-center gap-1.5">
-              <select id="cluster-tech-${cIdx}" class="flex-1 bg-white border border-pink-300 text-slate-900 text-xs font-semibold rounded-lg px-2 py-1.5 focus:outline-none">
+              <select id="cluster-tech-${cIdx}" class="flex-1 bg-white border border-pink-300 text-slate-900 text-xs font-normal rounded-lg px-2 py-1.5 focus:outline-none">
                 ${techOptionsHtml}
               </select>
               <button onclick="assignClusterToTech(${cIdx})"
@@ -1676,31 +1698,31 @@
               <div class="p-2.5 space-y-1.5">
                 <div class="flex items-center justify-between gap-1.5">
                   <div class="flex items-center gap-1 flex-wrap min-w-0">
-                    <span class="w-4 h-4 rounded-full bg-blue-950 text-white text-[10px] font-bold inline-flex items-center justify-center shrink-0">${idx + 1}</span>
-                    <span class="px-1.5 py-0.5 rounded ${isDoing ? 'bg-blue-100 text-blue-900' : 'bg-amber-100 text-amber-800'} font-bold text-[10px]">
+                    <span class="w-4 h-4 rounded-full bg-blue-950 text-white text-[10px] font-normal inline-flex items-center justify-center shrink-0">${idx + 1}</span>
+                    <span class="px-1.5 py-0.5 rounded ${isDoing ? 'bg-blue-100 text-blue-900' : 'bg-amber-100 text-amber-800'} font-normal text-[10px]">
                       ${isDoing ? "Đang làm" : "Chờ làm"}
                     </span>
-                    <span class="text-[11px] font-bold text-slate-600 truncate">${escapeHtml(t.task_type)}</span>
-                    ${item.distKm !== null ? `<span class="text-[10px] font-bold text-sky-700">~${item.distKm.toFixed(1)}km</span>` : ""}
+                    <span class="text-[11px] font-normal text-slate-600 truncate">${escapeHtml(t.task_type)}</span>
+                    ${item.distKm !== null ? `<span class="text-[10px] font-normal text-sky-700">~${item.distKm.toFixed(1)}km</span>` : ""}
                   </div>
-                  <button onclick="openEditTaskModal(${t.id})" class="text-[11px] font-bold text-blue-700 px-1.5 py-0.5 bg-blue-50 rounded border border-blue-200 shrink-0">✏️</button>
+                  <button onclick="openEditTaskModal(${t.id})" class="text-[11px] font-normal text-blue-700 px-1.5 py-0.5 bg-blue-50 rounded border border-blue-200 shrink-0">✏️</button>
                 </div>
 
                 <div class="font-medium text-blue-950 text-sm leading-snug">${escapeHtml(t.customer_name)}</div>
                 <div class="text-[11px] text-slate-500 truncate">
-                  ${isUnassigned ? `<span class="text-rose-600 font-bold">Chưa giao NV</span>` : `👤 <b>${escapeHtml(t.technician)}</b>`}
+                  ${isUnassigned ? `<span class="text-rose-600 font-normal">Chưa giao NV</span>` : `👤 <b>${escapeHtml(t.technician)}</b>`}
                   ${t.customer_map ? ` • ${escapeHtml(t.customer_map)}` : ""}
                 </div>
                 ${Number(t.amount) > 0 ? `<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-red-600 text-white text-[11px] font-medium shadow-sm">💰 Cần thu: ${formatMoney(t.amount)}</div>` : ""}
                 ${t.note ? `<div class="text-xs text-slate-700 bg-slate-50 px-2 py-1 rounded-lg border border-slate-200/70">${escapeHtml(t.note)}</div>` : ""}
 
                 <div class="flex flex-wrap gap-1.5 pt-0.5">
-                  ${custPhoneClean ? `<a href="tel:${custPhoneClean}" class="px-2 py-1 bg-blue-700 text-white rounded-md text-[11px] font-bold">📞 Gọi</a>` : ""}
-                  ${custZaloDigits.length >= 9 ? `<a href="https://zalo.me/${custZaloDigits}" target="_blank" class="px-2 py-1 bg-cyan-50 border border-cyan-200 text-cyan-900 rounded-md text-[11px] font-bold">💬 Zalo KH</a>` : ""}
-                  <a href="${mapUrl}" target="_blank" class="px-2 py-1 bg-white border border-blue-200 text-blue-800 rounded-md text-[11px] font-bold">🗺️ Maps</a>
-                  <button onclick="openZaloWithCopy(${t.id})" class="px-2 py-1 bg-sky-100 text-sky-900 rounded-md text-[11px] font-bold">💬 Zalo KT</button>
+                  ${custPhoneClean ? `<a href="tel:${custPhoneClean}" class="px-2 py-1 bg-blue-700 text-white rounded-md text-[11px] font-normal">📞 Gọi</a>` : ""}
+                  ${custZaloDigits.length >= 9 ? `<a href="https://zalo.me/${custZaloDigits}" target="_blank" class="px-2 py-1 bg-cyan-50 border border-cyan-200 text-cyan-900 rounded-md text-[11px] font-normal">💬 Zalo KH</a>` : ""}
+                  <a href="${mapUrl}" target="_blank" class="px-2 py-1 bg-white border border-blue-200 text-blue-800 rounded-md text-[11px] font-normal">🗺️ Maps</a>
+                  <button onclick="openZaloWithCopy(${t.id})" class="px-2 py-1 bg-sky-100 text-sky-900 rounded-md text-[11px] font-normal">💬 Zalo KT</button>
                   <button onclick="updateStatus(${t.id}, '${isDoing ? "Đã xong" : "Đang làm"}')"
-                    class="px-2 py-1 ${isDoing ? 'bg-emerald-600 text-white' : 'bg-blue-100 text-blue-900'} rounded-md text-[11px] font-bold ml-auto">
+                    class="px-2 py-1 ${isDoing ? 'bg-emerald-600 text-white' : 'bg-blue-100 text-blue-900'} rounded-md text-[11px] font-normal ml-auto">
                     ${isDoing ? "✅ Xong" : "🔧 Làm"}
                   </button>
                 </div>
@@ -2082,24 +2104,24 @@
       if (hasCustPhone) {
         actionBtns.push(`
           <a href="tel:${custPhoneClean}"
-            class="py-1.5 px-2 bg-blue-700 text-white rounded-lg text-[11px] font-bold text-center active:bg-blue-800 truncate">
+            class="py-1.5 px-2 bg-blue-700 text-white rounded-lg text-[11px] font-normal text-center active:bg-blue-800 truncate">
             📞 Gọi
           </a>`);
         actionBtns.push(`
           <a href="https://zalo.me/${custZaloDigits}" target="_blank"
-            class="py-1.5 px-2 bg-cyan-50 border border-cyan-200 text-cyan-900 rounded-lg text-[11px] font-bold text-center active:bg-cyan-100 truncate">
+            class="py-1.5 px-2 bg-cyan-50 border border-cyan-200 text-cyan-900 rounded-lg text-[11px] font-normal text-center active:bg-cyan-100 truncate">
             💬 Zalo KH
           </a>`);
       }
       actionBtns.push(`
         <a href="${mapUrl}" target="_blank"
-          class="py-1.5 px-2 bg-blue-50 border border-blue-200 text-blue-900 rounded-lg text-[11px] font-bold text-center active:bg-blue-100 truncate">
+          class="py-1.5 px-2 bg-blue-50 border border-blue-200 text-blue-900 rounded-lg text-[11px] font-normal text-center active:bg-blue-100 truncate">
           🗺️ Định vị
         </a>`);
       if (admin) {
         actionBtns.push(`
           <button type="button" onclick="openZaloWithCopy(${t.id})"
-            class="py-1.5 px-2 bg-sky-100 border border-sky-200 text-sky-900 rounded-lg text-[11px] font-bold text-center active:bg-sky-200 truncate">
+            class="py-1.5 px-2 bg-sky-100 border border-sky-200 text-sky-900 rounded-lg text-[11px] font-normal text-center active:bg-sky-200 truncate">
             💬 Zalo KT
           </button>`);
       }
@@ -2134,14 +2156,14 @@
         <!-- Phần đầu đơn (Header đóng khung) -->
         <div class="${cardFrame.topBar} px-3.5 py-2 flex items-center justify-between gap-1.5">
           <div class="flex items-center gap-1.5 flex-wrap min-w-0">
-            <span class="px-2 py-0.5 rounded-md bg-slate-900 text-white font-bold text-[10px] tracking-wide shadow-sm">${escapeHtml(t.task_type)}</span>
-            <span class="px-2 py-0.5 rounded-md ${isUnassigned ? 'bg-rose-100 text-rose-700 border border-rose-200' : 'bg-white text-blue-950 border border-blue-200/80 shadow-sm'} font-bold text-[11px]">
+            <span class="px-2 py-0.5 rounded-md bg-slate-900 text-white font-normal text-[10px] tracking-wide shadow-sm">${escapeHtml(t.task_type)}</span>
+            <span class="px-2 py-0.5 rounded-md ${isUnassigned ? 'bg-rose-100 text-rose-700 border border-rose-200' : 'bg-white text-blue-950 border border-blue-200/80 shadow-sm'} font-normal text-[11px]">
               ${isUnassigned ? "⚠️ Chưa giao" : "👤 " + escapeHtml(techName)}
             </span>
-            <span class="px-1.5 py-0.5 rounded-md bg-white/90 text-slate-600 border border-slate-200 text-[10px] font-semibold">${zone.icon} ${escapeHtml(zone.name)}</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-white/90 text-slate-600 border border-slate-200 text-[10px] font-normal">${zone.icon} ${escapeHtml(zone.name)}</span>
           </div>
           <div class="flex items-center gap-1 shrink-0">
-            <span class="text-[10px] text-slate-500 font-semibold">📥 ${formatTime(t.created_at)}</span>
+            <span class="text-[10px] text-slate-500 font-normal">📥 ${formatTime(t.created_at)}</span>
             ${admin ? `
               <button onclick="openEditTaskModal(${t.id})" class="p-1 bg-white hover:bg-blue-50 text-slate-700 border border-slate-200 rounded-lg text-[11px] shadow-sm transition" title="Sửa">✏️</button>
               <button onclick="deleteTask(${t.id})" class="p-1 text-slate-400 hover:text-rose-600 text-[11px] transition" title="Xóa">🗑️</button>
@@ -2169,15 +2191,15 @@
           <!-- 3 nút trạng thái -->
           <div class="grid grid-cols-3 gap-1.5">
             <button onclick="updateStatus(${t.id}, 'Chờ làm')"
-              class="py-1.5 rounded-xl text-[11px] font-bold transition border ${t.status === 'Chờ làm' ? 'bg-amber-500 text-white border-amber-600 shadow-sm' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'}">
+              class="py-1.5 rounded-xl text-[11px] font-normal transition border ${t.status === 'Chờ làm' ? 'bg-amber-500 text-white border-amber-600 shadow-sm' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'}">
               ⏳ Chờ làm
             </button>
             <button onclick="updateStatus(${t.id}, 'Đang làm')"
-              class="py-1.5 rounded-xl text-[11px] font-bold transition border ${t.status === 'Đang làm' ? 'bg-blue-700 text-white border-blue-800 shadow-sm' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'}">
+              class="py-1.5 rounded-xl text-[11px] font-normal transition border ${t.status === 'Đang làm' ? 'bg-blue-700 text-white border-blue-800 shadow-sm' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'}">
               🔧 Đang làm
             </button>
             <button onclick="updateStatus(${t.id}, 'Đã xong')"
-              class="py-1.5 rounded-xl text-[11px] font-bold transition border ${t.status === 'Đã xong' ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'}">
+              class="py-1.5 rounded-xl text-[11px] font-normal transition border ${t.status === 'Đã xong' ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'}">
               ✅ Đã xong
             </button>
           </div>
@@ -2204,23 +2226,23 @@
               </span>
             </label>
           ` : `
-            <div class="text-xs font-bold ${t.kt_checked ? 'text-emerald-700' : 'text-slate-400'}">
+            <div class="text-xs font-normal ${t.kt_checked ? 'text-emerald-700' : 'text-slate-400'}">
               ${t.kt_checked ? "✅ Kế toán đã kiểm tra" : "🧾 Kế toán chưa kiểm tra"}
             </div>
           `}
-          ${t.kt_checked ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white shrink-0">Đã duyệt</span>` : ""}
+          ${t.kt_checked ? `<span class="text-[10px] font-normal px-2 py-0.5 rounded-full bg-emerald-600 text-white shrink-0">Đã duyệt</span>` : ""}
         </div>
 
         <!-- Chân đơn (Footer đóng khung riêng) -->
         <div class="bg-slate-50/90 border-t border-slate-200/80 px-3.5 py-2 flex items-center justify-between text-[11px]">
           <button type="button" onclick="toggleTaskExtras(${t.id})"
-            class="flex items-center gap-2 font-bold ${isExpanded ? 'text-blue-700' : 'text-slate-600'} py-0.5">
+            class="flex items-center gap-2 font-normal ${isExpanded ? 'text-blue-700' : 'text-slate-600'} py-0.5">
             <span>📷 Ảnh (${photoCount}/2)</span>
             <span class="text-slate-300">•</span>
             <span>💬 Bình luận (${comments.length})</span>
             <span class="text-[10px] text-blue-600">${isExpanded ? "▲ Thu gọn" : "▼ Mở"}</span>
           </button>
-          ${admin ? `<button type="button" onclick="copyTaskToClipboard(this, ${t.id})" class="text-indigo-700 hover:bg-indigo-100 font-bold px-2.5 py-1 bg-white border border-indigo-200 rounded-lg shadow-sm transition">📋 Copy</button>` : ""}
+          ${admin ? `<button type="button" onclick="copyTaskToClipboard(this, ${t.id})" class="text-indigo-700 hover:bg-indigo-100 font-normal px-2.5 py-1 bg-white border border-indigo-200 rounded-lg shadow-sm transition">📋 Copy</button>` : ""}
         </div>
 
         <!-- Khu vực mở rộng: Ảnh + Bình luận -->
@@ -2228,22 +2250,22 @@
         <div class="px-3.5 pb-3.5 pt-2.5 space-y-2.5 bg-slate-50/60 border-t border-dashed border-slate-200">
           <div class="grid grid-cols-2 gap-2">
             <div class="border border-dashed border-blue-300 rounded-xl p-2 text-center bg-white">
-              <div class="text-[11px] font-bold text-blue-900 mb-1">💵 Chụp bill / tiền</div>
+              <div class="text-[11px] font-normal text-blue-900 mb-1">💵 Chụp bill / tiền</div>
               ${t.photo_site ? `
                 <img src="${t.photo_site}" onclick="viewTaskPhoto(${t.id}, 'photo_site')" class="w-full h-24 object-cover rounded-lg mb-1.5 cursor-pointer border border-blue-100" />
               ` : ""}
-              <label class="block w-full py-1.5 bg-blue-100 hover:bg-blue-200 text-blue-900 rounded-lg text-[11px] font-bold cursor-pointer">
+              <label class="block w-full py-1.5 bg-blue-100 hover:bg-blue-200 text-blue-900 rounded-lg text-[11px] font-normal cursor-pointer">
                 ${t.photo_site ? "Chụp lại" : "+ Chụp / Chọn"}
                 <input type="file" accept="image/*" class="hidden" onchange="uploadPhoto(event, ${t.id}, 'photo_site')" />
               </label>
             </div>
 
             <div class="border border-dashed border-blue-300 rounded-xl p-2 text-center bg-white">
-              <div class="text-[11px] font-bold text-blue-900 mb-1">🧾 Ảnh phiếu</div>
+              <div class="text-[11px] font-normal text-blue-900 mb-1">🧾 Ảnh phiếu</div>
               ${t.photo_slip ? `
                 <img src="${t.photo_slip}" onclick="viewTaskPhoto(${t.id}, 'photo_slip')" class="w-full h-24 object-cover rounded-lg mb-1.5 cursor-pointer border border-blue-100" />
               ` : ""}
-              <label class="block w-full py-1.5 bg-blue-100 hover:bg-blue-200 text-blue-900 rounded-lg text-[11px] font-bold cursor-pointer">
+              <label class="block w-full py-1.5 bg-blue-100 hover:bg-blue-200 text-blue-900 rounded-lg text-[11px] font-normal cursor-pointer">
                 ${t.photo_slip ? "Chụp lại" : "+ Chụp / Chọn"}
                 <input type="file" accept="image/*" class="hidden" onchange="uploadPhoto(event, ${t.id}, 'photo_slip')" />
               </label>
@@ -2257,7 +2279,7 @@
                 onkeydown="if(event.key==='Enter'){ event.preventDefault(); addComment(${t.id}); }"
                 class="flex-1 px-3 py-2 text-xs rounded-xl border border-blue-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
               <button type="button" onclick="addComment(${t.id})"
-                class="px-3.5 py-2 bg-blue-700 text-white text-xs font-bold rounded-xl shrink-0 shadow-sm">
+                class="px-3.5 py-2 bg-blue-700 text-white text-xs font-normal rounded-xl shrink-0 shadow-sm">
                 Gửi
               </button>
             </div>
@@ -2392,40 +2414,40 @@
         <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200">
           <div class="grid grid-cols-3 gap-1.5 flex-1 min-w-[230px]">
             <button type="button" onclick="updateStatus(${t.id}, 'Chờ làm')"
-              class="py-1.5 px-2 rounded-xl text-xs font-bold border transition ${t.status === 'Chờ làm' ? 'bg-amber-500 text-white border-amber-600 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">
+              class="py-1.5 px-2 rounded-xl text-xs font-normal border transition ${t.status === 'Chờ làm' ? 'bg-amber-500 text-white border-amber-600 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">
               ⏳ Chờ làm
             </button>
             <button type="button" onclick="updateStatus(${t.id}, 'Đang làm')"
-              class="py-1.5 px-2 rounded-xl text-xs font-bold border transition ${t.status === 'Đang làm' ? 'bg-blue-700 text-white border-blue-800 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">
+              class="py-1.5 px-2 rounded-xl text-xs font-normal border transition ${t.status === 'Đang làm' ? 'bg-blue-700 text-white border-blue-800 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">
               🔧 Đang làm
             </button>
             <button type="button" onclick="updateStatus(${t.id}, 'Đã xong')"
-              class="py-1.5 px-2 rounded-xl text-xs font-bold border transition ${t.status === 'Đã xong' ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">
+              class="py-1.5 px-2 rounded-xl text-xs font-normal border transition ${t.status === 'Đã xong' ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">
               ✅ Đã xong
             </button>
           </div>
           ${admin ? `
             <div class="flex items-center gap-1.5">
-              <button type="button" onclick="copyTaskToClipboard(this, ${t.id})" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-bold text-xs">📋 Copy</button>
-              <button type="button" onclick="closeTaskDetailModal(); openEditTaskModal(${t.id})" class="px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 font-bold text-xs">✏️ Sửa</button>
-              <button type="button" onclick="if(confirm('Xóa phiếu việc này?')){ closeTaskDetailModal(); deleteTask(${t.id}); }" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs">🗑️</button>
+              <button type="button" onclick="copyTaskToClipboard(this, ${t.id})" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-normal text-xs">📋 Copy</button>
+              <button type="button" onclick="closeTaskDetailModal(); openEditTaskModal(${t.id})" class="px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 font-normal text-xs">✏️ Sửa</button>
+              <button type="button" onclick="if(confirm('Xóa phiếu việc này?')){ closeTaskDetailModal(); deleteTask(${t.id}); }" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-normal text-xs">🗑️</button>
             </div>` : ""}
         </div>
 
         <!-- Khung Thời Gian Tiếp Nhận -> Hoàn Thành -->
         <div class="grid grid-cols-3 gap-2">
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
-            <div class="text-[10px] font-bold text-slate-500 uppercase">📥 Tiếp nhận / Giao</div>
+            <div class="text-[10px] font-normal text-slate-500 uppercase">📥 Tiếp nhận / Giao</div>
             <div class="font-medium text-slate-900 text-xs mt-0.5">${formatTime(t.created_at)}</div>
           </div>
           <div class="${isDone ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-200'} border rounded-xl p-2.5">
-            <div class="text-[10px] font-bold ${isDone ? 'text-emerald-700' : 'text-slate-500'} uppercase">✅ Giờ đã xong</div>
+            <div class="text-[10px] font-normal ${isDone ? 'text-emerald-700' : 'text-slate-500'} uppercase">✅ Giờ đã xong</div>
             <div class="font-medium ${isDone ? 'text-emerald-900' : 'text-slate-400'} text-xs mt-0.5">
               ${isDone ? formatTime(doneIso) : "Chưa xong"}
             </div>
           </div>
           <div class="${isDone ? 'bg-blue-50 border-blue-200' : 'bg-amber-50/70 border-amber-200'} border rounded-xl p-2.5">
-            <div class="text-[10px] font-bold ${isDone ? 'text-blue-700' : 'text-amber-700'} uppercase">⏱️ Thời gian xử lý</div>
+            <div class="text-[10px] font-normal ${isDone ? 'text-blue-700' : 'text-amber-700'} uppercase">⏱️ Thời gian xử lý</div>
             <div class="font-medium ${isDone ? 'text-blue-950' : 'text-amber-900'} text-xs mt-0.5">
               ${isDone ? durationFull : `Đang chờ (${durationFull})`}
             </div>
@@ -2436,7 +2458,7 @@
         <div class="bg-blue-50/50 border border-blue-200/80 rounded-xl p-3 space-y-2">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <div class="text-[10px] font-bold text-blue-700 uppercase">${escapeHtml(t.task_type)} • ${zone.icon} ${escapeHtml(zone.name)}</div>
+              <div class="text-[10px] font-normal text-blue-700 uppercase">${escapeHtml(t.task_type)} • ${zone.icon} ${escapeHtml(zone.name)}</div>
               <div class="font-normal text-slate-900 text-base mt-0.5">${escapeHtml(t.customer_name)}</div>
             </div>
             ${amountVal > 0 ? `<span class="shrink-0 px-3 py-1 rounded-xl bg-red-600 text-white font-medium text-xs shadow-sm">💰 ${formatMoney(amountVal)}</span>` : ""}
@@ -2445,9 +2467,9 @@
           ${addressLine ? `<div class="text-xs text-slate-700">📍 ${escapeHtml(addressLine)}</div>` : ""}
 
           <div class="flex flex-wrap gap-2 pt-1">
-            ${custPhoneClean ? `<a href="tel:${custPhoneClean}" class="px-3 py-1.5 bg-blue-700 hover:bg-blue-800 text-white rounded-lg text-xs font-bold">📞 Gọi ${escapeHtml(custPhoneClean)}</a>` : ""}
-            ${custZaloDigits.length >= 9 ? `<a href="https://zalo.me/${custZaloDigits}" target="_blank" class="px-3 py-1.5 bg-cyan-50 hover:bg-cyan-100 border border-cyan-300 text-cyan-950 rounded-lg text-xs font-bold">💬 Zalo KH</a>` : ""}
-            <a href="${mapUrl}" target="_blank" class="px-3 py-1.5 bg-white hover:bg-blue-50 border border-blue-300 text-blue-900 rounded-lg text-xs font-bold">🗺️ Mở Google Maps</a>
+            ${custPhoneClean ? `<a href="tel:${custPhoneClean}" class="px-3 py-1.5 bg-blue-700 hover:bg-blue-800 text-white rounded-lg text-xs font-normal">📞 Gọi ${escapeHtml(custPhoneClean)}</a>` : ""}
+            ${custZaloDigits.length >= 9 ? `<a href="https://zalo.me/${custZaloDigits}" target="_blank" class="px-3 py-1.5 bg-cyan-50 hover:bg-cyan-100 border border-cyan-300 text-cyan-950 rounded-lg text-xs font-normal">💬 Zalo KH</a>` : ""}
+            <a href="${mapUrl}" target="_blank" class="px-3 py-1.5 bg-white hover:bg-blue-50 border border-blue-300 text-blue-900 rounded-lg text-xs font-normal">🗺️ Mở Google Maps</a>
           </div>
         </div>
 
@@ -2456,11 +2478,11 @@
           <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
             <div class="text-[11px] font-medium text-slate-700">👷 Nhân viên đi thực hiện</div>
             <select onchange="quickAssignTech(${t.id}, this.value)"
-              class="w-full p-2 rounded-lg border text-xs font-bold ${isUnassigned ? 'bg-rose-50 border-rose-300 text-rose-700' : 'bg-blue-50/70 border-blue-200 text-blue-950'}">
+              class="w-full p-2 rounded-lg border text-xs font-normal ${isUnassigned ? 'bg-rose-50 border-rose-300 text-rose-700' : 'bg-blue-50/70 border-blue-200 text-blue-950'}">
               ${techSelectOptions}
             </select>
             <button type="button" onclick="openZaloWithCopy(${t.id})"
-              class="w-full py-1.5 px-3 bg-sky-100 hover:bg-sky-200 border border-sky-200 text-sky-950 rounded-lg text-xs font-bold">
+              class="w-full py-1.5 px-3 bg-sky-100 hover:bg-sky-200 border border-sky-200 text-sky-950 rounded-lg text-xs font-normal">
               💬 Gửi Zalo cá nhân KT
             </button>
           </div>
@@ -2484,27 +2506,27 @@
               </span>
             </label>
           ` : `
-            <span class="text-xs font-bold ${t.kt_checked ? 'text-emerald-700' : 'text-slate-500'}">
+            <span class="text-xs font-normal ${t.kt_checked ? 'text-emerald-700' : 'text-slate-500'}">
               ${t.kt_checked ? "✅ Kế toán đã kiểm tra" : "🧾 Kế toán chưa kiểm tra"}
             </span>
           `}
-          ${t.kt_checked ? `<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold">Đã duyệt</span>` : ""}
+          ${t.kt_checked ? `<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-normal">Đã duyệt</span>` : ""}
         </div>
 
         <!-- Ảnh Bill/Tiền & Ảnh Phiếu -->
         <div class="grid grid-cols-2 gap-2.5">
           <div class="border border-dashed border-blue-300 rounded-xl p-2.5 text-center bg-slate-50/60">
-            <div class="text-xs font-bold text-blue-900 mb-1.5">💵 Chụp bill / tiền</div>
+            <div class="text-xs font-normal text-blue-900 mb-1.5">💵 Chụp bill / tiền</div>
             ${t.photo_site ? `<img src="${t.photo_site}" onclick="viewTaskPhoto(${t.id}, 'photo_site')" class="w-full h-28 object-cover rounded-lg mb-2 cursor-pointer border border-blue-200" />` : ""}
-            <label class="block w-full py-1.5 bg-blue-100 hover:bg-blue-200 text-blue-900 rounded-lg text-xs font-bold cursor-pointer">
+            <label class="block w-full py-1.5 bg-blue-100 hover:bg-blue-200 text-blue-900 rounded-lg text-xs font-normal cursor-pointer">
               ${t.photo_site ? "Đổi ảnh" : "+ Chụp / Chọn ảnh"}
               <input type="file" accept="image/*" class="hidden" onchange="uploadPhoto(event, ${t.id}, 'photo_site')" />
             </label>
           </div>
           <div class="border border-dashed border-emerald-300 rounded-xl p-2.5 text-center bg-slate-50/60">
-            <div class="text-xs font-bold text-emerald-900 mb-1.5">🧾 Ảnh phiếu</div>
+            <div class="text-xs font-normal text-emerald-900 mb-1.5">🧾 Ảnh phiếu</div>
             ${t.photo_slip ? `<img src="${t.photo_slip}" onclick="viewTaskPhoto(${t.id}, 'photo_slip')" class="w-full h-28 object-cover rounded-lg mb-2 cursor-pointer border border-emerald-200" />` : ""}
-            <label class="block w-full py-1.5 bg-emerald-100 hover:bg-emerald-200 text-emerald-900 rounded-lg text-xs font-bold cursor-pointer">
+            <label class="block w-full py-1.5 bg-emerald-100 hover:bg-emerald-200 text-emerald-900 rounded-lg text-xs font-normal cursor-pointer">
               ${t.photo_slip ? "Đổi ảnh" : "+ Chụp / Chọn ảnh"}
               <input type="file" accept="image/*" class="hidden" onchange="uploadPhoto(event, ${t.id}, 'photo_slip')" />
             </label>
@@ -2520,7 +2542,7 @@
               onkeydown="if(event.key==='Enter'){ event.preventDefault(); addDesktopComment(${t.id}); }"
               class="flex-1 px-3 py-2 text-xs rounded-xl border border-blue-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
             <button type="button" onclick="addDesktopComment(${t.id})"
-              class="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-xl shrink-0">
+              class="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-normal rounded-xl shrink-0">
               Gửi
             </button>
           </div>
@@ -2528,7 +2550,7 @@
       `;
     }
 
-    function renderDesktopAdminTable(tasksList, headerTitle = "", headerBadgeClass = "bg-slate-800 text-white") {
+    function renderDesktopAdminTable(tasksList, headerTitle = "", headerBadgeClass = "bg-[#1e3a8a] text-white") {
       if (!tasksList || tasksList.length === 0) return "";
       const totalMoney = tasksList.reduce((s, t) => s + (Number(t.amount) || 0), 0);
 
@@ -2550,74 +2572,72 @@
 
         return `
           <tr onclick="if(!event.target.closest('button,select,input,label,a')) openTaskDetailModal(${t.id})"
-            class="${t.kt_checked ? 'row-checked' : 'bg-white'} text-xs font-normal cursor-pointer transition-colors">
-            <!-- 1. STT & Giờ nhận -->
-            <td class="px-2 py-2 text-center align-middle whitespace-nowrap">
-              <div class="text-slate-700">${idx + 1}</div>
-              <div class="text-[10px] text-slate-400">${formatTime(t.created_at)}</div>
+            class="${t.kt_checked ? 'row-checked' : 'bg-white'} text-xs cursor-pointer transition-colors leading-tight">
+            <!-- 1. STT & Giờ nhận (1 dòng gọn) -->
+            <td class="px-1.5 py-1 text-center align-middle whitespace-nowrap">
+              <span class="text-slate-700">${idx + 1}</span>
+              <span class="text-[10px] text-slate-400 ml-1">${formatTime(t.created_at)}</span>
             </td>
 
-            <!-- 2. Tên khách hàng (Cột rộng nhất) -->
-            <td class="px-3 py-2 align-middle">
+            <!-- 2. Tên khách hàng (Cột rộng nhất, 1 dòng gọn gàng) -->
+            <td class="px-2.5 py-1 align-middle">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="font-normal text-slate-900 text-[13px] leading-snug break-words">${escapeHtml(t.customer_name)}</span>
-                ${amountVal > 0 ? `<span class="px-1.5 py-0.2 rounded bg-red-600 text-white font-medium text-[10px]">${formatMoney(amountVal)}</span>` : ""}
-              </div>
-              <div class="flex items-center gap-1.5 mt-0.5 text-[11px] text-slate-500">
-                <span class="px-1.5 py-0.2 rounded bg-slate-100 text-slate-700 border border-slate-200">${escapeHtml(t.task_type)}</span>
-                ${photoCount > 0 ? `<span class="text-emerald-700">📷${photoCount}</span>` : ""}
-                ${commentsCount > 0 ? `<span class="text-blue-700">💬${commentsCount}</span>` : ""}
+                <span class="text-slate-900 text-xs break-words">${escapeHtml(t.customer_name)}</span>
+                <span class="px-1.5 py-0 rounded bg-slate-100 text-slate-600 border border-slate-200 text-[10px]">${escapeHtml(t.task_type)}</span>
+                ${amountVal > 0 ? `<span class="px-1.5 py-0 rounded bg-red-600 text-white text-[10px]">${formatMoney(amountVal)}</span>` : ""}
+                ${photoCount > 0 ? `<span class="text-emerald-700 text-[10px]">📷${photoCount}</span>` : ""}
+                ${commentsCount > 0 ? `<span class="text-blue-700 text-[10px]">💬${commentsCount}</span>` : ""}
               </div>
             </td>
 
             <!-- 3. Cụm địa điểm -->
-            <td class="px-2.5 py-2 align-middle truncate">
-              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50/80 border border-blue-200/80 text-blue-950 text-[11px]">
+            <td class="px-2 py-1 align-middle truncate">
+              <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-50/80 border border-blue-200/80 text-blue-950 text-[11px]">
                 <span>${zone.icon}</span>
                 <span class="truncate">${escapeHtml(zone.name)}</span>
               </span>
             </td>
 
             <!-- 4. Nhân viên đi -->
-            <td class="px-2 py-2 align-middle">
+            <td class="px-1.5 py-1 align-middle">
               <select onchange="quickAssignTech(${t.id}, this.value)"
-                class="w-full px-2 py-1 rounded-lg border text-[11px] font-normal focus:outline-none ${isUnassigned ? 'bg-rose-50 border-rose-300 text-rose-700' : 'bg-slate-50 border-slate-200 text-blue-950'}">
+                class="w-full px-1.5 py-0.5 rounded border text-[11px] focus:outline-none ${isUnassigned ? 'bg-rose-50 border-rose-300 text-rose-700' : 'bg-slate-50 border-slate-200 text-blue-950'}">
                 ${techSelectOptions}
               </select>
             </td>
 
             <!-- 5. Trạng thái + Giờ xong & Thời gian thực hiện -->
-            <td class="px-2 py-2 align-middle whitespace-nowrap">
-              <div class="grid grid-cols-3 gap-1">
+            <td class="px-1.5 py-1 align-middle whitespace-nowrap">
+              <div class="flex items-center gap-1">
                 <button type="button" onclick="updateStatus(${t.id}, 'Chờ làm')"
-                  class="py-1 px-1 rounded text-[10px] font-medium border transition ${t.status === 'Chờ làm' ? 'bg-amber-500 text-white border-amber-600' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'}">
-                  ⏳ Chờ
+                  class="flex-1 py-0.5 px-1 rounded text-[10px] border transition ${t.status === 'Chờ làm' ? 'bg-amber-500 text-white border-amber-600' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'}">
+                  Chờ
                 </button>
                 <button type="button" onclick="updateStatus(${t.id}, 'Đang làm')"
-                  class="py-1 px-1 rounded text-[10px] font-medium border transition ${t.status === 'Đang làm' ? 'bg-blue-700 text-white border-blue-800' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'}">
-                  🔧 Làm
+                  class="flex-1 py-0.5 px-1 rounded text-[10px] border transition ${t.status === 'Đang làm' ? 'bg-blue-700 text-white border-blue-800' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'}">
+                  Làm
                 </button>
                 <button type="button" onclick="updateStatus(${t.id}, 'Đã xong')"
-                  class="py-1 px-1 rounded text-[10px] font-medium border transition ${t.status === 'Đã xong' ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'}">
-                  ✅ Xong
+                  class="flex-1 py-0.5 px-1 rounded text-[10px] border transition ${t.status === 'Đã xong' ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'}">
+                  Xong
                 </button>
               </div>
               ${isDone ? `
-                <div class="mt-1 text-[10px] font-normal text-emerald-800 bg-emerald-50 border border-emerald-200 rounded px-1.5 py-0.5 text-center">
+                <div class="mt-0.5 text-[10px] text-emerald-800 bg-emerald-50 border border-emerald-200 rounded px-1 py-0 text-center">
                   ✅ ${formatTime(doneIso)} • ⏱️ ${durShort}
                 </div>` : ""}
             </td>
 
             <!-- 6. KT Kiểm & Nút Xem Chi Tiết -->
-            <td class="px-2.5 py-2 text-center align-middle whitespace-nowrap">
-              <div class="inline-flex items-center gap-2">
+            <td class="px-2 py-1 text-center align-middle whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
                 <label title="Kế toán kiểm tra" class="inline-flex items-center gap-1 cursor-pointer select-none">
                   <input type="checkbox" ${t.kt_checked ? "checked" : ""} onchange="toggleKtChecked(${t.id}, this.checked)"
-                    class="w-4 h-4 rounded accent-emerald-600 cursor-pointer" />
-                  <span class="text-[11px] ${t.kt_checked ? 'text-emerald-700 font-medium' : 'text-slate-400'}">KT</span>
+                    class="w-3.5 h-3.5 rounded accent-emerald-600 cursor-pointer" />
+                  <span class="text-[10px] ${t.kt_checked ? 'text-emerald-700' : 'text-slate-400'}">KT</span>
                 </label>
                 <button type="button" onclick="openTaskDetailModal(${t.id})"
-                  class="px-2.5 py-1 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-medium text-[11px] transition">
+                  class="px-2 py-0.5 rounded bg-[#1d4ed8] hover:bg-blue-800 text-white text-[10px] transition">
                   👁️ Chi tiết
                 </button>
               </div>
@@ -2626,22 +2646,22 @@
       }).join("");
 
       return `
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-300 overflow-hidden">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-300 overflow-hidden">
           ${headerTitle ? `
-            <div class="px-4 py-2 ${headerBadgeClass} flex items-center justify-between text-xs font-medium">
+            <div class="px-3 py-1.5 ${headerBadgeClass} flex items-center justify-between text-xs">
               <span>${headerTitle} (${tasksList.length} việc)</span>
-              ${totalMoney > 0 ? `<span class="px-2.5 py-0.5 rounded-full bg-red-600 text-white text-[11px]">💰 Tổng thu: ${formatMoney(totalMoney)}</span>` : ""}
+              ${totalMoney > 0 ? `<span class="px-2 py-0 rounded-full bg-red-600 text-white text-[10px]">💰 Tổng thu: ${formatMoney(totalMoney)}</span>` : ""}
             </div>` : ""}
           <div class="overflow-x-auto">
             <table class="pvkb-table table-fixed text-left">
-              <thead class="bg-slate-900 text-white text-[11px] uppercase tracking-wide font-medium">
+              <thead class="bg-[#172554] text-white text-[11px] uppercase tracking-wide">
                 <tr>
-                  <th class="px-2 py-2 text-center w-20">STT / Nhận</th>
-                  <th class="px-3 py-2 w-[38%]">Tên khách hàng</th>
-                  <th class="px-2.5 py-2 w-32">Cụm địa điểm</th>
-                  <th class="px-2 py-2 w-36">Nhân viên đi</th>
-                  <th class="px-2 py-2 text-center w-44">Trạng thái & Giờ xong</th>
-                  <th class="px-2.5 py-2 text-center w-36">Chi tiết</th>
+                  <th class="px-1.5 py-1.5 text-center w-24">STT / Nhận</th>
+                  <th class="px-2.5 py-1.5 w-[40%]">Tên khách hàng</th>
+                  <th class="px-2 py-1.5 w-28">Cụm địa điểm</th>
+                  <th class="px-1.5 py-1.5 w-32">Nhân viên đi</th>
+                  <th class="px-1.5 py-1.5 text-center w-40">Trạng thái & Giờ xong</th>
+                  <th class="px-2 py-1.5 text-center w-32">Chi tiết</th>
                 </tr>
               </thead>
               <tbody>
@@ -2719,7 +2739,7 @@
 
       if (currentStatusFilter === "ALL") {
         const groups = [
-          { title: "🔧 ĐANG LÀM", items: doingList, headerClass: "bg-sky-50 text-sky-900 border-sky-200", desktopHeader: "bg-blue-900 text-white" },
+          { title: "🔧 ĐANG LÀM", items: doingList, headerClass: "bg-sky-50 text-sky-900 border-sky-200", desktopHeader: "bg-[#1e3a8a] text-white" },
           { title: "⏳ CHỜ LÀM", items: pendingList, headerClass: "bg-slate-200/80 text-slate-800 border-slate-300/80", desktopHeader: "bg-amber-600 text-white" },
           { title: "✅ ĐÃ XONG", items: doneList, headerClass: "bg-emerald-50 text-emerald-900 border-emerald-200", desktopHeader: "bg-emerald-700 text-white" }
         ].filter(g => g.items.length > 0);
@@ -2749,7 +2769,7 @@
           container.innerHTML = `
             <div class="bg-white rounded-2xl p-8 text-center border border-emerald-200 shadow-sm">
               <div class="text-2xl mb-1">✅</div>
-              <div class="font-bold text-emerald-800 text-sm">Tất cả công việc đã được kế toán kiểm tra!</div>
+              <div class="font-normal text-emerald-800 text-sm">Tất cả công việc đã được kế toán kiểm tra!</div>
             </div>`;
           return;
         }
@@ -2779,7 +2799,7 @@
         const statusHeader = currentStatusFilter === "Chờ làm"
           ? { title: "⏳ DANH SÁCH CHỜ LÀM", cls: "bg-amber-600 text-white" }
           : (currentStatusFilter === "Đang làm"
-            ? { title: "🔧 DANH SÁCH ĐANG LÀM", cls: "bg-blue-900 text-white" }
+            ? { title: "🔧 DANH SÁCH ĐANG LÀM", cls: "bg-[#1e3a8a] text-white" }
             : { title: "✅ DANH SÁCH ĐÃ XONG", cls: "bg-emerald-700 text-white" });
         const mobileHtml = `<div class="space-y-3.5">${list.map(renderTaskCard).join("")}</div>`;
         if (admin) {
@@ -2949,11 +2969,11 @@
         <div class="bg-gradient-to-r from-red-600 to-rose-600 text-white rounded-xl p-3 space-y-2 shadow-sm">
           <div class="flex items-center justify-between">
             <div>
-              <div class="text-[10px] uppercase font-bold text-red-100">💰 Tổng tiền cần thu</div>
-              <div class="text-lg font-semibold">${totalAmount > 0 ? formatMoney(totalAmount) : "0đ"}</div>
+              <div class="text-[10px] uppercase font-normal text-red-100">💰 Tổng tiền cần thu</div>
+              <div class="text-lg font-normal">${totalAmount > 0 ? formatMoney(totalAmount) : "0đ"}</div>
             </div>
             <div class="text-right">
-              <div class="text-[10px] font-bold text-red-100">Đã xong</div>
+              <div class="text-[10px] font-normal text-red-100">Đã xong</div>
               <div class="text-sm font-medium">${doneAmount > 0 ? formatMoney(doneAmount) : "0đ"}</div>
             </div>
           </div>
@@ -2964,19 +2984,19 @@
         </div>
         <div class="grid grid-cols-4 gap-2 text-center">
           <div class="bg-slate-100 rounded-xl p-2">
-            <div class="text-[10px] font-bold text-slate-500">TỔNG</div>
+            <div class="text-[10px] font-normal text-slate-500">TỔNG</div>
             <div class="text-lg font-medium text-slate-800">${list.length}</div>
           </div>
           <div class="bg-amber-50 border border-amber-200 rounded-xl p-2">
-            <div class="text-[10px] font-bold text-amber-700">CHỜ LÀM</div>
+            <div class="text-[10px] font-normal text-amber-700">CHỜ LÀM</div>
             <div class="text-lg font-medium text-amber-600">${pending}</div>
           </div>
           <div class="bg-blue-50 border border-blue-200 rounded-xl p-2">
-            <div class="text-[10px] font-bold text-blue-700">ĐANG LÀM</div>
+            <div class="text-[10px] font-normal text-blue-700">ĐANG LÀM</div>
             <div class="text-lg font-medium text-blue-700">${doing}</div>
           </div>
           <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2">
-            <div class="text-[10px] font-bold text-emerald-700">ĐÃ XONG</div>
+            <div class="text-[10px] font-normal text-emerald-700">ĐÃ XONG</div>
             <div class="text-lg font-medium text-emerald-600">${done}</div>
           </div>
         </div>
@@ -2998,10 +3018,10 @@
               <tbody class="divide-y divide-blue-50">
                 ${techRows.map(r => `
                   <tr onclick="selectTechFromSummary('${escapeHtml(r.name).replace(/'/g, "\\'")}')" class="hover:bg-blue-50 cursor-pointer">
-                    <td class="py-2 px-2.5 font-bold text-blue-950">${escapeHtml(r.name)}</td>
-                    <td class="py-2 px-1.5 text-center font-bold text-amber-600">${r.pending}</td>
-                    <td class="py-2 px-1.5 text-center font-bold text-blue-700">${r.doing}</td>
-                    <td class="py-2 px-1.5 text-center font-bold text-emerald-600">${r.done}</td>
+                    <td class="py-2 px-2.5 font-normal text-blue-950">${escapeHtml(r.name)}</td>
+                    <td class="py-2 px-1.5 text-center font-normal text-amber-600">${r.pending}</td>
+                    <td class="py-2 px-1.5 text-center font-normal text-blue-700">${r.doing}</td>
+                    <td class="py-2 px-1.5 text-center font-normal text-emerald-600">${r.done}</td>
                     <td class="py-2 px-2 text-center font-medium text-slate-800 bg-slate-50">${r.total}</td>
                   </tr>
                 `).join("")}
@@ -3027,10 +3047,10 @@
               <tbody class="divide-y divide-blue-50">
                 ${typeRows.map(r => `
                   <tr onclick="selectTypeFromSummary('${escapeHtml(r.name).replace(/'/g, "\\'")}')" class="hover:bg-blue-50 cursor-pointer">
-                    <td class="py-2 px-2.5 font-semibold text-blue-950">${escapeHtml(r.name)}</td>
-                    <td class="py-2 px-1.5 text-center font-bold text-amber-600">${r.pending}</td>
-                    <td class="py-2 px-1.5 text-center font-bold text-blue-700">${r.doing}</td>
-                    <td class="py-2 px-1.5 text-center font-bold text-emerald-600">${r.done}</td>
+                    <td class="py-2 px-2.5 font-normal text-blue-950">${escapeHtml(r.name)}</td>
+                    <td class="py-2 px-1.5 text-center font-normal text-amber-600">${r.pending}</td>
+                    <td class="py-2 px-1.5 text-center font-normal text-blue-700">${r.doing}</td>
+                    <td class="py-2 px-1.5 text-center font-normal text-emerald-600">${r.done}</td>
                     <td class="py-2 px-2 text-center font-medium text-slate-800 bg-slate-50">${r.total}</td>
                   </tr>
                 `).join("")}
@@ -3261,7 +3281,7 @@
 
       box.innerHTML = matches.map(({ idx, c }) => `
         <div onclick="selectCustomer(${idx})" class="px-3 py-2.5 hover:bg-blue-50 border-b border-slate-100 cursor-pointer">
-          <div class="font-bold text-sm text-blue-950">${escapeHtml(c.name)}</div>
+          <div class="font-normal text-sm text-blue-950">${escapeHtml(c.name)}</div>
           <div class="text-xs text-slate-500 truncate">
             ${c.phone ? "📞 " + escapeHtml(c.phone) : "Chưa có SĐT"}
             ${c.map_link ? " • 📍 " + escapeHtml(c.map_link) : ""}
@@ -3447,16 +3467,16 @@
         return `
         <div class="p-3 rounded-xl bg-blue-50/60 border border-blue-100 flex justify-between items-start gap-2">
           <div class="min-w-0 flex-1">
-            <div class="font-bold text-sm text-blue-950 break-words">${escapeHtml(c.name)}</div>
+            <div class="font-normal text-sm text-blue-950 break-words">${escapeHtml(c.name)}</div>
             <div class="text-xs text-slate-600 flex items-center gap-2 flex-wrap mt-0.5">
               <span>📞 ${escapeHtml(c.phone || "---")}</span>
-              ${zDigits.length >= 9 ? `<a href="https://zalo.me/${zDigits}" target="_blank" class="text-[11px] font-bold text-cyan-800 bg-cyan-100 px-1.5 py-0.5 rounded">💬 Zalo</a>` : ""}
+              ${zDigits.length >= 9 ? `<a href="https://zalo.me/${zDigits}" target="_blank" class="text-[11px] font-normal text-cyan-800 bg-cyan-100 px-1.5 py-0.5 rounded">💬 Zalo</a>` : ""}
             </div>
             ${c.map_link ? `<div class="text-xs text-slate-500 truncate mt-0.5">📍 ${escapeHtml(c.map_link)}</div>` : ""}
             ${c.address ? `<div class="text-[11px] text-slate-500 truncate">🏠 ${escapeHtml(c.address)}</div>` : ""}
           </div>
           <div class="flex flex-col gap-1 shrink-0 items-end">
-            <button onclick="openEditCustomer(${idx})" class="text-[11px] text-blue-800 font-bold px-2.5 py-1 bg-white hover:bg-blue-100 rounded-lg border border-blue-200 shadow-sm">✏️ Sửa</button>
+            <button onclick="openEditCustomer(${idx})" class="text-[11px] text-blue-800 font-normal px-2.5 py-1 bg-white hover:bg-blue-100 rounded-lg border border-blue-200 shadow-sm">✏️ Sửa</button>
             ${c.source === "app" && c.id
               ? `<button onclick="deleteCustomer(${c.id})" class="text-[11px] text-red-500 px-2 py-0.5 bg-white rounded-lg border border-red-100">Xóa</button>`
               : `<span class="text-[10px] text-blue-600 bg-blue-100 px-1.5 py-0.5 rounded">Sheet</span>`}
@@ -3613,15 +3633,15 @@
         return `
         <div class="p-3 rounded-xl bg-blue-50/60 border border-blue-100 flex justify-between items-center gap-2">
           <div class="min-w-0">
-            <div class="font-bold text-sm text-blue-950">${escapeHtml(t.name)}</div>
+            <div class="font-normal text-sm text-blue-950">${escapeHtml(t.name)}</div>
             <div class="text-xs text-slate-600">📞 ${escapeHtml(t.phone || "Chưa có SĐT")}</div>
             <div class="text-[11px] text-blue-800 mt-1 flex flex-wrap gap-1 items-center">
-              <span>🔑 <code class="bg-white px-1.5 py-0.5 rounded border font-bold">${escapeHtml(displayUser)}</code></span>
-              <span>🔒 <code class="bg-white px-1.5 py-0.5 rounded border font-bold">${escapeHtml(displayPass)}</code></span>
+              <span>🔑 <code class="bg-white px-1.5 py-0.5 rounded border font-normal">${escapeHtml(displayUser)}</code></span>
+              <span>🔒 <code class="bg-white px-1.5 py-0.5 rounded border font-normal">${escapeHtml(displayPass)}</code></span>
             </div>
           </div>
           <button onclick="fillTechToEdit(${idx})"
-            class="text-xs text-blue-800 font-bold px-2.5 py-1.5 bg-white hover:bg-blue-100 rounded-lg border border-blue-200 shrink-0 shadow-sm">
+            class="text-xs text-blue-800 font-normal px-2.5 py-1.5 bg-white hover:bg-blue-100 rounded-lg border border-blue-200 shrink-0 shadow-sm">
             ✏️ Sửa TK
           </button>
         </div>`;
@@ -3697,13 +3717,13 @@
       document.body.style.background = `linear-gradient(180deg, ${bg} 0%, #f8fafc 100%)`;
 
       const headerEl = document.getElementById("appHeader");
-      if (headerEl) headerEl.style.background = `linear-gradient(135deg, ${h1} 0%, ${h2} 55%, ${h1} 100%)`;
+      if (headerEl) headerEl.style.background = `linear-gradient(135deg, ${h1} 0%, ${h2} 60%, ${h1} 100%)`;
+
+      const bottomEl = document.getElementById("bottomBar");
+      if (bottomEl) bottomEl.style.background = `linear-gradient(135deg, ${h1} 0%, ${h2} 60%, ${h1} 100%)`;
 
       const loginEl = document.getElementById("loginScreen");
       if (loginEl) loginEl.style.background = `linear-gradient(135deg, ${h1} 0%, ${h2} 100%)`;
-
-      const fab = document.getElementById("btnFloatingNewTask");
-      if (fab) fab.style.background = `linear-gradient(90deg, ${b1} 0%, ${b2} 100%)`;
 
       const filterPanel = document.getElementById("filterPanel");
       if (filterPanel) filterPanel.style.backgroundColor = h1;
@@ -3761,7 +3781,7 @@
           <div class="h-6 w-full rounded-lg mb-1.5 shadow-inner" style="background: linear-gradient(90deg, ${p.header1}, ${p.header2});"></div>
           <div class="flex items-center justify-between gap-1">
             <span class="text-[11px] font-medium text-slate-800 truncate">${escapeHtml(p.name)}</span>
-            ${active ? `<span class="text-[10px] text-blue-700 font-semibold">✓</span>` : ""}
+            ${active ? `<span class="text-[10px] text-blue-700 font-normal">✓</span>` : ""}
           </div>
         </button>`;
       }).join("");
@@ -3897,7 +3917,13 @@
         const { data } = await sb.from("technicians").select("username, password").eq("name", APP_SETTINGS_RECORD_NAME).maybeSingle();
         if (data) {
           if (data.username && data.username.trim().startsWith("{")) {
-            appSettings = { ...appSettings, ...JSON.parse(data.username.trim()) };
+            const parsed = JSON.parse(data.username.trim());
+            if (!localStorage.getItem("pvkb_navy_applied_v2")) {
+              parsed.themeId = "navy";
+              parsed.headerColor = "#172554";
+              localStorage.setItem("pvkb_navy_applied_v2", "1");
+            }
+            appSettings = { ...appSettings, ...parsed };
           }
           if (data.password !== null && data.password !== undefined) {
             appSettings.logoUrl = String(data.password || "").trim();
