@@ -12,6 +12,12 @@
     body { -webkit-tap-highlight-color: transparent; background: linear-gradient(180deg, #e2e8f0 0%, #eaf0f8 100%); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .pvkb-table { border-collapse: collapse; width: 100%; }
+    .pvkb-table th, .pvkb-table td { border: 1px solid #cbd5e1; }
+    .pvkb-table thead th { border-color: #334155; }
+    .pvkb-table tbody tr:hover td { background-color: #f0f9ff; }
+    .pvkb-table tbody tr.row-checked td { background-color: #ecfdf5; }
+    .pvkb-table tbody tr.row-checked:hover td { background-color: #d1fae5; }
   </style>
 </head>
 <body class="text-slate-800 font-sans min-h-screen pb-24">
@@ -64,9 +70,13 @@
             <p class="text-[11px] text-white/75 truncate" id="taskCounter">Đang đồng bộ...</p>
           </div>
         </div>
-        <div class="flex items-center gap-1 shrink-0">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="openNewTaskModal()" title="Giao việc mới"
+            class="admin-only hidden lg:inline-flex items-center gap-1 px-3 py-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-lg text-xs font-extrabold shadow transition">
+            <span>＋</span><span>Giao việc</span>
+          </button>
           <button onclick="toggleFilterPanel()" id="btnFilterToggle" title="Lọc & Tìm kiếm"
-            class="px-2 py-1.5 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg text-xs font-bold flex items-center gap-1 transition">
+            class="lg:hidden px-2 py-1.5 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg text-xs font-bold flex items-center gap-1 transition">
             <span>🔍</span><span class="hidden sm:inline">Lọc</span>
             <span id="filterActiveDot" class="hidden w-1.5 h-1.5 rounded-full bg-amber-400"></span>
           </button>
@@ -135,25 +145,27 @@
         </div>
       </div>
 
-      <!-- BẢNG LỌC & TÌM KIẾM -->
-      <div id="filterPanel" class="hidden px-3 pb-2.5 pt-2 border-t border-white/10 space-y-2 bg-slate-900/95">
-        <div id="filterGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
-          <select id="filterTech" onchange="onFilterChange()" class="admin-only w-full bg-blue-900 text-white text-xs rounded-lg px-2 py-2 border border-blue-700 focus:outline-none">
-            <option value="ALL">👤 Tất cả kỹ thuật</option>
-          </select>
-          <select id="filterType" onchange="onFilterChange()" class="w-full bg-blue-900 text-white text-xs rounded-lg px-2 py-2 border border-blue-700 focus:outline-none">
-            <option value="ALL">📋 Tất cả loại việc</option>
-          </select>
-          <select id="filterKtCheck" onchange="onFilterChange()" class="admin-only col-span-2 sm:col-span-1 w-full bg-blue-900 text-white text-xs rounded-lg px-2 py-2 border border-blue-700 focus:outline-none">
-            <option value="ALL">🧾 KT kiểm tra: Tất cả</option>
-            <option value="UNCHECKED">⭕ Chưa kiểm tra</option>
-            <option value="CHECKED">☑️ Đã kiểm tra</option>
-          </select>
-        </div>
-        <div class="flex gap-1.5">
-          <input id="searchInput" oninput="onFilterChange()" type="text" placeholder="🔍 Tìm tên khách, SĐT, địa chỉ, ghi chú..."
-            class="flex-1 bg-white text-slate-800 text-xs rounded-lg px-3 py-2 focus:outline-none" />
-          <button type="button" onclick="clearAllFilters()" class="px-2.5 py-2 bg-blue-800 text-blue-100 rounded-lg text-xs font-bold shrink-0">Xóa lọc</button>
+      <!-- BẢNG LỌC & TÌM KIẾM (Điện thoại ẩn/mở qua nút Lọc; Máy tính hiện sẵn 1 hàng ngang) -->
+      <div id="filterPanel" class="hidden lg:block px-3 pb-2.5 pt-2 border-t border-white/10 bg-slate-900/95">
+        <div class="flex flex-col lg:flex-row lg:items-center gap-1.5">
+          <div id="filterGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 lg:w-[54%] shrink-0">
+            <select id="filterTech" onchange="onFilterChange()" class="admin-only w-full bg-blue-900 text-white text-xs rounded-lg px-2 py-2 border border-blue-700 focus:outline-none">
+              <option value="ALL">👤 Tất cả kỹ thuật</option>
+            </select>
+            <select id="filterType" onchange="onFilterChange()" class="w-full bg-blue-900 text-white text-xs rounded-lg px-2 py-2 border border-blue-700 focus:outline-none">
+              <option value="ALL">📋 Tất cả loại việc</option>
+            </select>
+            <select id="filterKtCheck" onchange="onFilterChange()" class="admin-only col-span-2 sm:col-span-1 w-full bg-blue-900 text-white text-xs rounded-lg px-2 py-2 border border-blue-700 focus:outline-none">
+              <option value="ALL">🧾 KT kiểm tra: Tất cả</option>
+              <option value="UNCHECKED">⭕ Chưa kiểm tra</option>
+              <option value="CHECKED">☑️ Đã kiểm tra</option>
+            </select>
+          </div>
+          <div class="flex gap-1.5 flex-1">
+            <input id="searchInput" oninput="onFilterChange()" type="text" placeholder="🔍 Tìm tên khách, SĐT, địa chỉ, ghi chú..."
+              class="flex-1 bg-white text-slate-800 text-xs rounded-lg px-3 py-2 focus:outline-none" />
+            <button type="button" onclick="clearAllFilters()" class="px-3 py-2 bg-blue-800 hover:bg-blue-700 text-blue-100 rounded-lg text-xs font-bold shrink-0">Xóa lọc</button>
+          </div>
         </div>
       </div>
     </header>
@@ -940,13 +952,16 @@
         el.classList.toggle("hidden", !admin);
       });
 
+      const appScreen = document.getElementById("appScreen");
       const filterGrid = document.getElementById("filterGrid");
       const statusBoxGrid = document.getElementById("statusBoxGrid");
       if (admin) {
+        if (appScreen) appScreen.className = "max-w-2xl lg:max-w-[1480px] mx-auto lg:px-4";
         document.getElementById("headerTitle").textContent = "🔧 CÔNG VIỆC PVKB";
-        filterGrid.className = "grid grid-cols-2 sm:grid-cols-3 gap-1.5";
-        if (statusBoxGrid) statusBoxGrid.className = "grid grid-cols-5 gap-1";
+        filterGrid.className = "grid grid-cols-2 sm:grid-cols-3 gap-1.5 lg:w-[54%] shrink-0";
+        if (statusBoxGrid) statusBoxGrid.className = "grid grid-cols-5 gap-1 lg:gap-2.5";
       } else {
+        if (appScreen) appScreen.className = "max-w-2xl mx-auto";
         document.getElementById("headerTitle").textContent = `👤 ${currentSession.name}`;
         filterGrid.className = "grid grid-cols-1 gap-1.5";
         if (statusBoxGrid) statusBoxGrid.className = "grid grid-cols-4 gap-1.5";
@@ -1310,7 +1325,7 @@
         return;
       }
 
-      container.innerHTML = shownList.map(t => {
+      const mobileCardsHtml = shownList.map(t => {
         const isDone = t.status === "Đã xong";
         const isDoing = t.status === "Đang làm";
         const statusBadge = isDone
@@ -1342,7 +1357,6 @@
 
             ${t.note ? `<div class="text-xs text-slate-700 bg-slate-50 border border-slate-200 px-2.5 py-1.5 rounded-xl whitespace-pre-line font-medium">📝 ${escapeHtml(t.note)}</div>` : ""}
 
-            <!-- Hiện nhanh ảnh hiện trường & ảnh phiếu để kế toán đối chiếu ngay -->
             ${hasPhotos ? `
               <div class="grid grid-cols-2 gap-2 pt-0.5">
                 ${t.photo_site ? `
@@ -1358,7 +1372,6 @@
               </div>
             ` : `<div class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200/70 px-2.5 py-1 rounded-lg">⚠️ Kỹ thuật chưa chụp ảnh phiếu / bill tiền</div>`}
 
-            <!-- Thanh nút duyệt nhanh -->
             <div class="flex items-center gap-1.5 pt-1">
               <button type="button" onclick="toggleKtChecked(${t.id}, true)"
                 class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-extrabold rounded-xl text-xs shadow-sm transition">
@@ -1373,6 +1386,88 @@
           </div>
         </div>`;
       }).join("");
+
+      const desktopKtTableHtml = `
+        <div class="bg-white rounded-2xl shadow-md border border-slate-300 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="pvkb-table text-left">
+              <thead class="bg-rose-900 text-white text-[11px] uppercase tracking-wider">
+                <tr>
+                  <th class="px-2 py-2.5 text-center">STT</th>
+                  <th class="px-2.5 py-2.5 text-center">Trạng thái</th>
+                  <th class="px-2.5 py-2.5">Loại việc</th>
+                  <th class="px-2.5 py-2.5">Kỹ thuật</th>
+                  <th class="px-2.5 py-2.5">Khách hàng & SĐT</th>
+                  <th class="px-2.5 py-2.5">Nội dung / Ghi chú</th>
+                  <th class="px-2.5 py-2.5 text-right">Tiền thu</th>
+                  <th class="px-2.5 py-2.5 text-center">Bill & Phiếu</th>
+                  <th class="px-2.5 py-2.5 text-center">Duyệt kiểm tra</th>
+                </tr>
+              </thead>
+              <tbody class="text-xs">
+                ${shownList.map((t, idx) => {
+                  const isDone = t.status === "Đã xong";
+                  const isDoing = t.status === "Đang làm";
+                  const statusBadge = isDone
+                    ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">✅ Đã xong</span>`
+                    : (isDoing
+                      ? `<span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold text-[10px]">🔧 Đang làm</span>`
+                      : `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[10px]">⏳ Chờ làm</span>`);
+                  const amountVal = Number(t.amount) || 0;
+                  const custPhoneClean = normalizePhone(t.customer_phone);
+                  const techName = t.technician || UNASSIGNED_LABEL;
+                  return `
+                  <tr class="${isDone ? 'bg-rose-50/40' : 'bg-white'}">
+                    <td class="px-2 py-2 text-center align-top w-16 whitespace-nowrap">
+                      <div class="font-extrabold text-slate-700">${idx + 1}</div>
+                      <div class="text-[10px] text-slate-400">${formatTime(t.created_at)}</div>
+                    </td>
+                    <td class="px-2 py-2 text-center align-top w-28 whitespace-nowrap">${statusBadge}</td>
+                    <td class="px-2.5 py-2 align-top w-36">
+                      <span class="inline-block px-2 py-0.5 rounded bg-slate-900 text-white font-bold text-[10px]">${escapeHtml(t.task_type)}</span>
+                    </td>
+                    <td class="px-2.5 py-2 align-top w-36 font-bold text-blue-950">👤 ${escapeHtml(techName)}</td>
+                    <td class="px-2.5 py-2 align-top min-w-[200px]">
+                      <div class="font-extrabold text-slate-900 text-[13px]">${escapeHtml(t.customer_name)}</div>
+                      ${custPhoneClean ? `<div class="text-[11px] text-blue-700 font-semibold mt-0.5">📞 ${escapeHtml(custPhoneClean)}</div>` : ""}
+                    </td>
+                    <td class="px-2.5 py-2 align-top min-w-[200px] max-w-[280px]">
+                      ${t.note ? `<div class="text-slate-800 whitespace-pre-line font-medium">${escapeHtml(t.note)}</div>` : `<span class="text-slate-300">—</span>`}
+                    </td>
+                    <td class="px-2.5 py-2 text-right align-top w-28 whitespace-nowrap">
+                      ${amountVal > 0
+                        ? `<span class="inline-block px-2 py-0.5 rounded bg-red-600 text-white font-extrabold text-[11px]">${formatMoney(amountVal)}</span>`
+                        : `<span class="text-slate-400 text-[11px]">Không thu</span>`}
+                    </td>
+                    <td class="px-2 py-2 text-center align-top w-32">
+                      <div class="flex items-center justify-center gap-1.5">
+                        ${t.photo_site ? `<img src="${t.photo_site}" onclick="viewTaskPhoto(${t.id}, 'photo_site')" title="Ảnh bill / tiền" class="w-10 h-10 object-cover rounded-lg border border-blue-200 cursor-pointer hover:scale-105 transition" />` : ""}
+                        ${t.photo_slip ? `<img src="${t.photo_slip}" onclick="viewTaskPhoto(${t.id}, 'photo_slip')" title="Ảnh phiếu thu" class="w-10 h-10 object-cover rounded-lg border border-emerald-300 cursor-pointer hover:scale-105 transition" />` : ""}
+                        ${!t.photo_site && !t.photo_slip ? `<span class="text-[10px] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">Chưa có ảnh</span>` : ""}
+                      </div>
+                    </td>
+                    <td class="px-2.5 py-2 text-center align-top w-36 whitespace-nowrap">
+                      <div class="inline-flex items-center gap-1">
+                        <button type="button" onclick="toggleKtChecked(${t.id}, true)"
+                          class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-lg text-[11px] shadow-sm transition">
+                          ✅ Đã kiểm
+                        </button>
+                        <button type="button" onclick="openEditTaskModal(${t.id})" title="Sửa"
+                          class="px-2 py-1.5 bg-slate-100 hover:bg-blue-100 text-slate-700 font-bold rounded-lg text-[11px] border border-slate-200">
+                          ✏️
+                        </button>
+                      </div>
+                    </td>
+                  </tr>`;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+
+      container.innerHTML = `
+        <div class="lg:hidden space-y-3">${mobileCardsHtml}</div>
+        <div class="hidden lg:block">${desktopKtTableHtml}</div>`;
     }
 
     // ==================== GOM CỤM GPS 5 - 10 KM ====================
@@ -2132,6 +2227,284 @@
       </div>`;
     }
 
+
+    // ==================== GIAO DIỆN BẢNG TRÊN MÁY TÍNH CHO ADMIN ====================
+    async function quickAssignTech(taskId, newTech) {
+      if (!isAdmin()) return;
+      const task = allTasks.find(t => t.id === taskId);
+      const prev = task ? task.technician : UNASSIGNED_LABEL;
+      if (task) task.technician = newTech;
+      renderCurrentView();
+
+      const { error } = await sb.from("tasks")
+        .update({ technician: newTech, updated_at: new Date().toISOString() })
+        .eq("id", taskId);
+
+      if (error) {
+        if (task) task.technician = prev;
+        renderCurrentView();
+        showToast("Lỗi đổi kỹ thuật: " + error.message);
+      } else {
+        showToast("✅ Đã giao cho: " + newTech);
+      }
+    }
+
+    function toggleDesktopExtras(taskId) {
+      if (expandedTaskExtras.has(taskId)) expandedTaskExtras.delete(taskId);
+      else expandedTaskExtras.add(taskId);
+      renderCurrentView();
+    }
+
+    async function addDesktopComment(taskId) {
+      const input = document.getElementById(`desktop-comment-input-${taskId}`);
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+
+      const task = allTasks.find(t => t.id === taskId);
+      if (!task) return;
+
+      const author = isAdmin() ? "Điều phối" : currentSession.name;
+      const currentComments = Array.isArray(task.comments) ? [...task.comments] : [];
+      const newComment = { id: Date.now(), author, text, created_at: new Date().toISOString() };
+      const updatedComments = [...currentComments, newComment];
+
+      input.value = "";
+      task.comments = updatedComments;
+      expandedTaskExtras.add(taskId);
+      renderCurrentView();
+
+      const { error } = await sb.from("tasks")
+        .update({ comments: updatedComments, updated_at: new Date().toISOString() })
+        .eq("id", taskId);
+
+      if (error) {
+        task.comments = currentComments;
+        renderCurrentView();
+        alert("Lỗi lưu bình luận: " + error.message);
+      } else {
+        showToast("Đã thêm bình luận!");
+      }
+    }
+
+    function renderDesktopAdminTable(tasksList, headerTitle = "", headerBadgeClass = "bg-slate-800 text-white") {
+      if (!tasksList || tasksList.length === 0) return "";
+      const totalMoney = tasksList.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+
+      const rowsHtml = tasksList.map((t, idx) => {
+        const zone = detectAreaZone(t);
+        const mapUrl = getMapUrl(t);
+        const showMapText = t.customer_map && !/^https?:\/\//i.test(t.customer_map);
+        const addressLine = [showMapText ? t.customer_map : "", t.customer_address || ""].filter(Boolean).join(" • ");
+        const custPhoneClean = normalizePhone(t.customer_phone);
+        const custZaloDigits = getZaloDigits(t.customer_phone);
+        const amountVal = Number(t.amount) || 0;
+        const techName = t.technician || UNASSIGNED_LABEL;
+        const isUnassigned = techName === UNASSIGNED_LABEL;
+        const comments = Array.isArray(t.comments) ? t.comments : [];
+        const isExpanded = expandedTaskExtras.has(t.id);
+
+        const techSelectOptions =
+          `<option value="${UNASSIGNED_LABEL}" ${isUnassigned ? "selected" : ""}>⚠️ Chưa giao</option>` +
+          allTechs.map(tech => `<option value="${escapeHtml(tech.name)}" ${tech.name === techName ? "selected" : ""}>${escapeHtml(tech.name)}</option>`).join("") +
+          (!isUnassigned && !allTechs.some(tech => tech.name === techName) ? `<option value="${escapeHtml(techName)}" selected>${escapeHtml(techName)}</option>` : "");
+
+        const mainRow = `
+          <tr class="${t.kt_checked ? 'row-checked' : 'bg-white'} text-xs transition-colors">
+            <!-- 1. STT & Thời gian -->
+            <td class="px-2 py-2 text-center align-top w-16 whitespace-nowrap">
+              <div class="font-extrabold text-slate-700">${idx + 1}</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">${formatTime(t.created_at)}</div>
+            </td>
+
+            <!-- 2. Loại việc & Khu vực -->
+            <td class="px-2.5 py-2 align-top w-36">
+              <span class="inline-block px-2 py-0.5 rounded bg-slate-900 text-white font-bold text-[10px] leading-tight">${escapeHtml(t.task_type)}</span>
+              <div class="text-[10px] text-slate-500 font-semibold mt-1">${zone.icon} ${escapeHtml(zone.name)}</div>
+            </td>
+
+            <!-- 3. Khách hàng, SĐT, Địa chỉ, Định vị -->
+            <td class="px-2.5 py-2 align-top min-w-[220px] max-w-[280px]">
+              <div class="font-extrabold text-slate-900 text-[13px] leading-snug break-words">${escapeHtml(t.customer_name)}</div>
+              <div class="flex items-center gap-1.5 flex-wrap mt-1">
+                ${custPhoneClean ? `<a href="tel:${custPhoneClean}" class="text-[11px] font-bold text-blue-700 hover:underline">📞 ${escapeHtml(custPhoneClean)}</a>` : ""}
+                ${custZaloDigits.length >= 9 ? `<a href="https://zalo.me/${custZaloDigits}" target="_blank" class="px-1.5 py-0.5 rounded bg-cyan-50 border border-cyan-200 text-cyan-800 font-bold text-[10px] hover:bg-cyan-100">💬 Zalo KH</a>` : ""}
+                <a href="${mapUrl}" target="_blank" class="px-1.5 py-0.5 rounded bg-blue-50 border border-blue-200 text-blue-800 font-bold text-[10px] hover:bg-blue-100">🗺️ Maps</a>
+              </div>
+              ${addressLine ? `<div class="text-[11px] text-slate-500 mt-1 line-clamp-2" title="${escapeHtml(addressLine)}">📍 ${escapeHtml(addressLine)}</div>` : ""}
+            </td>
+
+            <!-- 4. Nội dung công việc -->
+            <td class="px-2.5 py-2 align-top min-w-[200px] max-w-[280px]">
+              ${t.note ? `<div class="text-slate-800 whitespace-pre-line font-medium leading-snug">${escapeHtml(t.note)}</div>` : `<span class="text-slate-300 italic">—</span>`}
+              ${comments.length > 0 ? `
+                <button type="button" onclick="toggleDesktopExtras(${t.id})" class="mt-1 inline-flex items-center gap-1 text-[10px] font-bold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200">
+                  💬 ${comments.length} bình luận (${isExpanded ? "ẩn" : "xem"})
+                </button>` : ""}
+            </td>
+
+            <!-- 5. Kỹ thuật phụ trách (chọn nhanh + Zalo KT) -->
+            <td class="px-2 py-2 align-top w-40">
+              <select onchange="quickAssignTech(${t.id}, this.value)"
+                class="w-full px-2 py-1 rounded-lg border text-[11px] font-bold focus:outline-none ${isUnassigned ? 'bg-rose-50 border-rose-300 text-rose-700' : 'bg-blue-50/70 border-blue-200 text-blue-950'}">
+                ${techSelectOptions}
+              </select>
+              <button type="button" onclick="openZaloWithCopy(${t.id})"
+                class="mt-1 w-full py-1 px-2 rounded-lg bg-sky-100 hover:bg-sky-200 border border-sky-200 text-sky-900 font-bold text-[10px] text-center transition">
+                💬 Gửi Zalo KT
+              </button>
+            </td>
+
+            <!-- 6. Tiền cần thu -->
+            <td class="px-2.5 py-2 text-right align-top w-28 whitespace-nowrap">
+              ${amountVal > 0
+                ? `<span class="inline-block px-2 py-0.5 rounded-md bg-red-600 text-white font-extrabold text-[11px] shadow-sm">${formatMoney(amountVal)}</span>`
+                : `<span class="text-slate-300">—</span>`}
+            </td>
+
+            <!-- 7. Trạng thái (3 nút bấm nhanh 1 dòng) -->
+            <td class="px-2 py-2 align-top w-44 whitespace-nowrap">
+              <div class="grid grid-cols-3 gap-1">
+                <button type="button" onclick="updateStatus(${t.id}, 'Chờ làm')" title="Chờ làm"
+                  class="py-1 px-1 rounded text-[10px] font-bold border transition ${t.status === 'Chờ làm' ? 'bg-amber-500 text-white border-amber-600 shadow-sm' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'}">
+                  ⏳ Chờ
+                </button>
+                <button type="button" onclick="updateStatus(${t.id}, 'Đang làm')" title="Đang làm"
+                  class="py-1 px-1 rounded text-[10px] font-bold border transition ${t.status === 'Đang làm' ? 'bg-blue-700 text-white border-blue-800 shadow-sm' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'}">
+                  🔧 Làm
+                </button>
+                <button type="button" onclick="updateStatus(${t.id}, 'Đã xong')" title="Đã xong"
+                  class="py-1 px-1 rounded text-[10px] font-bold border transition ${t.status === 'Đã xong' ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'}">
+                  ✅ Xong
+                </button>
+              </div>
+            </td>
+
+            <!-- 8. Ảnh bill/tiền & Ảnh phiếu -->
+            <td class="px-2 py-2 align-top w-32">
+              <div class="flex items-center justify-center gap-1.5">
+                ${t.photo_site
+                  ? `<img src="${t.photo_site}" onclick="viewTaskPhoto(${t.id}, 'photo_site')" title="Xem ảnh bill / tiền" class="w-10 h-10 object-cover rounded-lg border border-blue-200 cursor-pointer hover:scale-105 transition" />`
+                  : `<label title="Tải ảnh bill / tiền" class="w-10 h-10 rounded-lg border border-dashed border-slate-300 bg-slate-50 hover:bg-blue-50 flex flex-col items-center justify-center cursor-pointer text-[9px] text-slate-500 font-bold">
+                      <span>💵</span><span>+Bill</span>
+                      <input type="file" accept="image/*" class="hidden" onchange="uploadPhoto(event, ${t.id}, 'photo_site')" />
+                    </label>`}
+                ${t.photo_slip
+                  ? `<img src="${t.photo_slip}" onclick="viewTaskPhoto(${t.id}, 'photo_slip')" title="Xem ảnh phiếu" class="w-10 h-10 object-cover rounded-lg border border-emerald-300 cursor-pointer hover:scale-105 transition" />`
+                  : `<label title="Tải ảnh phiếu" class="w-10 h-10 rounded-lg border border-dashed border-slate-300 bg-slate-50 hover:bg-emerald-50 flex flex-col items-center justify-center cursor-pointer text-[9px] text-slate-500 font-bold">
+                      <span>🧾</span><span>+Phiếu</span>
+                      <input type="file" accept="image/*" class="hidden" onchange="uploadPhoto(event, ${t.id}, 'photo_slip')" />
+                    </label>`}
+              </div>
+            </td>
+
+            <!-- 9. Kế toán kiểm tra -->
+            <td class="px-2 py-2 text-center align-top w-24 whitespace-nowrap">
+              <label class="inline-flex flex-col items-center gap-1 cursor-pointer select-none">
+                <input type="checkbox" ${t.kt_checked ? "checked" : ""} onchange="toggleKtChecked(${t.id}, this.checked)"
+                  class="w-4 h-4 rounded accent-emerald-600 cursor-pointer" />
+                <span class="text-[10px] font-extrabold ${t.kt_checked ? 'text-emerald-700' : 'text-slate-400'}">
+                  ${t.kt_checked ? "Đã duyệt" : "Chưa kiểm"}
+                </span>
+              </label>
+            </td>
+
+            <!-- 10. Thao tác (Bình luận, Copy, Sửa, Xóa) -->
+            <td class="px-2 py-2 text-center align-top w-28 whitespace-nowrap">
+              <div class="inline-flex items-center gap-1">
+                <button type="button" onclick="toggleDesktopExtras(${t.id})" title="Mở bình luận & tải lại ảnh"
+                  class="px-1.5 py-1 rounded bg-slate-100 hover:bg-blue-100 text-slate-700 font-bold text-[10px] border border-slate-200">
+                  💬${comments.length > 0 ? comments.length : ""}
+                </button>
+                <button type="button" onclick="copyTaskToClipboard(this, ${t.id})" title="Copy thông tin đơn"
+                  class="px-1.5 py-1 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-[10px] border border-indigo-200">
+                  📋
+                </button>
+                <button type="button" onclick="openEditTaskModal(${t.id})" title="Sửa công việc"
+                  class="px-1.5 py-1 rounded bg-blue-50 hover:bg-blue-100 text-blue-800 font-bold text-[10px] border border-blue-200">
+                  ✏️
+                </button>
+                <button type="button" onclick="deleteTask(${t.id})" title="Xóa công việc"
+                  class="px-1.5 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-[10px] border border-rose-200">
+                  🗑️
+                </button>
+              </div>
+            </td>
+          </tr>`;
+
+        const extraRow = isExpanded ? `
+          <tr class="bg-blue-50/50">
+            <td colspan="10" class="px-4 py-2.5">
+              <div class="flex flex-col md:flex-row gap-3 items-start">
+                <div class="flex gap-2 shrink-0">
+                  <label class="px-2.5 py-1.5 bg-white border border-blue-200 hover:bg-blue-50 text-blue-900 rounded-lg text-[11px] font-bold cursor-pointer shadow-sm">
+                    💵 ${t.photo_site ? "Đổi ảnh bill/tiền" : "+ Tải ảnh bill/tiền"}
+                    <input type="file" accept="image/*" class="hidden" onchange="uploadPhoto(event, ${t.id}, 'photo_site')" />
+                  </label>
+                  <label class="px-2.5 py-1.5 bg-white border border-emerald-200 hover:bg-emerald-50 text-emerald-900 rounded-lg text-[11px] font-bold cursor-pointer shadow-sm">
+                    🧾 ${t.photo_slip ? "Đổi ảnh phiếu" : "+ Tải ảnh phiếu"}
+                    <input type="file" accept="image/*" class="hidden" onchange="uploadPhoto(event, ${t.id}, 'photo_slip')" />
+                  </label>
+                </div>
+                <div class="flex-1 w-full space-y-1.5">
+                  ${comments.length > 0 ? `
+                    <div class="flex flex-wrap gap-1.5">
+                      ${comments.map(c => `
+                        <div class="bg-white border border-blue-200 rounded-lg px-2.5 py-1 text-[11px] flex items-center gap-2 shadow-xs">
+                          <span><b class="text-blue-900">${escapeHtml(c.author || "Ghi chú")}:</b> ${escapeHtml(c.text)} <span class="text-[10px] text-slate-400">(${formatTime(c.created_at)})</span></span>
+                          <button type="button" onclick="deleteComment(${t.id}, ${c.id})" class="text-slate-400 hover:text-rose-600 font-bold">✕</button>
+                        </div>
+                      `).join("")}
+                    </div>
+                  ` : ""}
+                  <div class="flex gap-1.5 max-w-xl">
+                    <input id="desktop-comment-input-${t.id}" type="text" placeholder="Nhập bình luận, tiến độ, linh kiện cho đơn này..."
+                      onkeydown="if(event.key==='Enter'){ event.preventDefault(); addDesktopComment(${t.id}); }"
+                      class="flex-1 px-3 py-1.5 text-xs rounded-lg border border-blue-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    <button type="button" onclick="addDesktopComment(${t.id})"
+                      class="px-3 py-1.5 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-lg shrink-0">
+                      Gửi bình luận
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </td>
+          </tr>` : "";
+
+        return mainRow + extraRow;
+      }).join("");
+
+      return `
+        <div class="bg-white rounded-2xl shadow-md border border-slate-300 overflow-hidden">
+          ${headerTitle ? `
+            <div class="px-4 py-2 ${headerBadgeClass} flex items-center justify-between text-xs font-extrabold">
+              <span>${headerTitle} (${tasksList.length} việc)</span>
+              ${totalMoney > 0 ? `<span class="px-2.5 py-0.5 rounded-full bg-red-600 text-white text-[11px]">💰 Tổng thu: ${formatMoney(totalMoney)}</span>` : ""}
+            </div>` : ""}
+          <div class="overflow-x-auto">
+            <table class="pvkb-table text-left">
+              <thead class="bg-slate-900 text-white text-[11px] uppercase tracking-wider">
+                <tr>
+                  <th class="px-2 py-2.5 text-center">STT</th>
+                  <th class="px-2.5 py-2.5">Loại việc</th>
+                  <th class="px-2.5 py-2.5">Khách hàng & Liên hệ</th>
+                  <th class="px-2.5 py-2.5">Nội dung / Ghi chú</th>
+                  <th class="px-2.5 py-2.5">Kỹ thuật</th>
+                  <th class="px-2.5 py-2.5 text-right">Tiền thu</th>
+                  <th class="px-2.5 py-2.5 text-center">Trạng thái</th>
+                  <th class="px-2.5 py-2.5 text-center">Bill & Phiếu</th>
+                  <th class="px-2.5 py-2.5 text-center">KT Kiểm</th>
+                  <th class="px-2.5 py-2.5 text-center">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHtml}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+    }
+
     function renderTasks() {
       const admin = isAdmin();
       const techFilter = admin ? document.getElementById("filterTech").value : currentSession.name;
@@ -2199,12 +2572,12 @@
 
       if (currentStatusFilter === "ALL") {
         const groups = [
-          { title: "🔧 ĐANG LÀM", items: doingList, headerClass: "bg-sky-50 text-sky-900 border-sky-200" },
-          { title: "⏳ CHỜ LÀM", items: pendingList, headerClass: "bg-slate-200/80 text-slate-800 border-slate-300/80" },
-          { title: "✅ ĐÃ XONG", items: doneList, headerClass: "bg-emerald-50 text-emerald-900 border-emerald-200" }
+          { title: "🔧 ĐANG LÀM", items: doingList, headerClass: "bg-sky-50 text-sky-900 border-sky-200", desktopHeader: "bg-blue-900 text-white" },
+          { title: "⏳ CHỜ LÀM", items: pendingList, headerClass: "bg-slate-200/80 text-slate-800 border-slate-300/80", desktopHeader: "bg-amber-600 text-white" },
+          { title: "✅ ĐÃ XONG", items: doneList, headerClass: "bg-emerald-50 text-emerald-900 border-emerald-200", desktopHeader: "bg-emerald-700 text-white" }
         ].filter(g => g.items.length > 0);
 
-        container.innerHTML = groups.map(g => `
+        const mobileHtml = groups.map(g => `
           <section class="space-y-2">
             <div class="flex items-center justify-between px-3 py-1 rounded-lg border ${g.headerClass} text-[11px] font-extrabold">
               <span>${g.title}</span>
@@ -2215,6 +2588,15 @@
             </div>
           </section>
         `).join("");
+
+        if (admin) {
+          const desktopHtml = groups.map(g => renderDesktopAdminTable(g.items, g.title, g.desktopHeader)).join("");
+          container.innerHTML = `
+            <div class="lg:hidden space-y-3">${mobileHtml}</div>
+            <div class="hidden lg:block space-y-4">${desktopHtml}</div>`;
+        } else {
+          container.innerHTML = mobileHtml;
+        }
       } else if (currentStatusFilter === "KT_UNCHECKED") {
         if (ktUncheckedList.length === 0) {
           container.innerHTML = `
@@ -2225,7 +2607,7 @@
           return;
         }
         const uncheckedMoney = ktUncheckedList.reduce((s, t) => s + (Number(t.amount) || 0), 0);
-        container.innerHTML = `
+        const mobileHtml = `
           <section class="space-y-2.5">
             <div class="flex items-center justify-between px-3 py-1.5 rounded-xl border bg-rose-50 text-rose-900 border-rose-200 text-[11px] font-extrabold">
               <span>🧾 KẾ TOÁN CHƯA KIỂM TRA (${ktUncheckedList.length} việc)</span>
@@ -2233,6 +2615,13 @@
             </div>
             <div class="space-y-3.5">${ktUncheckedList.map(renderTaskCard).join("")}</div>
           </section>`;
+        if (admin) {
+          container.innerHTML = `
+            <div class="lg:hidden">${mobileHtml}</div>
+            <div class="hidden lg:block">${renderDesktopAdminTable(ktUncheckedList, "🧾 KẾ TOÁN CHƯA KIỂM TRA", "bg-rose-700 text-white")}</div>`;
+        } else {
+          container.innerHTML = mobileHtml;
+        }
       } else {
         const list = currentStatusFilter === "Chờ làm" ? pendingList
                    : (currentStatusFilter === "Đang làm" ? doingList : doneList);
@@ -2240,7 +2629,19 @@
           container.innerHTML = `<div class="text-center py-12 text-slate-400 text-sm">Không có việc ở mục "${escapeHtml(currentStatusFilter)}".</div>`;
           return;
         }
-        container.innerHTML = `<div class="space-y-3.5">${list.map(renderTaskCard).join("")}</div>`;
+        const statusHeader = currentStatusFilter === "Chờ làm"
+          ? { title: "⏳ DANH SÁCH CHỜ LÀM", cls: "bg-amber-600 text-white" }
+          : (currentStatusFilter === "Đang làm"
+            ? { title: "🔧 DANH SÁCH ĐANG LÀM", cls: "bg-blue-900 text-white" }
+            : { title: "✅ DANH SÁCH ĐÃ XONG", cls: "bg-emerald-700 text-white" });
+        const mobileHtml = `<div class="space-y-3.5">${list.map(renderTaskCard).join("")}</div>`;
+        if (admin) {
+          container.innerHTML = `
+            <div class="lg:hidden">${mobileHtml}</div>
+            <div class="hidden lg:block">${renderDesktopAdminTable(list, statusHeader.title, statusHeader.cls)}</div>`;
+        } else {
+          container.innerHTML = mobileHtml;
+        }
       }
     }
 
