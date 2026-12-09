@@ -598,6 +598,20 @@
     </div>
   </div>
 
+  <!-- MODAL XEM CHI TIẾT CÔNG VIỆC (DÀNH CHO BẢNG GỌN TRÊN MÁY TÍNH) -->
+  <div id="taskDetailModal" onclick="if(event.target===this) closeTaskDetailModal()" class="fixed inset-0 z-40 bg-black/60 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-2xl rounded-t-2xl sm:rounded-2xl max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-base">📋</span>
+          <h2 id="detailModalTitle" class="font-extrabold text-sm sm:text-base truncate">Chi Tiết Công Việc</h2>
+        </div>
+        <button onclick="closeTaskDetailModal()" class="text-slate-300 hover:text-white text-2xl leading-none px-2">&times;</button>
+      </div>
+      <div id="taskDetailBody" class="p-4 overflow-y-auto space-y-3.5 flex-1 text-xs"></div>
+    </div>
+  </div>
+
   <!-- MODAL PHÓNG TO ẢNH -->
   <div id="imageViewer" onclick="this.classList.add('hidden')" class="fixed inset-0 z-50 bg-black/90 hidden items-center justify-center p-4">
     <img id="viewerImg" src="" class="max-w-full max-h-[90vh] rounded-xl shadow-2xl object-contain" />
@@ -735,6 +749,50 @@
     let clusterRadiusKm = 5;
     let lastRenderedClusters = [];
     let expandedTaskExtras = new Set();
+    let activeDetailTaskId = null;
+
+    function getLocalCompletedMap() {
+      try {
+        return JSON.parse(localStorage.getItem("pvkb_completed_times") || "{}");
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function setLocalCompletedAt(taskId, iso) {
+      try {
+        const map = getLocalCompletedMap();
+        if (iso) map[String(taskId)] = iso;
+        else delete map[String(taskId)];
+        localStorage.setItem("pvkb_completed_times", JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    function getTaskCompletedAt(t) {
+      if (!t || t.status !== "Đã xong") return null;
+      if (t.completed_at) return t.completed_at;
+      const localMap = getLocalCompletedMap();
+      if (localMap[String(t.id)]) return localMap[String(t.id)];
+      return t.updated_at || t.created_at || null;
+    }
+
+    function formatDuration(startIso, endIso, fullWords = false) {
+      if (!startIso || !endIso) return "";
+      const diffMs = Math.max(0, new Date(endIso) - new Date(startIso));
+      const totalMins = Math.round(diffMs / 60000);
+      if (totalMins < 1) return "< 1 phút";
+      if (totalMins < 60) return `${totalMins} phút`;
+      const hours = Math.floor(totalMins / 60);
+      const mins = totalMins % 60;
+      if (hours < 24) {
+        if (fullWords) return mins > 0 ? `${hours} giờ ${mins} phút` : `${hours} giờ`;
+        return mins > 0 ? `${hours}g ${mins}p` : `${hours} giờ`;
+      }
+      const days = Math.floor(hours / 24);
+      const remH = hours % 24;
+      if (fullWords) return remH > 0 ? `${days} ngày ${remH} giờ` : `${days} ngày`;
+      return remH > 0 ? `${days} ngày ${remH}g` : `${days} ngày`;
+    }
 
     function isAdmin() {
       return currentSession && currentSession.role === "ADMIN";
@@ -956,7 +1014,7 @@
       const filterGrid = document.getElementById("filterGrid");
       const statusBoxGrid = document.getElementById("statusBoxGrid");
       if (admin) {
-        if (appScreen) appScreen.className = "max-w-2xl lg:max-w-[1480px] mx-auto lg:px-4";
+        if (appScreen) appScreen.className = "max-w-2xl lg:max-w-5xl mx-auto lg:px-4";
         document.getElementById("headerTitle").textContent = "🔧 CÔNG VIỆC PVKB";
         filterGrid.className = "grid grid-cols-2 sm:grid-cols-3 gap-1.5 lg:w-[54%] shrink-0";
         if (statusBoxGrid) statusBoxGrid.className = "grid grid-cols-5 gap-1 lg:gap-2.5";
@@ -1252,6 +1310,9 @@
       if (isAdmin() && currentMainView === "KT_AUDIT") {
         renderKtAuditView();
       }
+      if (activeDetailTaskId !== null) {
+        renderTaskDetailModal(activeDetailTaskId);
+      }
     }
 
     // ==================== MỤC RIÊNG: KẾ TOÁN CHƯA KIỂM TRA ====================
@@ -1393,68 +1454,65 @@
             <table class="pvkb-table text-left">
               <thead class="bg-rose-900 text-white text-[11px] uppercase tracking-wider">
                 <tr>
-                  <th class="px-2 py-2.5 text-center">STT</th>
-                  <th class="px-2.5 py-2.5 text-center">Trạng thái</th>
-                  <th class="px-2.5 py-2.5">Loại việc</th>
-                  <th class="px-2.5 py-2.5">Kỹ thuật</th>
-                  <th class="px-2.5 py-2.5">Khách hàng & SĐT</th>
-                  <th class="px-2.5 py-2.5">Nội dung / Ghi chú</th>
-                  <th class="px-2.5 py-2.5 text-right">Tiền thu</th>
-                  <th class="px-2.5 py-2.5 text-center">Bill & Phiếu</th>
-                  <th class="px-2.5 py-2.5 text-center">Duyệt kiểm tra</th>
+                  <th class="px-2 py-2 text-center">STT / Nhận</th>
+                  <th class="px-3 py-2">Tên khách hàng</th>
+                  <th class="px-2.5 py-2">Cụm địa điểm</th>
+                  <th class="px-2.5 py-2">Nhân viên đi</th>
+                  <th class="px-2.5 py-2 text-right">Tiền thu</th>
+                  <th class="px-2.5 py-2 text-center">Trạng thái & Giờ xong</th>
+                  <th class="px-2.5 py-2 text-center">Duyệt & Chi tiết</th>
                 </tr>
               </thead>
               <tbody class="text-xs">
                 ${shownList.map((t, idx) => {
+                  const zone = detectAreaZone(t);
                   const isDone = t.status === "Đã xong";
                   const isDoing = t.status === "Đang làm";
+                  const doneIso = isDone ? getTaskCompletedAt(t) : null;
+                  const durShort = isDone ? formatDuration(t.created_at, doneIso, false) : "";
                   const statusBadge = isDone
-                    ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">✅ Đã xong</span>`
+                    ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">✅ Xong ${formatTime(doneIso)} (${durShort})</span>`
                     : (isDoing
                       ? `<span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold text-[10px]">🔧 Đang làm</span>`
                       : `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[10px]">⏳ Chờ làm</span>`);
                   const amountVal = Number(t.amount) || 0;
-                  const custPhoneClean = normalizePhone(t.customer_phone);
                   const techName = t.technician || UNASSIGNED_LABEL;
+                  const photoCount = (t.photo_site ? 1 : 0) + (t.photo_slip ? 1 : 0);
                   return `
-                  <tr class="${isDone ? 'bg-rose-50/40' : 'bg-white'}">
-                    <td class="px-2 py-2 text-center align-top w-16 whitespace-nowrap">
+                  <tr onclick="if(!event.target.closest('button')) openTaskDetailModal(${t.id})"
+                    class="${isDone ? 'bg-rose-50/40' : 'bg-white'} cursor-pointer transition-colors">
+                    <td class="px-2 py-1.5 text-center align-middle w-20 whitespace-nowrap">
                       <div class="font-extrabold text-slate-700">${idx + 1}</div>
                       <div class="text-[10px] text-slate-400">${formatTime(t.created_at)}</div>
                     </td>
-                    <td class="px-2 py-2 text-center align-top w-28 whitespace-nowrap">${statusBadge}</td>
-                    <td class="px-2.5 py-2 align-top w-36">
-                      <span class="inline-block px-2 py-0.5 rounded bg-slate-900 text-white font-bold text-[10px]">${escapeHtml(t.task_type)}</span>
-                    </td>
-                    <td class="px-2.5 py-2 align-top w-36 font-bold text-blue-950">👤 ${escapeHtml(techName)}</td>
-                    <td class="px-2.5 py-2 align-top min-w-[200px]">
+                    <td class="px-3 py-1.5 align-middle">
                       <div class="font-extrabold text-slate-900 text-[13px]">${escapeHtml(t.customer_name)}</div>
-                      ${custPhoneClean ? `<div class="text-[11px] text-blue-700 font-semibold mt-0.5">📞 ${escapeHtml(custPhoneClean)}</div>` : ""}
+                      <div class="flex items-center gap-1.5 mt-0.5 text-[10px] text-slate-500">
+                        <span class="px-1.5 py-0.2 rounded bg-slate-100 text-slate-700 font-bold border border-slate-200">${escapeHtml(t.task_type)}</span>
+                        ${photoCount > 0 ? `<span class="text-emerald-700 font-bold">📷${photoCount} ảnh</span>` : `<span class="text-amber-700">Chưa ảnh</span>`}
+                      </div>
                     </td>
-                    <td class="px-2.5 py-2 align-top min-w-[200px] max-w-[280px]">
-                      ${t.note ? `<div class="text-slate-800 whitespace-pre-line font-medium">${escapeHtml(t.note)}</div>` : `<span class="text-slate-300">—</span>`}
+                    <td class="px-2.5 py-1.5 align-middle w-36 whitespace-nowrap">
+                      <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-blue-50/80 border border-blue-200/80 text-blue-950 font-bold text-[11px]">
+                        <span>${zone.icon}</span><span>${escapeHtml(zone.name)}</span>
+                      </span>
                     </td>
-                    <td class="px-2.5 py-2 text-right align-top w-28 whitespace-nowrap">
+                    <td class="px-2.5 py-1.5 align-middle w-36 font-bold text-blue-950 whitespace-nowrap">👤 ${escapeHtml(techName)}</td>
+                    <td class="px-2.5 py-1.5 text-right align-middle w-28 whitespace-nowrap">
                       ${amountVal > 0
                         ? `<span class="inline-block px-2 py-0.5 rounded bg-red-600 text-white font-extrabold text-[11px]">${formatMoney(amountVal)}</span>`
                         : `<span class="text-slate-400 text-[11px]">Không thu</span>`}
                     </td>
-                    <td class="px-2 py-2 text-center align-top w-32">
-                      <div class="flex items-center justify-center gap-1.5">
-                        ${t.photo_site ? `<img src="${t.photo_site}" onclick="viewTaskPhoto(${t.id}, 'photo_site')" title="Ảnh bill / tiền" class="w-10 h-10 object-cover rounded-lg border border-blue-200 cursor-pointer hover:scale-105 transition" />` : ""}
-                        ${t.photo_slip ? `<img src="${t.photo_slip}" onclick="viewTaskPhoto(${t.id}, 'photo_slip')" title="Ảnh phiếu thu" class="w-10 h-10 object-cover rounded-lg border border-emerald-300 cursor-pointer hover:scale-105 transition" />` : ""}
-                        ${!t.photo_site && !t.photo_slip ? `<span class="text-[10px] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">Chưa có ảnh</span>` : ""}
-                      </div>
-                    </td>
-                    <td class="px-2.5 py-2 text-center align-top w-36 whitespace-nowrap">
-                      <div class="inline-flex items-center gap-1">
+                    <td class="px-2.5 py-1.5 text-center align-middle w-48 whitespace-nowrap">${statusBadge}</td>
+                    <td class="px-2.5 py-1.5 text-center align-middle w-40 whitespace-nowrap">
+                      <div class="inline-flex items-center gap-1.5">
                         <button type="button" onclick="toggleKtChecked(${t.id}, true)"
-                          class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-lg text-[11px] shadow-sm transition">
+                          class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-lg text-[11px] shadow-xs transition">
                           ✅ Đã kiểm
                         </button>
-                        <button type="button" onclick="openEditTaskModal(${t.id})" title="Sửa"
-                          class="px-2 py-1.5 bg-slate-100 hover:bg-blue-100 text-slate-700 font-bold rounded-lg text-[11px] border border-slate-200">
-                          ✏️
+                        <button type="button" onclick="openTaskDetailModal(${t.id})"
+                          class="px-2 py-1 bg-blue-50 hover:bg-blue-100 text-blue-800 font-bold rounded-lg text-[11px] border border-blue-200">
+                          👁️ Chi tiết
                         </button>
                       </div>
                     </td>
@@ -2112,7 +2170,7 @@
             <span class="px-1.5 py-0.5 rounded-md bg-white/90 text-slate-600 border border-slate-200 text-[10px] font-semibold">${zone.icon} ${escapeHtml(zone.name)}</span>
           </div>
           <div class="flex items-center gap-1 shrink-0">
-            <span class="text-[10px] text-slate-500 font-semibold">${formatTime(t.created_at)}</span>
+            <span class="text-[10px] text-slate-500 font-semibold">📥 ${formatTime(t.created_at)}</span>
             ${admin ? `
               <button onclick="openEditTaskModal(${t.id})" class="p-1 bg-white hover:bg-blue-50 text-slate-700 border border-slate-200 rounded-lg text-[11px] shadow-sm transition" title="Sửa">✏️</button>
               <button onclick="deleteTask(${t.id})" class="p-1 text-slate-400 hover:text-rose-600 text-[11px] transition" title="Xóa">🗑️</button>
@@ -2152,6 +2210,16 @@
               ✅ Đã xong
             </button>
           </div>
+
+          ${t.status === "Đã xong" ? (() => {
+            const doneIso = getTaskCompletedAt(t);
+            const durText = formatDuration(t.created_at, doneIso, true);
+            return `
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-900">
+              <span>✅ Xong lúc: <b>${formatTime(doneIso)}</b></span>
+              <span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white font-extrabold text-[10px]">⏱️ ${durText}</span>
+            </div>`;
+          })() : ""}
         </div>
 
         <!-- Mục Kế toán kiểm tra (Thu phiếu / Thu tiền) -->
@@ -2287,191 +2355,303 @@
       }
     }
 
+    function openTaskDetailModal(taskId) {
+      activeDetailTaskId = taskId;
+      renderTaskDetailModal(taskId);
+      const modal = document.getElementById("taskDetailModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeTaskDetailModal() {
+      activeDetailTaskId = null;
+      const modal = document.getElementById("taskDetailModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function renderTaskDetailModal(taskId) {
+      const t = allTasks.find(x => x.id === taskId);
+      if (!t) {
+        closeTaskDetailModal();
+        return;
+      }
+
+      const admin = isAdmin();
+      const zone = detectAreaZone(t);
+      const mapUrl = getMapUrl(t);
+      const showMapText = t.customer_map && !/^https?:\/\//i.test(t.customer_map);
+      const addressLine = [showMapText ? t.customer_map : "", t.customer_address || ""].filter(Boolean).join(" • ");
+      const custPhoneClean = normalizePhone(t.customer_phone);
+      const custZaloDigits = getZaloDigits(t.customer_phone);
+      const amountVal = Number(t.amount) || 0;
+      const techName = t.technician || UNASSIGNED_LABEL;
+      const isUnassigned = techName === UNASSIGNED_LABEL;
+      const comments = Array.isArray(t.comments) ? t.comments : [];
+
+      const isDone = t.status === "Đã xong";
+      const doneIso = isDone ? getTaskCompletedAt(t) : null;
+      const durationFull = isDone ? formatDuration(t.created_at, doneIso, true) : formatDuration(t.created_at, new Date().toISOString(), true);
+
+      document.getElementById("detailModalTitle").textContent = `${t.task_type} • ${t.customer_name}`;
+
+      const techSelectOptions =
+        `<option value="${UNASSIGNED_LABEL}" ${isUnassigned ? "selected" : ""}>-- Chưa phân công --</option>` +
+        allTechs.map(tech => `<option value="${escapeHtml(tech.name)}" ${tech.name === techName ? "selected" : ""}>${escapeHtml(tech.name)}</option>`).join("") +
+        (!isUnassigned && !allTechs.some(tech => tech.name === techName) ? `<option value="${escapeHtml(techName)}" selected>${escapeHtml(techName)}</option>` : "");
+
+      const commentsHtml = comments.length > 0
+        ? `<div class="space-y-1.5 max-h-40 overflow-y-auto">
+            ${comments.map(c => `
+              <div class="bg-blue-50/70 border border-blue-100 rounded-lg px-2.5 py-1.5 flex items-start justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                  <div class="text-xs text-slate-800 break-words whitespace-pre-line">
+                    ${c.author ? `<b class="text-blue-900">${escapeHtml(c.author)}:</b> ` : ""}${escapeHtml(c.text)}
+                  </div>
+                  <div class="text-[10px] text-slate-400">🕒 ${formatTime(c.created_at)}</div>
+                </div>
+                ${admin ? `<button onclick="deleteComment(${t.id}, ${c.id})" class="text-slate-300 hover:text-red-500 text-xs px-1 shrink-0">✕</button>` : ""}
+              </div>
+            `).join("")}
+          </div>`
+        : `<div class="text-[11px] text-slate-400 italic">Chưa có bình luận nào.</div>`;
+
+      document.getElementById("taskDetailBody").innerHTML = `
+        <!-- Thanh Trạng Thái + Thao tác Sửa / Copy / Xóa -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200">
+          <div class="grid grid-cols-3 gap-1.5 flex-1 min-w-[230px]">
+            <button type="button" onclick="updateStatus(${t.id}, 'Chờ làm')"
+              class="py-1.5 px-2 rounded-xl text-xs font-bold border transition ${t.status === 'Chờ làm' ? 'bg-amber-500 text-white border-amber-600 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">
+              ⏳ Chờ làm
+            </button>
+            <button type="button" onclick="updateStatus(${t.id}, 'Đang làm')"
+              class="py-1.5 px-2 rounded-xl text-xs font-bold border transition ${t.status === 'Đang làm' ? 'bg-blue-700 text-white border-blue-800 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">
+              🔧 Đang làm
+            </button>
+            <button type="button" onclick="updateStatus(${t.id}, 'Đã xong')"
+              class="py-1.5 px-2 rounded-xl text-xs font-bold border transition ${t.status === 'Đã xong' ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">
+              ✅ Đã xong
+            </button>
+          </div>
+          ${admin ? `
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="copyTaskToClipboard(this, ${t.id})" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-bold text-xs">📋 Copy</button>
+              <button type="button" onclick="closeTaskDetailModal(); openEditTaskModal(${t.id})" class="px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 font-bold text-xs">✏️ Sửa</button>
+              <button type="button" onclick="if(confirm('Xóa phiếu việc này?')){ closeTaskDetailModal(); deleteTask(${t.id}); }" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs">🗑️</button>
+            </div>` : ""}
+        </div>
+
+        <!-- Khung Thời Gian Tiếp Nhận -> Hoàn Thành -->
+        <div class="grid grid-cols-3 gap-2">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+            <div class="text-[10px] font-bold text-slate-500 uppercase">📥 Tiếp nhận / Giao</div>
+            <div class="font-extrabold text-slate-900 text-xs mt-0.5">${formatTime(t.created_at)}</div>
+          </div>
+          <div class="${isDone ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-200'} border rounded-xl p-2.5">
+            <div class="text-[10px] font-bold ${isDone ? 'text-emerald-700' : 'text-slate-500'} uppercase">✅ Giờ đã xong</div>
+            <div class="font-extrabold ${isDone ? 'text-emerald-900' : 'text-slate-400'} text-xs mt-0.5">
+              ${isDone ? formatTime(doneIso) : "Chưa xong"}
+            </div>
+          </div>
+          <div class="${isDone ? 'bg-blue-50 border-blue-200' : 'bg-amber-50/70 border-amber-200'} border rounded-xl p-2.5">
+            <div class="text-[10px] font-bold ${isDone ? 'text-blue-700' : 'text-amber-700'} uppercase">⏱️ Thời gian xử lý</div>
+            <div class="font-extrabold ${isDone ? 'text-blue-950' : 'text-amber-900'} text-xs mt-0.5">
+              ${isDone ? durationFull : `Đang chờ (${durationFull})`}
+            </div>
+          </div>
+        </div>
+
+        <!-- Thông tin Khách hàng, Liên hệ & Địa điểm -->
+        <div class="bg-blue-50/50 border border-blue-200/80 rounded-xl p-3 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-[10px] font-bold text-blue-700 uppercase">${escapeHtml(t.task_type)} • ${zone.icon} ${escapeHtml(zone.name)}</div>
+              <div class="font-extrabold text-slate-900 text-base mt-0.5">${escapeHtml(t.customer_name)}</div>
+            </div>
+            ${amountVal > 0 ? `<span class="shrink-0 px-3 py-1 rounded-xl bg-red-600 text-white font-extrabold text-xs shadow-sm">💰 ${formatMoney(amountVal)}</span>` : ""}
+          </div>
+
+          ${addressLine ? `<div class="text-xs text-slate-700">📍 ${escapeHtml(addressLine)}</div>` : ""}
+
+          <div class="flex flex-wrap gap-2 pt-1">
+            ${custPhoneClean ? `<a href="tel:${custPhoneClean}" class="px-3 py-1.5 bg-blue-700 hover:bg-blue-800 text-white rounded-lg text-xs font-bold">📞 Gọi ${escapeHtml(custPhoneClean)}</a>` : ""}
+            ${custZaloDigits.length >= 9 ? `<a href="https://zalo.me/${custZaloDigits}" target="_blank" class="px-3 py-1.5 bg-cyan-50 hover:bg-cyan-100 border border-cyan-300 text-cyan-950 rounded-lg text-xs font-bold">💬 Zalo KH</a>` : ""}
+            <a href="${mapUrl}" target="_blank" class="px-3 py-1.5 bg-white hover:bg-blue-50 border border-blue-300 text-blue-900 rounded-lg text-xs font-bold">🗺️ Mở Google Maps</a>
+          </div>
+        </div>
+
+        <!-- Phân công Nhân viên đi & Nội dung công việc -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
+            <div class="text-[11px] font-extrabold text-slate-700">👷 Nhân viên đi thực hiện</div>
+            <select onchange="quickAssignTech(${t.id}, this.value)"
+              class="w-full p-2 rounded-lg border text-xs font-bold ${isUnassigned ? 'bg-rose-50 border-rose-300 text-rose-700' : 'bg-blue-50/70 border-blue-200 text-blue-950'}">
+              ${techSelectOptions}
+            </select>
+            <button type="button" onclick="openZaloWithCopy(${t.id})"
+              class="w-full py-1.5 px-3 bg-sky-100 hover:bg-sky-200 border border-sky-200 text-sky-950 rounded-lg text-xs font-bold">
+              💬 Gửi Zalo cá nhân KT
+            </button>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-1.5">
+            <div class="text-[11px] font-extrabold text-slate-700">📝 Nội dung / Ghi chú</div>
+            <div class="text-xs text-slate-800 whitespace-pre-line font-medium bg-slate-50 p-2 rounded-lg border border-slate-100 min-h-[62px]">
+              ${t.note ? escapeHtml(t.note) : "Không có ghi chú thêm."}
+            </div>
+          </div>
+        </div>
+
+        <!-- Kế toán kiểm tra -->
+        <div class="px-3.5 py-2.5 rounded-xl border ${t.kt_checked ? 'bg-emerald-50 border-emerald-300' : 'bg-slate-50 border-slate-200'} flex items-center justify-between gap-2">
+          ${admin ? `
+            <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+              <input type="checkbox" ${t.kt_checked ? "checked" : ""} onchange="toggleKtChecked(${t.id}, this.checked)"
+                class="w-4 h-4 rounded accent-emerald-600 cursor-pointer" />
+              <span class="text-xs font-extrabold ${t.kt_checked ? 'text-emerald-800' : 'text-slate-700'}">
+                ${t.kt_checked ? "✅ Kế toán đã kiểm tra (phiếu & tiền)" : "🧾 Tích xác nhận kế toán đã kiểm tra"}
+              </span>
+            </label>
+          ` : `
+            <span class="text-xs font-bold ${t.kt_checked ? 'text-emerald-700' : 'text-slate-500'}">
+              ${t.kt_checked ? "✅ Kế toán đã kiểm tra" : "🧾 Kế toán chưa kiểm tra"}
+            </span>
+          `}
+          ${t.kt_checked ? `<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold">Đã duyệt</span>` : ""}
+        </div>
+
+        <!-- Ảnh Bill/Tiền & Ảnh Phiếu -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="border border-dashed border-blue-300 rounded-xl p-2.5 text-center bg-slate-50/60">
+            <div class="text-xs font-bold text-blue-900 mb-1.5">💵 Chụp bill / tiền</div>
+            ${t.photo_site ? `<img src="${t.photo_site}" onclick="viewTaskPhoto(${t.id}, 'photo_site')" class="w-full h-28 object-cover rounded-lg mb-2 cursor-pointer border border-blue-200" />` : ""}
+            <label class="block w-full py-1.5 bg-blue-100 hover:bg-blue-200 text-blue-900 rounded-lg text-xs font-bold cursor-pointer">
+              ${t.photo_site ? "Đổi ảnh" : "+ Chụp / Chọn ảnh"}
+              <input type="file" accept="image/*" class="hidden" onchange="uploadPhoto(event, ${t.id}, 'photo_site')" />
+            </label>
+          </div>
+          <div class="border border-dashed border-emerald-300 rounded-xl p-2.5 text-center bg-slate-50/60">
+            <div class="text-xs font-bold text-emerald-900 mb-1.5">🧾 Ảnh phiếu</div>
+            ${t.photo_slip ? `<img src="${t.photo_slip}" onclick="viewTaskPhoto(${t.id}, 'photo_slip')" class="w-full h-28 object-cover rounded-lg mb-2 cursor-pointer border border-emerald-200" />` : ""}
+            <label class="block w-full py-1.5 bg-emerald-100 hover:bg-emerald-200 text-emerald-900 rounded-lg text-xs font-bold cursor-pointer">
+              ${t.photo_slip ? "Đổi ảnh" : "+ Chụp / Chọn ảnh"}
+              <input type="file" accept="image/*" class="hidden" onchange="uploadPhoto(event, ${t.id}, 'photo_slip')" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Bình luận -->
+        <div class="space-y-2 pt-1 border-t border-slate-200">
+          <div class="text-xs font-extrabold text-slate-700">💬 Bình luận (${comments.length})</div>
+          ${commentsHtml}
+          <div class="flex gap-1.5">
+            <input id="desktop-comment-input-${t.id}" type="text" placeholder="Nhập bình luận, tiến độ, linh kiện..."
+              onkeydown="if(event.key==='Enter'){ event.preventDefault(); addDesktopComment(${t.id}); }"
+              class="flex-1 px-3 py-2 text-xs rounded-xl border border-blue-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <button type="button" onclick="addDesktopComment(${t.id})"
+              class="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-xl shrink-0">
+              Gửi
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
     function renderDesktopAdminTable(tasksList, headerTitle = "", headerBadgeClass = "bg-slate-800 text-white") {
       if (!tasksList || tasksList.length === 0) return "";
       const totalMoney = tasksList.reduce((s, t) => s + (Number(t.amount) || 0), 0);
 
       const rowsHtml = tasksList.map((t, idx) => {
         const zone = detectAreaZone(t);
-        const mapUrl = getMapUrl(t);
-        const showMapText = t.customer_map && !/^https?:\/\//i.test(t.customer_map);
-        const addressLine = [showMapText ? t.customer_map : "", t.customer_address || ""].filter(Boolean).join(" • ");
-        const custPhoneClean = normalizePhone(t.customer_phone);
-        const custZaloDigits = getZaloDigits(t.customer_phone);
         const amountVal = Number(t.amount) || 0;
         const techName = t.technician || UNASSIGNED_LABEL;
         const isUnassigned = techName === UNASSIGNED_LABEL;
-        const comments = Array.isArray(t.comments) ? t.comments : [];
-        const isExpanded = expandedTaskExtras.has(t.id);
+        const isDone = t.status === "Đã xong";
+        const doneIso = isDone ? getTaskCompletedAt(t) : null;
+        const durShort = isDone ? formatDuration(t.created_at, doneIso, false) : "";
+        const commentsCount = Array.isArray(t.comments) ? t.comments.length : 0;
+        const photoCount = (t.photo_site ? 1 : 0) + (t.photo_slip ? 1 : 0);
 
         const techSelectOptions =
           `<option value="${UNASSIGNED_LABEL}" ${isUnassigned ? "selected" : ""}>⚠️ Chưa giao</option>` +
           allTechs.map(tech => `<option value="${escapeHtml(tech.name)}" ${tech.name === techName ? "selected" : ""}>${escapeHtml(tech.name)}</option>`).join("") +
           (!isUnassigned && !allTechs.some(tech => tech.name === techName) ? `<option value="${escapeHtml(techName)}" selected>${escapeHtml(techName)}</option>` : "");
 
-        const mainRow = `
-          <tr class="${t.kt_checked ? 'row-checked' : 'bg-white'} text-xs transition-colors">
-            <!-- 1. STT & Thời gian -->
-            <td class="px-2 py-2 text-center align-top w-16 whitespace-nowrap">
+        return `
+          <tr onclick="if(!event.target.closest('button,select,input,label,a')) openTaskDetailModal(${t.id})"
+            class="${t.kt_checked ? 'row-checked' : 'bg-white'} text-xs cursor-pointer transition-colors">
+            <!-- 1. STT & Giờ nhận -->
+            <td class="px-2 py-1.5 text-center align-middle w-20 whitespace-nowrap">
               <div class="font-extrabold text-slate-700">${idx + 1}</div>
-              <div class="text-[10px] text-slate-400 mt-0.5">${formatTime(t.created_at)}</div>
+              <div class="text-[10px] text-slate-400">${formatTime(t.created_at)}</div>
             </td>
 
-            <!-- 2. Loại việc & Khu vực -->
-            <td class="px-2.5 py-2 align-top w-36">
-              <span class="inline-block px-2 py-0.5 rounded bg-slate-900 text-white font-bold text-[10px] leading-tight">${escapeHtml(t.task_type)}</span>
-              <div class="text-[10px] text-slate-500 font-semibold mt-1">${zone.icon} ${escapeHtml(zone.name)}</div>
-            </td>
-
-            <!-- 3. Khách hàng, SĐT, Địa chỉ, Định vị -->
-            <td class="px-2.5 py-2 align-top min-w-[220px] max-w-[280px]">
-              <div class="font-extrabold text-slate-900 text-[13px] leading-snug break-words">${escapeHtml(t.customer_name)}</div>
-              <div class="flex items-center gap-1.5 flex-wrap mt-1">
-                ${custPhoneClean ? `<a href="tel:${custPhoneClean}" class="text-[11px] font-bold text-blue-700 hover:underline">📞 ${escapeHtml(custPhoneClean)}</a>` : ""}
-                ${custZaloDigits.length >= 9 ? `<a href="https://zalo.me/${custZaloDigits}" target="_blank" class="px-1.5 py-0.5 rounded bg-cyan-50 border border-cyan-200 text-cyan-800 font-bold text-[10px] hover:bg-cyan-100">💬 Zalo KH</a>` : ""}
-                <a href="${mapUrl}" target="_blank" class="px-1.5 py-0.5 rounded bg-blue-50 border border-blue-200 text-blue-800 font-bold text-[10px] hover:bg-blue-100">🗺️ Maps</a>
+            <!-- 2. Tên khách hàng (+ nhãn loại việc & tiền thu gọn) -->
+            <td class="px-3 py-1.5 align-middle">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-extrabold text-slate-900 text-[13px] leading-snug">${escapeHtml(t.customer_name)}</span>
+                ${amountVal > 0 ? `<span class="px-1.5 py-0.2 rounded bg-red-600 text-white font-extrabold text-[10px]">${formatMoney(amountVal)}</span>` : ""}
               </div>
-              ${addressLine ? `<div class="text-[11px] text-slate-500 mt-1 line-clamp-2" title="${escapeHtml(addressLine)}">📍 ${escapeHtml(addressLine)}</div>` : ""}
+              <div class="flex items-center gap-1.5 mt-0.5 text-[10px] text-slate-500">
+                <span class="px-1.5 py-0.2 rounded bg-slate-100 text-slate-700 font-bold border border-slate-200">${escapeHtml(t.task_type)}</span>
+                ${photoCount > 0 ? `<span class="text-emerald-700 font-bold">📷${photoCount}</span>` : ""}
+                ${commentsCount > 0 ? `<span class="text-blue-700 font-bold">💬${commentsCount}</span>` : ""}
+              </div>
             </td>
 
-            <!-- 4. Nội dung công việc -->
-            <td class="px-2.5 py-2 align-top min-w-[200px] max-w-[280px]">
-              ${t.note ? `<div class="text-slate-800 whitespace-pre-line font-medium leading-snug">${escapeHtml(t.note)}</div>` : `<span class="text-slate-300 italic">—</span>`}
-              ${comments.length > 0 ? `
-                <button type="button" onclick="toggleDesktopExtras(${t.id})" class="mt-1 inline-flex items-center gap-1 text-[10px] font-bold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200">
-                  💬 ${comments.length} bình luận (${isExpanded ? "ẩn" : "xem"})
-                </button>` : ""}
+            <!-- 3. Cụm địa điểm -->
+            <td class="px-2.5 py-1.5 align-middle w-36 whitespace-nowrap">
+              <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-blue-50/80 border border-blue-200/80 text-blue-950 font-bold text-[11px]">
+                <span>${zone.icon}</span>
+                <span>${escapeHtml(zone.name)}</span>
+              </span>
             </td>
 
-            <!-- 5. Kỹ thuật phụ trách (chọn nhanh + Zalo KT) -->
-            <td class="px-2 py-2 align-top w-40">
+            <!-- 4. Nhân viên đi -->
+            <td class="px-2 py-1.5 align-middle w-40">
               <select onchange="quickAssignTech(${t.id}, this.value)"
-                class="w-full px-2 py-1 rounded-lg border text-[11px] font-bold focus:outline-none ${isUnassigned ? 'bg-rose-50 border-rose-300 text-rose-700' : 'bg-blue-50/70 border-blue-200 text-blue-950'}">
+                class="w-full px-2 py-1 rounded-lg border text-[11px] font-bold focus:outline-none ${isUnassigned ? 'bg-rose-50 border-rose-300 text-rose-700' : 'bg-slate-50 border-slate-200 text-blue-950'}">
                 ${techSelectOptions}
               </select>
-              <button type="button" onclick="openZaloWithCopy(${t.id})"
-                class="mt-1 w-full py-1 px-2 rounded-lg bg-sky-100 hover:bg-sky-200 border border-sky-200 text-sky-900 font-bold text-[10px] text-center transition">
-                💬 Gửi Zalo KT
-              </button>
             </td>
 
-            <!-- 6. Tiền cần thu -->
-            <td class="px-2.5 py-2 text-right align-top w-28 whitespace-nowrap">
-              ${amountVal > 0
-                ? `<span class="inline-block px-2 py-0.5 rounded-md bg-red-600 text-white font-extrabold text-[11px] shadow-sm">${formatMoney(amountVal)}</span>`
-                : `<span class="text-slate-300">—</span>`}
-            </td>
-
-            <!-- 7. Trạng thái (3 nút bấm nhanh 1 dòng) -->
-            <td class="px-2 py-2 align-top w-44 whitespace-nowrap">
+            <!-- 5. Trạng thái + Giờ xong & Thời gian thực hiện -->
+            <td class="px-2 py-1.5 align-middle w-48 whitespace-nowrap">
               <div class="grid grid-cols-3 gap-1">
-                <button type="button" onclick="updateStatus(${t.id}, 'Chờ làm')" title="Chờ làm"
-                  class="py-1 px-1 rounded text-[10px] font-bold border transition ${t.status === 'Chờ làm' ? 'bg-amber-500 text-white border-amber-600 shadow-sm' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'}">
+                <button type="button" onclick="updateStatus(${t.id}, 'Chờ làm')"
+                  class="py-1 px-1 rounded text-[10px] font-bold border transition ${t.status === 'Chờ làm' ? 'bg-amber-500 text-white border-amber-600 shadow-xs' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'}">
                   ⏳ Chờ
                 </button>
-                <button type="button" onclick="updateStatus(${t.id}, 'Đang làm')" title="Đang làm"
-                  class="py-1 px-1 rounded text-[10px] font-bold border transition ${t.status === 'Đang làm' ? 'bg-blue-700 text-white border-blue-800 shadow-sm' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'}">
+                <button type="button" onclick="updateStatus(${t.id}, 'Đang làm')"
+                  class="py-1 px-1 rounded text-[10px] font-bold border transition ${t.status === 'Đang làm' ? 'bg-blue-700 text-white border-blue-800 shadow-xs' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'}">
                   🔧 Làm
                 </button>
-                <button type="button" onclick="updateStatus(${t.id}, 'Đã xong')" title="Đã xong"
-                  class="py-1 px-1 rounded text-[10px] font-bold border transition ${t.status === 'Đã xong' ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'}">
+                <button type="button" onclick="updateStatus(${t.id}, 'Đã xong')"
+                  class="py-1 px-1 rounded text-[10px] font-bold border transition ${t.status === 'Đã xong' ? 'bg-emerald-600 text-white border-emerald-700 shadow-xs' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'}">
                   ✅ Xong
                 </button>
               </div>
+              ${isDone ? `
+                <div class="mt-1 text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded px-1.5 py-0.5 text-center">
+                  ✅ ${formatTime(doneIso)} • ⏱️ ${durShort}
+                </div>` : ""}
             </td>
 
-            <!-- 8. Ảnh bill/tiền & Ảnh phiếu -->
-            <td class="px-2 py-2 align-top w-32">
-              <div class="flex items-center justify-center gap-1.5">
-                ${t.photo_site
-                  ? `<img src="${t.photo_site}" onclick="viewTaskPhoto(${t.id}, 'photo_site')" title="Xem ảnh bill / tiền" class="w-10 h-10 object-cover rounded-lg border border-blue-200 cursor-pointer hover:scale-105 transition" />`
-                  : `<label title="Tải ảnh bill / tiền" class="w-10 h-10 rounded-lg border border-dashed border-slate-300 bg-slate-50 hover:bg-blue-50 flex flex-col items-center justify-center cursor-pointer text-[9px] text-slate-500 font-bold">
-                      <span>💵</span><span>+Bill</span>
-                      <input type="file" accept="image/*" class="hidden" onchange="uploadPhoto(event, ${t.id}, 'photo_site')" />
-                    </label>`}
-                ${t.photo_slip
-                  ? `<img src="${t.photo_slip}" onclick="viewTaskPhoto(${t.id}, 'photo_slip')" title="Xem ảnh phiếu" class="w-10 h-10 object-cover rounded-lg border border-emerald-300 cursor-pointer hover:scale-105 transition" />`
-                  : `<label title="Tải ảnh phiếu" class="w-10 h-10 rounded-lg border border-dashed border-slate-300 bg-slate-50 hover:bg-emerald-50 flex flex-col items-center justify-center cursor-pointer text-[9px] text-slate-500 font-bold">
-                      <span>🧾</span><span>+Phiếu</span>
-                      <input type="file" accept="image/*" class="hidden" onchange="uploadPhoto(event, ${t.id}, 'photo_slip')" />
-                    </label>`}
-              </div>
-            </td>
-
-            <!-- 9. Kế toán kiểm tra -->
-            <td class="px-2 py-2 text-center align-top w-24 whitespace-nowrap">
-              <label class="inline-flex flex-col items-center gap-1 cursor-pointer select-none">
-                <input type="checkbox" ${t.kt_checked ? "checked" : ""} onchange="toggleKtChecked(${t.id}, this.checked)"
-                  class="w-4 h-4 rounded accent-emerald-600 cursor-pointer" />
-                <span class="text-[10px] font-extrabold ${t.kt_checked ? 'text-emerald-700' : 'text-slate-400'}">
-                  ${t.kt_checked ? "Đã duyệt" : "Chưa kiểm"}
-                </span>
-              </label>
-            </td>
-
-            <!-- 10. Thao tác (Bình luận, Copy, Sửa, Xóa) -->
-            <td class="px-2 py-2 text-center align-top w-28 whitespace-nowrap">
-              <div class="inline-flex items-center gap-1">
-                <button type="button" onclick="toggleDesktopExtras(${t.id})" title="Mở bình luận & tải lại ảnh"
-                  class="px-1.5 py-1 rounded bg-slate-100 hover:bg-blue-100 text-slate-700 font-bold text-[10px] border border-slate-200">
-                  💬${comments.length > 0 ? comments.length : ""}
-                </button>
-                <button type="button" onclick="copyTaskToClipboard(this, ${t.id})" title="Copy thông tin đơn"
-                  class="px-1.5 py-1 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-[10px] border border-indigo-200">
-                  📋
-                </button>
-                <button type="button" onclick="openEditTaskModal(${t.id})" title="Sửa công việc"
-                  class="px-1.5 py-1 rounded bg-blue-50 hover:bg-blue-100 text-blue-800 font-bold text-[10px] border border-blue-200">
-                  ✏️
-                </button>
-                <button type="button" onclick="deleteTask(${t.id})" title="Xóa công việc"
-                  class="px-1.5 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-[10px] border border-rose-200">
-                  🗑️
+            <!-- 6. KT Kiểm & Nút Xem Chi Tiết -->
+            <td class="px-2.5 py-1.5 text-center align-middle w-36 whitespace-nowrap">
+              <div class="inline-flex items-center gap-2">
+                <label title="Kế toán kiểm tra" class="inline-flex items-center gap-1 cursor-pointer select-none">
+                  <input type="checkbox" ${t.kt_checked ? "checked" : ""} onchange="toggleKtChecked(${t.id}, this.checked)"
+                    class="w-4 h-4 rounded accent-emerald-600 cursor-pointer" />
+                  <span class="text-[10px] font-bold ${t.kt_checked ? 'text-emerald-700' : 'text-slate-400'}">KT</span>
+                </label>
+                <button type="button" onclick="openTaskDetailModal(${t.id})"
+                  class="px-2.5 py-1 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-bold text-[11px] shadow-xs transition">
+                  👁️ Chi tiết
                 </button>
               </div>
             </td>
           </tr>`;
-
-        const extraRow = isExpanded ? `
-          <tr class="bg-blue-50/50">
-            <td colspan="10" class="px-4 py-2.5">
-              <div class="flex flex-col md:flex-row gap-3 items-start">
-                <div class="flex gap-2 shrink-0">
-                  <label class="px-2.5 py-1.5 bg-white border border-blue-200 hover:bg-blue-50 text-blue-900 rounded-lg text-[11px] font-bold cursor-pointer shadow-sm">
-                    💵 ${t.photo_site ? "Đổi ảnh bill/tiền" : "+ Tải ảnh bill/tiền"}
-                    <input type="file" accept="image/*" class="hidden" onchange="uploadPhoto(event, ${t.id}, 'photo_site')" />
-                  </label>
-                  <label class="px-2.5 py-1.5 bg-white border border-emerald-200 hover:bg-emerald-50 text-emerald-900 rounded-lg text-[11px] font-bold cursor-pointer shadow-sm">
-                    🧾 ${t.photo_slip ? "Đổi ảnh phiếu" : "+ Tải ảnh phiếu"}
-                    <input type="file" accept="image/*" class="hidden" onchange="uploadPhoto(event, ${t.id}, 'photo_slip')" />
-                  </label>
-                </div>
-                <div class="flex-1 w-full space-y-1.5">
-                  ${comments.length > 0 ? `
-                    <div class="flex flex-wrap gap-1.5">
-                      ${comments.map(c => `
-                        <div class="bg-white border border-blue-200 rounded-lg px-2.5 py-1 text-[11px] flex items-center gap-2 shadow-xs">
-                          <span><b class="text-blue-900">${escapeHtml(c.author || "Ghi chú")}:</b> ${escapeHtml(c.text)} <span class="text-[10px] text-slate-400">(${formatTime(c.created_at)})</span></span>
-                          <button type="button" onclick="deleteComment(${t.id}, ${c.id})" class="text-slate-400 hover:text-rose-600 font-bold">✕</button>
-                        </div>
-                      `).join("")}
-                    </div>
-                  ` : ""}
-                  <div class="flex gap-1.5 max-w-xl">
-                    <input id="desktop-comment-input-${t.id}" type="text" placeholder="Nhập bình luận, tiến độ, linh kiện cho đơn này..."
-                      onkeydown="if(event.key==='Enter'){ event.preventDefault(); addDesktopComment(${t.id}); }"
-                      class="flex-1 px-3 py-1.5 text-xs rounded-lg border border-blue-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                    <button type="button" onclick="addDesktopComment(${t.id})"
-                      class="px-3 py-1.5 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-lg shrink-0">
-                      Gửi bình luận
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </td>
-          </tr>` : "";
-
-        return mainRow + extraRow;
       }).join("");
 
       return `
@@ -2485,16 +2665,12 @@
             <table class="pvkb-table text-left">
               <thead class="bg-slate-900 text-white text-[11px] uppercase tracking-wider">
                 <tr>
-                  <th class="px-2 py-2.5 text-center">STT</th>
-                  <th class="px-2.5 py-2.5">Loại việc</th>
-                  <th class="px-2.5 py-2.5">Khách hàng & Liên hệ</th>
-                  <th class="px-2.5 py-2.5">Nội dung / Ghi chú</th>
-                  <th class="px-2.5 py-2.5">Kỹ thuật</th>
-                  <th class="px-2.5 py-2.5 text-right">Tiền thu</th>
-                  <th class="px-2.5 py-2.5 text-center">Trạng thái</th>
-                  <th class="px-2.5 py-2.5 text-center">Bill & Phiếu</th>
-                  <th class="px-2.5 py-2.5 text-center">KT Kiểm</th>
-                  <th class="px-2.5 py-2.5 text-center">Thao tác</th>
+                  <th class="px-2 py-2 text-center">STT / Nhận</th>
+                  <th class="px-3 py-2">Tên khách hàng</th>
+                  <th class="px-2.5 py-2">Cụm địa điểm</th>
+                  <th class="px-2 py-2">Nhân viên đi</th>
+                  <th class="px-2 py-2 text-center">Trạng thái & Giờ xong</th>
+                  <th class="px-2.5 py-2 text-center">Chi tiết</th>
                 </tr>
               </thead>
               <tbody>
@@ -2896,11 +3072,36 @@
 
     async function updateStatus(taskId, newStatus) {
       const task = allTasks.find(t => t.id === taskId);
-      if (task) task.status = newStatus;
+      const nowIso = new Date().toISOString();
+      const completedIso = newStatus === "Đã xong" ? nowIso : null;
+
+      if (task) {
+        task.status = newStatus;
+        task.completed_at = completedIso;
+        task.updated_at = nowIso;
+      }
+      setLocalCompletedAt(taskId, completedIso);
       renderCurrentView();
-      const { error } = await sb.from("tasks").update({ status: newStatus, updated_at: new Date().toISOString() }).eq("id", taskId);
-      if (error) showToast("Lỗi cập nhật: " + error.message);
-      else showToast("Đã chuyển sang: " + newStatus);
+
+      let { error } = await sb.from("tasks")
+        .update({ status: newStatus, completed_at: completedIso, updated_at: nowIso })
+        .eq("id", taskId);
+
+      if (error && String(error.message || "").toLowerCase().includes("completed_at")) {
+        const retry = await sb.from("tasks")
+          .update({ status: newStatus, updated_at: nowIso })
+          .eq("id", taskId);
+        error = retry.error;
+      }
+
+      if (error) {
+        showToast("Lỗi cập nhật: " + error.message);
+      } else if (newStatus === "Đã xong" && task) {
+        const dur = formatDuration(task.created_at, completedIso, true);
+        showToast(`✅ Đã xong! Thời gian xử lý: ${dur}`);
+      } else {
+        showToast("Đã chuyển sang: " + newStatus);
+      }
     }
 
     async function toggleKtChecked(taskId, isChecked) {
@@ -3196,8 +3397,24 @@
       };
 
       if (editingTaskId !== null) {
-        payload.status = document.getElementById("taskStatusEdit").value;
-        const { error } = await sb.from("tasks").update(payload).eq("id", editingTaskId);
+        const oldTask = allTasks.find(x => x.id === editingTaskId);
+        const newSt = document.getElementById("taskStatusEdit").value;
+        payload.status = newSt;
+        if (newSt === "Đã xong") {
+          const keepDone = (oldTask && oldTask.status === "Đã xong") ? getTaskCompletedAt(oldTask) : null;
+          payload.completed_at = keepDone || new Date().toISOString();
+          setLocalCompletedAt(editingTaskId, payload.completed_at);
+        } else {
+          payload.completed_at = null;
+          setLocalCompletedAt(editingTaskId, null);
+        }
+
+        let { error } = await sb.from("tasks").update(payload).eq("id", editingTaskId);
+        if (error && String(error.message || "").toLowerCase().includes("completed_at")) {
+          delete payload.completed_at;
+          const retry = await sb.from("tasks").update(payload).eq("id", editingTaskId);
+          error = retry.error;
+        }
         btn.disabled = false;
         btn.textContent = "💾 LƯU THAY ĐỔI";
 
