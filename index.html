@@ -23,19 +23,34 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
+    :root {
+      --pvkb-th-bg: #172554;
+      --pvkb-bar-bg: #1e3a8a;
+      --pvkb-th-border: #25408f;
+      --pvkb-th-text: #ffffff;
+    }
     body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; font-weight: 400; -webkit-tap-highlight-color: transparent; background: linear-gradient(180deg, #e2e8f0 0%, #eaf0f8 100%); }
     th, b, strong { font-weight: 500 !important; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .pvkb-table { border-collapse: collapse; width: 100%; }
     .pvkb-table th, .pvkb-table td { border: 1px solid #cbd5e1; font-weight: 400; }
-    .pvkb-table thead th { border-color: #1e3a8a; font-weight: 500; }
+    .pvkb-table thead th {
+      background-color: var(--pvkb-th-bg) !important;
+      color: var(--pvkb-th-text) !important;
+      border-color: var(--pvkb-th-border) !important;
+      font-weight: 500 !important;
+    }
+    .pvkb-table-bar {
+      background-color: var(--pvkb-bar-bg) !important;
+      color: var(--pvkb-th-text) !important;
+    }
     .pvkb-table tbody tr:hover td { background-color: #f0f9ff; }
     .pvkb-table tbody tr.row-checked td { background-color: #ecfdf5; }
     .pvkb-table tbody tr.row-checked:hover td { background-color: #d1fae5; }
   </style>
 </head>
-<body class="text-slate-800 font-sans min-h-screen pb-24">
+<body class="text-slate-800 font-sans min-h-screen pb-28 lg:pb-16">
 
   <!-- MÀN HÌNH ĐĂNG NHẬP -->
   <div id="loginScreen" class="fixed inset-0 z-50 bg-gradient-to-br from-slate-950 via-blue-950 to-sky-900 flex items-center justify-center p-5">
@@ -48,7 +63,7 @@
         <h1 class="text-lg font-medium text-blue-950">CÔNG VIỆC KỸ THUẬT PVKB</h1>
         <p class="text-xs text-slate-500 mt-0.5">Đăng nhập hệ thống điều phối & kỹ thuật</p>
       </div>
-      <form id="loginForm" class="space-y-3.5">
+      <form id="loginForm" class="space-y-2">
         <div>
           <label class="block text-xs font-normal text-slate-600 mb-1 uppercase">Tên đăng nhập / SĐT</label>
           <input id="loginUser" type="text" required placeholder="Nhập tên đăng nhập hoặc SĐT"
@@ -99,33 +114,33 @@
         ⚠️ Chưa đọc được Google Sheet. Nhớ mở <b>Chia sẻ -> Bất kỳ ai có đường liên kết (Người xem)</b>!
       </div>
 
-      <!-- Bảng Tổng Việc + Lọc Trạng Thái + Kế Toán Chưa Kiểm (Co gọn chiều cao) -->
-      <div id="statusBarRow" class="px-3 pb-1.5">
-        <div id="statusBoxGrid" class="grid grid-cols-5 gap-1.5">
+      <!-- Bảng Tổng Việc + Lọc Trạng Thái + Kế Toán Chưa Kiểm (Gọn cho cả iPhone & Máy tính) -->
+      <div id="statusBarRow" class="px-2.5 sm:px-3 pb-1.5">
+        <div id="statusBoxGrid" class="grid grid-cols-5 gap-1 sm:gap-1.5">
           <button onclick="selectStatusBox('ALL')" id="box-ALL"
-            class="status-box rounded-lg py-1 px-1.5 text-center transition bg-white text-slate-900 shadow-sm flex items-center justify-center gap-1.5">
-            <span class="text-[11px] opacity-80 truncate">Tổng việc</span>
-            <span id="sumAll" class="text-sm font-medium leading-none">0</span>
+            class="status-box rounded-lg py-1 px-0.5 sm:px-1.5 text-center transition bg-white text-slate-900 shadow-sm flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
+            <span class="text-[9.5px] sm:text-[11px] opacity-80 truncate max-w-full">Tổng</span>
+            <span id="sumAll" class="text-xs sm:text-sm font-medium leading-none">0</span>
           </button>
           <button onclick="selectStatusBox('Chờ làm')" id="box-Chờ làm"
-            class="status-box rounded-lg py-1 px-1.5 text-center transition bg-white/10 text-amber-300 border border-white/10 flex items-center justify-center gap-1.5">
-            <span class="text-[11px] truncate">⏳ Chờ làm</span>
-            <span id="sumPending" class="text-sm font-medium leading-none">0</span>
+            class="status-box rounded-lg py-1 px-0.5 sm:px-1.5 text-center transition bg-white/10 text-amber-300 border border-white/10 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
+            <span class="text-[9.5px] sm:text-[11px] truncate max-w-full">⏳ Chờ</span>
+            <span id="sumPending" class="text-xs sm:text-sm font-medium leading-none">0</span>
           </button>
           <button onclick="selectStatusBox('Đang làm')" id="box-Đang làm"
-            class="status-box rounded-lg py-1 px-1.5 text-center transition bg-white/10 text-sky-300 border border-white/10 flex items-center justify-center gap-1.5">
-            <span class="text-[11px] truncate">🔧 Đang làm</span>
-            <span id="sumDoing" class="text-sm font-medium leading-none">0</span>
+            class="status-box rounded-lg py-1 px-0.5 sm:px-1.5 text-center transition bg-white/10 text-sky-300 border border-white/10 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
+            <span class="text-[9.5px] sm:text-[11px] truncate max-w-full">🔧 Làm</span>
+            <span id="sumDoing" class="text-xs sm:text-sm font-medium leading-none">0</span>
           </button>
           <button onclick="selectStatusBox('Đã xong')" id="box-Đã xong"
-            class="status-box rounded-lg py-1 px-1.5 text-center transition bg-white/10 text-emerald-300 border border-white/10 flex items-center justify-center gap-1.5">
-            <span class="text-[11px] truncate">✅ Đã xong</span>
-            <span id="sumDone" class="text-sm font-medium leading-none">0</span>
+            class="status-box rounded-lg py-1 px-0.5 sm:px-1.5 text-center transition bg-white/10 text-emerald-300 border border-white/10 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
+            <span class="text-[9.5px] sm:text-[11px] truncate max-w-full">✅ Xong</span>
+            <span id="sumDone" class="text-xs sm:text-sm font-medium leading-none">0</span>
           </button>
           <button onclick="switchMainView('KT_AUDIT')" id="box-KT_UNCHECKED"
-            class="admin-only status-box rounded-lg py-1 px-1.5 text-center transition bg-white/10 text-rose-300 border border-white/10 flex items-center justify-center gap-1.5">
-            <span class="text-[11px] truncate">🧾 Chưa kiểm</span>
-            <span id="sumKtUnchecked" class="text-sm font-medium leading-none">0</span>
+            class="admin-only status-box rounded-lg py-1 px-0.5 sm:px-1.5 text-center transition bg-white/10 text-rose-300 border border-white/10 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
+            <span class="text-[9.5px] sm:text-[11px] truncate max-w-full">🧾 Chờ KT</span>
+            <span id="sumKtUnchecked" class="text-xs sm:text-sm font-medium leading-none">0</span>
           </button>
         </div>
       </div>
@@ -141,8 +156,9 @@
               <option value="ALL">📋 Tất cả loại việc</option>
             </select>
             <select id="filterKtCheck" onchange="onFilterChange()" class="admin-only col-span-2 sm:col-span-1 w-full bg-[#1e3a8a] text-white text-xs font-normal rounded-lg px-2 py-1.5 border border-blue-700/80 focus:outline-none">
-              <option value="ALL">🧾 KT kiểm tra: Tất cả</option>
-              <option value="UNCHECKED">⭕ Chưa kiểm tra</option>
+              <option value="ALL">🧾 KT: Tất cả</option>
+              <option value="WAIT_KT">⏳ Đã xong - Chờ KT duyệt</option>
+              <option value="UNCHECKED">⭕ Tất cả chưa kiểm</option>
               <option value="CHECKED">☑️ Đã kiểm tra</option>
             </select>
           </div>
@@ -165,7 +181,7 @@
     </div>
 
     <!-- CHẾ ĐỘ 1: DANH SÁCH CÔNG VIỆC -->
-    <main id="taskList" class="p-2.5 space-y-2.5"></main>
+    <main id="taskList" class="p-2 sm:p-2.5 space-y-2"></main>
 
     <!-- CHẾ ĐỘ 2: GOM CỤM THEO BÁN KÍNH 5 - 10 KM (CHỈ ADMIN/ĐIỀU PHỐI) -->
     <section id="areaView" class="hidden p-2.5 space-y-2.5">
@@ -200,57 +216,59 @@
     </section>
   </div>
 
-  <!-- THANH CHÂN TRANG CỐ ĐỊNH Ở ĐÁY MÀN HÌNH (CHUYỂN CÁC NÚT XUỐNG CHÂN) -->
-  <footer id="bottomBar" class="hidden fixed bottom-0 left-0 right-0 z-30 bg-[#172554] text-white border-t border-blue-900/80 shadow-[0_-4px_16px_rgba(15,23,42,0.18)]">
-    <div class="max-w-5xl mx-auto px-2.5 py-1.5 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
-      <!-- Nhóm trái: Chuyển chế độ xem (Admin) -->
-      <div class="admin-only flex items-center gap-1 bg-slate-950/50 p-1 rounded-xl border border-white/10 shrink-0">
+  <!-- THANH CHÂN TRANG CỐ ĐỊNH Ở ĐÁY MÀN HÌNH (GỌN 2 HÀNG TRÊN IPHONE, 1 HÀNG TRÊN MÁY TÍNH) -->
+  <footer id="bottomBar" class="hidden fixed bottom-0 left-0 right-0 z-30 bg-[#172554] text-white border-t border-blue-900/80 shadow-[0_-4px_16px_rgba(15,23,42,0.18)] pb-[env(safe-area-inset-bottom)]">
+    <div class="max-w-5xl mx-auto px-2 py-1.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-1.5">
+      <!-- Hàng 1 (trên điện thoại) / Bên trái (trên máy tính): 3 tab chế độ xem -->
+      <div class="admin-only grid grid-cols-3 lg:flex items-center gap-1 bg-slate-950/45 p-0.5 rounded-xl border border-white/10 shrink-0">
         <button onclick="switchMainView('LIST')" id="viewBtn-LIST"
-          class="py-1 px-2.5 rounded-lg text-xs font-medium bg-white text-blue-950 shadow transition whitespace-nowrap">
+          class="py-1 px-2 rounded-lg text-[11px] sm:text-xs font-medium bg-white text-blue-950 shadow transition truncate text-center">
           📋 Danh sách
         </button>
         <button onclick="switchMainView('AREA')" id="viewBtn-AREA"
-          class="py-1 px-2.5 rounded-lg text-xs font-normal text-blue-200 transition flex items-center gap-1 whitespace-nowrap">
+          class="py-1 px-2 rounded-lg text-[11px] sm:text-xs font-normal text-blue-200 transition flex items-center justify-center gap-1 truncate">
           <span>📍 Cụm 5-10km</span>
           <span id="areaBadgeCount" class="px-1.5 rounded-full bg-amber-400 text-blue-950 text-[10px] font-medium">0</span>
         </button>
         <button onclick="switchMainView('KT_AUDIT')" id="viewBtn-KT_AUDIT"
-          class="py-1 px-2.5 rounded-lg text-xs font-normal text-rose-200 transition flex items-center gap-1 whitespace-nowrap">
+          class="py-1 px-2 rounded-lg text-[11px] sm:text-xs font-normal text-rose-200 transition flex items-center justify-center gap-1 truncate">
           <span>🧾 KT chưa kiểm</span>
           <span id="ktAuditBadgeCount" class="px-1.5 rounded-full bg-rose-500 text-white text-[10px] font-medium">0</span>
         </button>
       </div>
 
-      <!-- Nhóm phải: Toàn bộ nút chức năng -->
-      <div class="flex items-center gap-1.5 shrink-0 ml-auto">
+      <!-- Hàng 2 (trên điện thoại) / Bên phải (trên máy tính): Các nút chức năng -->
+      <div class="flex items-center justify-between lg:justify-end gap-1 sm:gap-1.5 shrink-0">
         <button onclick="openNewTaskModal()" title="Giao việc mới"
-          class="admin-only px-3 py-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-lg text-xs font-medium shadow-sm flex items-center gap-1 transition whitespace-nowrap">
+          class="admin-only px-2.5 sm:px-3 py-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-lg text-[11px] sm:text-xs font-medium shadow-sm flex items-center gap-1 transition whitespace-nowrap">
           <span>＋</span><span>Giao việc</span>
         </button>
-        <button onclick="loadData()" title="Làm mới dữ liệu"
-          class="px-2.5 py-1.5 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg text-xs font-normal flex items-center gap-1 transition whitespace-nowrap">
-          <span>🔄</span><span class="hidden sm:inline">Làm mới</span>
-        </button>
-        <button id="btnAdminSummary" onclick="openSummaryModal()" title="Tổng hợp & Phân loại"
-          class="admin-only px-2.5 py-1.5 bg-sky-500/85 hover:bg-sky-500 border border-sky-300/30 rounded-lg text-xs font-normal flex items-center gap-1 transition whitespace-nowrap">
-          <span>📊</span><span class="hidden md:inline">Tổng hợp</span>
-        </button>
-        <button id="btnAdminTech" onclick="openTechModal()" title="Nhân viên & Tài khoản"
-          class="admin-only px-2.5 py-1.5 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg text-xs font-normal flex items-center gap-1 transition whitespace-nowrap">
-          <span>👷</span><span class="hidden md:inline">Nhân viên</span>
-        </button>
-        <button id="btnAdminCust" onclick="openCustomerModal()" title="Danh bạ khách hàng"
-          class="admin-only px-2.5 py-1.5 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg text-xs font-normal flex items-center gap-1 transition whitespace-nowrap">
-          <span>👥</span><span class="hidden md:inline">Khách hàng</span>
-        </button>
-        <button id="btnAdminTheme" onclick="openThemeModal()" title="Thay Logo & Đổi màu giao diện"
-          class="admin-only px-2.5 py-1.5 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg text-xs font-normal flex items-center gap-1 transition whitespace-nowrap">
-          <span>🎨</span><span class="hidden sm:inline">Logo/Màu</span>
-        </button>
-        <button onclick="logout()" title="Đăng xuất"
-          class="px-2.5 py-1.5 bg-rose-500/25 hover:bg-rose-500/35 border border-rose-400/30 text-rose-100 rounded-lg text-xs font-normal transition whitespace-nowrap">
-          Thoát
-        </button>
+        <div class="flex items-center gap-1 sm:gap-1.5 ml-auto">
+          <button onclick="loadData()" title="Làm mới dữ liệu"
+            class="px-2 sm:px-2.5 py-1.5 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg text-xs font-normal flex items-center gap-1 transition whitespace-nowrap">
+            <span>🔄</span><span class="hidden sm:inline">Làm mới</span>
+          </button>
+          <button id="btnAdminSummary" onclick="openSummaryModal()" title="Tổng hợp & Phân loại"
+            class="admin-only px-2 sm:px-2.5 py-1.5 bg-sky-500/85 hover:bg-sky-500 border border-sky-300/30 rounded-lg text-xs font-normal flex items-center gap-1 transition whitespace-nowrap">
+            <span>📊</span><span class="hidden md:inline">Tổng hợp</span>
+          </button>
+          <button id="btnAdminTech" onclick="openTechModal()" title="Nhân viên & Tài khoản"
+            class="admin-only px-2 sm:px-2.5 py-1.5 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg text-xs font-normal flex items-center gap-1 transition whitespace-nowrap">
+            <span>👷</span><span class="hidden md:inline">Nhân viên</span>
+          </button>
+          <button id="btnAdminCust" onclick="openCustomerModal()" title="Danh bạ khách hàng"
+            class="admin-only px-2 sm:px-2.5 py-1.5 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg text-xs font-normal flex items-center gap-1 transition whitespace-nowrap">
+            <span>👥</span><span class="hidden md:inline">Khách hàng</span>
+          </button>
+          <button id="btnAdminTheme" onclick="openThemeModal()" title="Thay Logo & Đổi màu giao diện"
+            class="admin-only px-2 sm:px-2.5 py-1.5 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg text-xs font-normal flex items-center gap-1 transition whitespace-nowrap">
+            <span>🎨</span><span class="hidden sm:inline">Logo/Màu</span>
+          </button>
+          <button onclick="logout()" title="Đăng xuất"
+            class="px-2 sm:px-2.5 py-1.5 bg-rose-500/25 hover:bg-rose-500/35 border border-rose-400/30 text-rose-100 rounded-lg text-[11px] sm:text-xs font-normal transition whitespace-nowrap">
+            Thoát
+          </button>
+        </div>
       </div>
     </div>
   </footer>
@@ -573,9 +591,22 @@
           <div id="themePresetGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
         </div>
 
-        <!-- Phần 3: Tự pha màu theo ý thích -->
+        <!-- Phần 3: Bảng màu thanh tiêu đề bảng (Tự chọn) -->
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
-          <div class="text-xs font-medium text-slate-800">🎛️ Hoặc tự chọn màu riêng</div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-medium text-slate-800">📊 Màu thanh tiêu đề bảng (máy tính)</div>
+            <label class="inline-flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2 py-1 cursor-pointer">
+              <span class="text-[11px] text-slate-600">Tự chọn:</span>
+              <input id="customTableHeaderColor" type="color" value="#172554" oninput="setTableHeaderColor(this.value)"
+                class="w-5 h-5 rounded cursor-pointer border-0 bg-transparent" />
+            </label>
+          </div>
+          <div id="tableColorSwatchGrid" class="grid grid-cols-4 sm:grid-cols-5 gap-1.5"></div>
+        </div>
+
+        <!-- Phần 4: Tự pha màu đầu trang & nền -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
+          <div class="text-xs font-medium text-slate-800">🎛️ Hoặc tự chọn màu đầu trang & nền</div>
           <div class="grid grid-cols-2 gap-3">
             <label class="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-3 py-2 cursor-pointer">
               <span class="text-xs font-normal text-slate-700">Màu thanh đầu</span>
@@ -616,13 +647,39 @@
     </div>
   </div>
 
+  <!-- BẢNG CHỌN NHANH MÀU TIÊU ĐỀ BẢNG -->
+  <div id="tableColorModal" onclick="if(event.target===this) closeTableColorModal()" class="fixed inset-0 z-50 bg-black/40 hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 p-4 space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+        <h3 class="text-sm font-medium text-slate-900">🎨 Chọn màu thanh tiêu đề bảng</h3>
+        <button onclick="closeTableColorModal()" class="text-slate-400 hover:text-slate-600 text-xl leading-none px-1">&times;</button>
+      </div>
+      <div id="quickTableColorGrid" class="grid grid-cols-5 gap-2"></div>
+      <label class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 cursor-pointer">
+        <span class="text-xs text-slate-700">Hoặc chọn màu bất kỳ:</span>
+        <div class="flex items-center gap-2">
+          <span id="quickTableColorHex" class="text-[11px] font-mono text-slate-500">#172554</span>
+          <input id="quickTableColorInput" type="color" value="#172554" oninput="setTableHeaderColor(this.value)"
+            class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent" />
+        </div>
+      </label>
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="setTableHeaderColor('#172554')" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs">Mặc định Navy</button>
+        <button type="button" onclick="saveThemeToCloud().then(() => closeTableColorModal())"
+          class="flex-1 py-2 bg-[#172554] hover:bg-blue-900 text-white rounded-xl text-xs font-medium shadow-sm">
+          💾 Lưu màu bảng
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL PHÓNG TO ẢNH -->
   <div id="imageViewer" onclick="this.classList.add('hidden')" class="fixed inset-0 z-50 bg-black/90 hidden items-center justify-center p-4">
     <img id="viewerImg" src="" class="max-w-full max-h-[90vh] rounded-xl shadow-2xl object-contain" />
   </div>
 
   <!-- THÔNG BÁO NHANH -->
-  <div id="toast" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-normal px-4 py-2 rounded-full shadow-lg hidden text-center max-w-[90vw]"></div>
+  <div id="toast" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 bg-[#172554] text-white text-xs font-normal px-4 py-2 rounded-full shadow-lg border border-white/20 hidden items-center gap-2.5 max-w-[92vw]"></div>
 
   <script>
     // =========================================================================
@@ -651,12 +708,28 @@
       { id: "carbon", name: "Đen Tối Giản", header1: "#09090b", header2: "#27272a", bg: "#f4f4f5", btn1: "#18181b", btn2: "#52525b" }
     ];
 
+    const TABLE_COLOR_PRESETS = [
+      { name: "Xanh Navy", hex: "#172554" },
+      { name: "Xanh Dương", hex: "#1d4ed8" },
+      { name: "Xanh Biển", hex: "#0369a1" },
+      { name: "Xanh Ngọc", hex: "#0f766e" },
+      { name: "Xanh Rừng", hex: "#166534" },
+      { name: "Xám Xanh", hex: "#334155" },
+      { name: "Tím Than", hex: "#3730a3" },
+      { name: "Đỏ Đô", hex: "#991b1b" },
+      { name: "Nâu Trầm", hex: "#78350f" },
+      { name: "Xanh Nhạt", hex: "#dbeafe" }
+    ];
+
     let appSettings = {
       logoUrl: "",
       themeId: "navy",
       headerColor: "#172554",
-      bgColor: "#e2e8f0"
+      bgColor: "#e2e8f0",
+      tableHeaderColor: "#172554"
     };
+    let showUnfinishedInKtAudit = false;
+    let toastTimer = null;
     const DEFAULT_ADMIN_USER = "ktpvkb";
     const DEFAULT_ADMIN_PASS = "pvkb2026@@@";
     const TECH_DEFAULT_PASS = "pvkb2026";
@@ -907,9 +980,13 @@
     function onFilterChange() {
       if (isAdmin()) {
         const ktVal = document.getElementById("filterKtCheck").value;
-        if (currentMainView === "KT_AUDIT" && ktVal !== "UNCHECKED") {
-          switchMainView("LIST", true);
-          return;
+        if (currentMainView === "KT_AUDIT") {
+          if (ktVal === "ALL" || ktVal === "CHECKED") {
+            switchMainView("LIST", true);
+            return;
+          }
+          if (ktVal === "UNCHECKED") showUnfinishedInKtAudit = true;
+          else if (ktVal === "WAIT_KT") showUnfinishedInKtAudit = false;
         }
       }
       updateFilterDot();
@@ -919,7 +996,8 @@
     function clearAllFilters() {
       if (isAdmin()) {
         document.getElementById("filterTech").value = "ALL";
-        document.getElementById("filterKtCheck").value = (currentMainView === "KT_AUDIT") ? "UNCHECKED" : "ALL";
+        document.getElementById("filterKtCheck").value = (currentMainView === "KT_AUDIT") ? "WAIT_KT" : "ALL";
+        showUnfinishedInKtAudit = false;
       }
       document.getElementById("filterType").value = "ALL";
       document.getElementById("searchInput").value = "";
@@ -931,7 +1009,7 @@
     function toggleTaskExtras(taskId) {
       if (expandedTaskExtras.has(taskId)) expandedTaskExtras.delete(taskId);
       else expandedTaskExtras.add(taskId);
-      renderTasks();
+      renderCurrentView();
     }
 
     // ==================== ĐỒNG BỘ DANH SÁCH TÀI KHOẢN ====================
@@ -1272,8 +1350,9 @@
       const ktSel = document.getElementById("filterKtCheck");
       if (isAdmin() && ktSel && !keepKtFilter) {
         if (isKt) {
-          ktSel.value = "UNCHECKED";
-        } else if (ktSel.value === "UNCHECKED") {
+          ktSel.value = "WAIT_KT";
+          showUnfinishedInKtAudit = false;
+        } else if (ktSel.value === "WAIT_KT" || ktSel.value === "UNCHECKED") {
           ktSel.value = "ALL";
         }
       }
@@ -1284,14 +1363,14 @@
       const ktBtn = document.getElementById("viewBtn-KT_AUDIT");
       if (listBtn && areaBtn && ktBtn) {
         listBtn.className = isList
-          ? "py-1 px-2.5 rounded-lg text-xs font-medium bg-white text-blue-950 shadow transition whitespace-nowrap"
-          : "py-1 px-2.5 rounded-lg text-xs font-normal text-blue-200 transition whitespace-nowrap";
+          ? "py-1 px-2 rounded-lg text-[11px] sm:text-xs font-medium bg-white text-blue-950 shadow transition truncate text-center"
+          : "py-1 px-2 rounded-lg text-[11px] sm:text-xs font-normal text-blue-200 transition truncate text-center";
         areaBtn.className = isArea
-          ? "py-1 px-2.5 rounded-lg text-xs font-medium bg-white text-blue-950 shadow transition flex items-center gap-1 whitespace-nowrap"
-          : "py-1 px-2.5 rounded-lg text-xs font-normal text-blue-200 transition flex items-center gap-1 whitespace-nowrap";
+          ? "py-1 px-2 rounded-lg text-[11px] sm:text-xs font-medium bg-white text-blue-950 shadow transition flex items-center justify-center gap-1 truncate"
+          : "py-1 px-2 rounded-lg text-[11px] sm:text-xs font-normal text-blue-200 transition flex items-center justify-center gap-1 truncate";
         ktBtn.className = isKt
-          ? "py-1 px-2.5 rounded-lg text-xs font-medium bg-white text-rose-700 shadow transition flex items-center gap-1 whitespace-nowrap"
-          : "py-1 px-2.5 rounded-lg text-xs font-normal text-rose-200 transition flex items-center gap-1 whitespace-nowrap";
+          ? "py-1 px-2 rounded-lg text-[11px] sm:text-xs font-medium bg-white text-rose-700 shadow transition flex items-center justify-center gap-1 truncate"
+          : "py-1 px-2 rounded-lg text-[11px] sm:text-xs font-normal text-rose-200 transition flex items-center justify-center gap-1 truncate";
       }
 
       document.getElementById("statusBarRow").classList.toggle("hidden", !isList);
@@ -1316,16 +1395,16 @@
         const el = document.getElementById("box-" + st);
         if (!el) return;
         const adminCls = st === "KT_UNCHECKED" ? (isAdmin() ? "admin-only " : "admin-only hidden ") : "";
-        el.className = `${adminCls}status-box rounded-lg py-1 px-1.5 text-center transition flex items-center justify-center gap-1.5 ${st === status ? styles[st].active : styles[st].inactive}`;
+        el.className = `${adminCls}status-box rounded-lg py-1 px-0.5 sm:px-1.5 text-center transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 ${st === status ? styles[st].active : styles[st].inactive}`;
       });
       renderTasks();
     }
 
     function renderCurrentView() {
       renderTasks();
-      const totalUnchecked = allTasks.filter(t => !t.kt_checked).length;
+      const totalReadyForKt = allTasks.filter(t => t.status === "Đã xong" && !t.kt_checked).length;
       const ktBadge = document.getElementById("ktAuditBadgeCount");
-      if (ktBadge) ktBadge.textContent = totalUnchecked;
+      if (ktBadge) ktBadge.textContent = totalReadyForKt;
 
       if (isAdmin() && currentMainView === "AREA") {
         renderAreaClusters();
@@ -1338,13 +1417,157 @@
       }
     }
 
-    // ==================== MỤC RIÊNG: KẾ TOÁN CHƯA KIỂM TRA ====================
+    // ==================== MỤC RIÊNG: KẾ TOÁN KIỂM TRA THÔNG MINH ====================
+    function toggleUnfinishedKtSection() {
+      showUnfinishedInKtAudit = !showUnfinishedInKtAudit;
+      const ktSel = document.getElementById("filterKtCheck");
+      if (ktSel) ktSel.value = showUnfinishedInKtAudit ? "UNCHECKED" : "WAIT_KT";
+      renderKtAuditView();
+    }
+
+    function renderKtAuditRowsDesktop(list) {
+      return list.map((t, idx) => {
+        const zone = detectAreaZone(t);
+        const isDone = t.status === "Đã xong";
+        const isDoing = t.status === "Đang làm";
+        const doneIso = isDone ? getTaskCompletedAt(t) : null;
+        const durShort = isDone ? formatDuration(t.created_at, doneIso, false) : "";
+        const statusBadge = isDone
+          ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px]">✅ ${formatTime(doneIso)} (${durShort})</span>`
+          : (isDoing
+            ? `<span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px]">🔧 Đang làm</span>`
+            : `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px]">⏳ Chờ làm</span>`);
+        const amountVal = Number(t.amount) || 0;
+        const techName = t.technician || UNASSIGNED_LABEL;
+        const photoCount = (t.photo_site ? 1 : 0) + (t.photo_slip ? 1 : 0);
+
+        return `
+        <tr onclick="if(!event.target.closest('button,input,label')) openTaskDetailModal(${t.id})"
+          class="${isDone ? 'bg-white' : 'bg-slate-50/70'} cursor-pointer transition-colors leading-tight">
+          <td class="px-1.5 py-1 text-center align-middle whitespace-nowrap">
+            <span class="text-slate-700">${idx + 1}</span>
+            <span class="text-[10px] text-slate-400 ml-1">${formatTime(t.created_at)}</span>
+          </td>
+          <td class="px-2.5 py-1 align-middle">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-slate-900 text-xs break-words">${escapeHtml(t.customer_name)}</span>
+              <span class="px-1.5 py-0 rounded bg-slate-100 text-slate-600 border border-slate-200 text-[10px]">${escapeHtml(t.task_type)}</span>
+              ${photoCount > 0 ? `<span class="text-emerald-700 text-[10px]">📷${photoCount} ảnh</span>` : `<span class="text-amber-700 text-[10px]">Chưa ảnh</span>`}
+            </div>
+          </td>
+          <td class="px-2 py-1 align-middle truncate">
+            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-50/80 border border-blue-200/80 text-blue-950 text-[11px]">
+              <span>${zone.icon}</span><span class="truncate">${escapeHtml(zone.name)}</span>
+            </span>
+          </td>
+          <td class="px-2 py-1 align-middle text-blue-950 truncate">👤 ${escapeHtml(techName)}</td>
+          <td class="px-2 py-1 text-right align-middle whitespace-nowrap">
+            ${amountVal > 0
+              ? `<span class="inline-block px-1.5 py-0.5 rounded bg-red-600 text-white text-[10px]">${formatMoney(amountVal)}</span>`
+              : `<span class="text-slate-400 text-[10px]">—</span>`}
+          </td>
+          <td class="px-2 py-1 text-center align-middle whitespace-nowrap">${statusBadge}</td>
+          <td class="px-2 py-1 text-center align-middle whitespace-nowrap">
+            <div class="inline-flex items-center gap-1.5">
+              <label title="Tích để xác nhận kế toán đã kiểm tra"
+                class="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-slate-300 bg-white hover:border-emerald-500 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 text-[10px] cursor-pointer select-none transition">
+                <input type="checkbox" onchange="toggleKtChecked(${t.id}, this.checked)"
+                  class="w-3.5 h-3.5 rounded accent-emerald-600 cursor-pointer" />
+                <span>Duyệt</span>
+              </label>
+              <button type="button" onclick="openTaskDetailModal(${t.id})" title="Xem chi tiết & ảnh bill"
+                class="px-1.5 py-0.5 bg-blue-50 hover:bg-blue-100 text-blue-800 rounded text-[10px] border border-blue-200">
+                👁️
+              </button>
+            </div>
+          </td>
+        </tr>`;
+      }).join("");
+    }
+
+    function renderKtAuditCardMobile(t) {
+      const isDone = t.status === "Đã xong";
+      const isDoing = t.status === "Đang làm";
+      const doneIso = isDone ? getTaskCompletedAt(t) : null;
+      const durShort = isDone ? formatDuration(t.created_at, doneIso, false) : "";
+      const statusBadge = isDone
+        ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px]">✅ ${formatTime(doneIso)} (${durShort})</span>`
+        : (isDoing
+          ? `<span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px]">🔧 Đang làm</span>`
+          : `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px]">⏳ Chờ làm</span>`);
+      const amountVal = Number(t.amount) || 0;
+      const custPhoneClean = normalizePhone(t.customer_phone);
+      const techName = t.technician || UNASSIGNED_LABEL;
+      const photoCount = (t.photo_site ? 1 : 0) + (t.photo_slip ? 1 : 0);
+      const hasPhotos = photoCount > 0;
+      const isExpanded = expandedTaskExtras.has(t.id);
+
+      return `
+      <div class="bg-white rounded-xl border ${isDone ? 'border-blue-300' : 'border-slate-200'} shadow-sm overflow-hidden">
+        <div class="px-2.5 py-1.5 ${isDone ? 'bg-blue-50/70 border-b border-blue-100' : 'bg-slate-50 border-b border-slate-100'} flex items-center justify-between gap-1">
+          <div class="flex items-center gap-1 flex-wrap min-w-0">
+            ${statusBadge}
+            <span class="px-1.5 py-0.5 rounded bg-[#172554] text-white text-[10px]">${escapeHtml(t.task_type)}</span>
+            <span class="text-[11px] text-slate-700 truncate">👤 ${escapeHtml(techName)}</span>
+          </div>
+          <span class="text-[10px] text-slate-500 shrink-0">${formatTime(t.created_at)}</span>
+        </div>
+
+        <div class="px-2.5 py-2 space-y-1.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="text-slate-900 text-[13.5px] leading-snug">${escapeHtml(t.customer_name)}</div>
+            ${amountVal > 0 ? `<span class="shrink-0 px-2 py-0.5 rounded-md bg-red-600 text-white text-[11px] font-medium">💰 ${formatMoney(amountVal)}</span>` : `<span class="shrink-0 px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px]">Không thu</span>`}
+          </div>
+
+          ${t.note ? `<div class="text-[11px] text-slate-700 bg-slate-50 border border-slate-200 px-2 py-1 rounded-lg ${isExpanded ? 'whitespace-pre-line' : 'line-clamp-2'}">📝 ${escapeHtml(t.note)}</div>` : ""}
+
+          <div class="flex items-center gap-1.5 pt-0.5">
+            <label class="flex-1 py-1.5 px-2.5 bg-white hover:bg-emerald-50 border border-slate-300 hover:border-emerald-500 text-slate-800 rounded-lg text-[11px] flex items-center justify-center gap-1.5 cursor-pointer select-none transition">
+              <input type="checkbox" onchange="toggleKtChecked(${t.id}, this.checked)"
+                class="w-3.5 h-3.5 rounded accent-emerald-600 cursor-pointer" />
+              <span>Tích duyệt kiểm tra</span>
+            </label>
+            <button type="button" onclick="toggleTaskExtras(${t.id})"
+              class="px-2.5 py-1.5 bg-slate-100 text-[#172554] rounded-lg text-[11px] border border-slate-200 shrink-0">
+              📷${photoCount} ${isExpanded ? "▲" : "▼"}
+            </button>
+          </div>
+        </div>
+
+        ${isExpanded ? `
+        <div class="px-2.5 pb-2.5 pt-1.5 space-y-2 bg-slate-50/70 border-t border-dashed border-slate-200">
+          ${hasPhotos ? `
+            <div class="grid grid-cols-2 gap-1.5">
+              ${t.photo_site ? `
+                <div onclick="viewTaskPhoto(${t.id}, 'photo_site')" class="cursor-pointer border border-slate-200 rounded-lg p-1 bg-white text-center">
+                  <img src="${t.photo_site}" class="w-full h-20 object-cover rounded mb-0.5" />
+                  <div class="text-[10px] text-slate-600">💵 Ảnh bill / tiền</div>
+                </div>` : ""}
+              ${t.photo_slip ? `
+                <div onclick="viewTaskPhoto(${t.id}, 'photo_slip')" class="cursor-pointer border border-emerald-200 rounded-lg p-1 bg-emerald-50/40 text-center">
+                  <img src="${t.photo_slip}" class="w-full h-20 object-cover rounded mb-0.5" />
+                  <div class="text-[10px] text-emerald-800">🧾 Ảnh phiếu thu</div>
+                </div>` : ""}
+            </div>
+          ` : `<div class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200/70 px-2 py-1 rounded-lg">⚠️ Kỹ thuật chưa chụp ảnh phiếu / bill tiền</div>`}
+
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="openEditTaskModal(${t.id})"
+              class="flex-1 py-1.5 bg-white text-slate-700 rounded-lg text-[11px] border border-slate-200">
+              ✏️ Sửa đơn
+            </button>
+            ${custPhoneClean ? `<a href="tel:${custPhoneClean}" class="flex-1 py-1.5 bg-blue-50 text-blue-800 rounded-lg text-[11px] border border-blue-200 text-center">📞 Gọi khách</a>` : ""}
+          </div>
+        </div>` : ""}
+      </div>`;
+    }
+
     function renderKtAuditView() {
       const techVal = document.getElementById("filterTech")?.value || "ALL";
       const typeVal = document.getElementById("filterType")?.value || "ALL";
       const kw = removeAccents((document.getElementById("searchInput")?.value || "").trim());
 
-      const shownList = allTasks.filter(t => {
+      const allUnchecked = allTasks.filter(t => {
         if (t.kt_checked) return false;
         const tTech = t.technician || UNASSIGNED_LABEL;
         if (techVal !== "ALL" && tTech !== techVal) return false;
@@ -1355,170 +1578,111 @@
           if (!hay.includes(kw)) return false;
         }
         return true;
-      }).sort((a, b) => {
-        const aDone = a.status === "Đã xong" ? 0 : 1;
-        const bDone = b.status === "Đã xong" ? 0 : 1;
-        if (aDone !== bDone) return aDone - bDone;
-        return new Date(b.created_at) - new Date(a.created_at);
       });
 
+      const readyDoneList = allUnchecked
+        .filter(t => t.status === "Đã xong")
+        .sort((a, b) => new Date(getTaskCompletedAt(b) || b.created_at) - new Date(getTaskCompletedAt(a) || a.created_at));
+
+      const unfinishedList = allUnchecked
+        .filter(t => t.status !== "Đã xong")
+        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
       const container = document.getElementById("ktAuditList");
-      if (shownList.length === 0) {
+
+      if (readyDoneList.length === 0 && unfinishedList.length === 0) {
         container.innerHTML = `
           <div class="bg-white rounded-2xl p-8 text-center border border-emerald-200 shadow-sm">
             <div class="text-2xl mb-1.5">✅</div>
-            <div class="font-medium text-emerald-800 text-sm">Không còn việc nào chưa kiểm tra theo bộ lọc này!</div>
+            <div class="font-medium text-emerald-800 text-sm">Tất cả công việc đã được kế toán kiểm tra!</div>
           </div>`;
         return;
       }
 
-      const totalMoney = shownList.reduce((s, t) => s + (Number(t.amount) || 0), 0);
-      const doneCount = shownList.filter(t => t.status === "Đã xong").length;
+      const readyMoney = readyDoneList.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+      const unfinishedMoney = unfinishedList.reduce((s, t) => s + (Number(t.amount) || 0), 0);
 
-      const mobileCardsHtml = shownList.map(t => {
-        const isDone = t.status === "Đã xong";
-        const isDoing = t.status === "Đang làm";
-        const statusBadge = isDone
-          ? `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-medium text-[11px]">✅ Đã xong</span>`
-          : (isDoing
-            ? `<span class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 font-medium text-[11px]">🔧 Đang làm</span>`
-            : `<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-medium text-[11px]">⏳ Chờ làm</span>`);
-        const amountVal = Number(t.amount) || 0;
-        const custPhoneClean = normalizePhone(t.customer_phone);
-        const techName = t.technician || UNASSIGNED_LABEL;
-        const hasPhotos = t.photo_site || t.photo_slip;
-
-        return `
-        <div class="bg-white rounded-2xl border ${isDone ? 'border-rose-300' : 'border-slate-200'} shadow-sm overflow-hidden">
-          <div class="px-3.5 py-2 ${isDone ? 'bg-rose-50/70 border-b border-rose-100' : 'bg-slate-50 border-b border-slate-100'} flex items-center justify-between gap-1.5">
-            <div class="flex items-center gap-1.5 flex-wrap min-w-0">
-              ${statusBadge}
-              <span class="px-2 py-0.5 rounded-md bg-slate-800 text-white font-medium text-[11px]">${escapeHtml(t.task_type)}</span>
-              <span class="text-xs text-slate-700">👤 ${escapeHtml(techName)}</span>
+      // Mobile view
+      const mobileMainHtml = readyDoneList.length > 0
+        ? `<div class="space-y-2.5">
+            <div class="px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-950 text-xs flex items-center justify-between">
+              <span>🧾 Đã xong — Chờ KT duyệt (${readyDoneList.length} việc)</span>
+              ${readyMoney > 0 ? `<span class="text-red-600">💰 ${formatMoney(readyMoney)}</span>` : ""}
             </div>
-            <span class="text-[11px] text-slate-500 shrink-0">${formatTime(t.created_at)}</span>
-          </div>
+            ${readyDoneList.map(renderKtAuditCardMobile).join("")}
+          </div>`
+        : `<div class="bg-white rounded-xl p-5 text-center border border-emerald-200 text-xs text-emerald-800">
+            ✅ Tất cả việc <b>Đã xong</b> đều đã được kế toán kiểm tra!
+          </div>`;
 
-          <div class="p-3.5 space-y-2">
-            <div class="flex items-start justify-between gap-2">
-              <div class="font-normal text-slate-900 text-[15px] leading-snug">${escapeHtml(t.customer_name)}</div>
-              ${amountVal > 0 ? `<span class="shrink-0 px-2.5 py-0.5 rounded-lg bg-red-600 text-white text-xs font-medium">💰 ${formatMoney(amountVal)}</span>` : `<span class="shrink-0 px-2 py-0.5 rounded-lg bg-slate-100 text-slate-500 text-[11px]">Không thu tiền</span>`}
-            </div>
+      const mobileUnfinishedHtml = unfinishedList.length > 0
+        ? `<div class="space-y-2 pt-1">
+            <button type="button" onclick="toggleUnfinishedKtSection()"
+              class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs flex items-center justify-between">
+              <span>⏳ Việc kỹ thuật chưa làm xong (${unfinishedList.length} việc)</span>
+              <span class="text-blue-700">${showUnfinishedInKtAudit ? "▲ Thu gọn" : "▼ Xem thêm"}</span>
+            </button>
+            ${showUnfinishedInKtAudit ? `<div class="space-y-2.5">${unfinishedList.map(renderKtAuditCardMobile).join("")}</div>` : ""}
+          </div>`
+        : "";
 
-            ${t.note ? `<div class="text-xs text-slate-700 bg-slate-50 border border-slate-200 px-2.5 py-1.5 rounded-xl whitespace-pre-line">📝 ${escapeHtml(t.note)}</div>` : ""}
+      // Desktop table view
+      const tableHeadCols = `
+        <thead class="text-[11px] uppercase tracking-wide">
+          <tr>
+            <th class="px-1.5 py-1.5 text-center w-24">STT / Nhận</th>
+            <th class="px-2.5 py-1.5 w-[40%]">Tên khách hàng</th>
+            <th class="px-2 py-1.5 w-28">Cụm địa điểm</th>
+            <th class="px-2 py-1.5 w-32">Nhân viên đi</th>
+            <th class="px-2 py-1.5 text-right w-24">Tiền thu</th>
+            <th class="px-2 py-1.5 text-center w-40">Trạng thái & Giờ xong</th>
+            <th class="px-2 py-1.5 text-center w-32">KT duyệt & Xem</th>
+          </tr>
+        </thead>`;
 
-            ${hasPhotos ? `
-              <div class="grid grid-cols-2 gap-2 pt-0.5">
-                ${t.photo_site ? `
-                  <div onclick="viewTaskPhoto(${t.id}, 'photo_site')" class="cursor-pointer border border-slate-200 rounded-xl p-1 bg-slate-50 text-center">
-                    <img src="${t.photo_site}" class="w-full h-20 object-cover rounded-lg mb-1" />
-                    <div class="text-[11px] text-slate-600">💵 Ảnh bill / tiền</div>
-                  </div>` : ""}
-                ${t.photo_slip ? `
-                  <div onclick="viewTaskPhoto(${t.id}, 'photo_slip')" class="cursor-pointer border border-emerald-200 rounded-xl p-1 bg-emerald-50/50 text-center">
-                    <img src="${t.photo_slip}" class="w-full h-20 object-cover rounded-lg mb-1" />
-                    <div class="text-[11px] text-emerald-800">🧾 Ảnh phiếu thu</div>
-                  </div>` : ""}
+      const desktopReadyHtml = readyDoneList.length > 0
+        ? `<div class="bg-white rounded-xl shadow-sm border border-slate-300 overflow-hidden">
+            <div class="pvkb-table-bar px-3 py-1.5 flex items-center justify-between text-xs">
+              <span>🧾 ĐÃ XONG — CHỜ KẾ TOÁN KIỂM TRA (${readyDoneList.length} việc)</span>
+              <div class="flex items-center gap-2">
+                ${readyMoney > 0 ? `<span class="px-2 py-0 rounded-full bg-red-600 text-white text-[10px]">💰 Cần thu: ${formatMoney(readyMoney)}</span>` : ""}
+                <button type="button" onclick="openTableColorModal()" title="Đổi màu thanh tiêu đề bảng"
+                  class="px-2 py-0.5 rounded bg-white/15 hover:bg-white/25 border border-white/25 text-[10px] transition">
+                  🎨 Màu bảng
+                </button>
               </div>
-            ` : `<div class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200/70 px-2.5 py-1 rounded-lg">⚠️ Kỹ thuật chưa chụp ảnh phiếu / bill tiền</div>`}
-
-            <div class="flex items-center gap-1.5 pt-1">
-              <button type="button" onclick="toggleKtChecked(${t.id}, true)"
-                class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-medium rounded-xl text-xs shadow-sm transition">
-                ✅ Tích đã kiểm tra
-              </button>
-              <button type="button" onclick="openEditTaskModal(${t.id})"
-                class="px-3 py-2 bg-slate-100 hover:bg-blue-100 text-slate-700 rounded-xl text-xs border border-slate-200">
-                ✏️ Sửa
-              </button>
-              ${custPhoneClean ? `<a href="tel:${custPhoneClean}" class="px-3 py-2 bg-blue-50 text-blue-800 rounded-xl text-xs border border-blue-200">📞</a>` : ""}
             </div>
-          </div>
-        </div>`;
-      }).join("");
+            <div class="overflow-x-auto">
+              <table class="pvkb-table table-fixed text-left">
+                ${tableHeadCols}
+                <tbody class="text-xs">${renderKtAuditRowsDesktop(readyDoneList)}</tbody>
+              </table>
+            </div>
+          </div>`
+        : `<div class="bg-white rounded-xl p-6 text-center border border-emerald-200 shadow-sm text-xs text-emerald-800">
+            ✅ Tất cả công việc <b>Đã xong</b> đều đã được kế toán duyệt kiểm tra!
+          </div>`;
 
-      const desktopKtTableHtml = `
-        <div class="bg-white rounded-xl shadow-sm border border-slate-300 overflow-hidden">
-          <div class="px-3 py-1.5 bg-[#1e3a8a] text-white flex items-center justify-between text-xs font-normal">
-            <span>🧾 VIỆC KẾ TOÁN CHƯA KIỂM TRA (${shownList.length} việc • ${doneCount} việc đã xong)</span>
-            ${totalMoney > 0 ? `<span class="px-2 py-0.5 rounded-full bg-red-600 text-white text-[11px]">💰 Tổng thu chưa kiểm: ${formatMoney(totalMoney)}</span>` : ""}
-          </div>
-          <div class="overflow-x-auto">
-            <table class="pvkb-table table-fixed text-left">
-              <thead class="bg-[#172554] text-white text-[11px] uppercase tracking-wide">
-                <tr>
-                  <th class="px-1.5 py-1.5 text-center w-24">STT / Nhận</th>
-                  <th class="px-2.5 py-1.5 w-[40%]">Tên khách hàng</th>
-                  <th class="px-2 py-1.5 w-28">Cụm địa điểm</th>
-                  <th class="px-2 py-1.5 w-32">Nhân viên đi</th>
-                  <th class="px-2 py-1.5 text-right w-24">Tiền thu</th>
-                  <th class="px-2 py-1.5 text-center w-40">Trạng thái & Giờ xong</th>
-                  <th class="px-2 py-1.5 text-center w-32">Duyệt & Chi tiết</th>
-                </tr>
-              </thead>
-              <tbody class="text-xs">
-                ${shownList.map((t, idx) => {
-                  const zone = detectAreaZone(t);
-                  const isDone = t.status === "Đã xong";
-                  const isDoing = t.status === "Đang làm";
-                  const doneIso = isDone ? getTaskCompletedAt(t) : null;
-                  const durShort = isDone ? formatDuration(t.created_at, doneIso, false) : "";
-                  const statusBadge = isDone
-                    ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px]">✅ ${formatTime(doneIso)} (${durShort})</span>`
-                    : (isDoing
-                      ? `<span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px]">🔧 Đang làm</span>`
-                      : `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px]">⏳ Chờ làm</span>`);
-                  const amountVal = Number(t.amount) || 0;
-                  const techName = t.technician || UNASSIGNED_LABEL;
-                  const photoCount = (t.photo_site ? 1 : 0) + (t.photo_slip ? 1 : 0);
-                  return `
-                  <tr onclick="if(!event.target.closest('button')) openTaskDetailModal(${t.id})"
-                    class="${isDone ? 'bg-amber-50/40' : 'bg-white'} cursor-pointer transition-colors leading-tight">
-                    <td class="px-1.5 py-1 text-center align-middle whitespace-nowrap">
-                      <span class="text-slate-700">${idx + 1}</span>
-                      <span class="text-[10px] text-slate-400 ml-1">${formatTime(t.created_at)}</span>
-                    </td>
-                    <td class="px-2.5 py-1 align-middle">
-                      <div class="flex items-center gap-1.5 flex-wrap">
-                        <span class="text-slate-900 text-xs break-words">${escapeHtml(t.customer_name)}</span>
-                        <span class="px-1.5 py-0 rounded bg-slate-100 text-slate-600 border border-slate-200 text-[10px]">${escapeHtml(t.task_type)}</span>
-                        ${photoCount > 0 ? `<span class="text-emerald-700 text-[10px]">📷${photoCount}</span>` : ""}
-                      </div>
-                    </td>
-                    <td class="px-2 py-1 align-middle truncate">
-                      <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-50/80 border border-blue-200/80 text-blue-950 text-[11px]">
-                        <span>${zone.icon}</span><span class="truncate">${escapeHtml(zone.name)}</span>
-                      </span>
-                    </td>
-                    <td class="px-2 py-1 align-middle text-blue-950 truncate">👤 ${escapeHtml(techName)}</td>
-                    <td class="px-2 py-1 text-right align-middle whitespace-nowrap">
-                      ${amountVal > 0
-                        ? `<span class="inline-block px-1.5 py-0.5 rounded bg-red-600 text-white text-[10px]">${formatMoney(amountVal)}</span>`
-                        : `<span class="text-slate-400 text-[10px]">—</span>`}
-                    </td>
-                    <td class="px-2 py-1 text-center align-middle whitespace-nowrap">${statusBadge}</td>
-                    <td class="px-2 py-1 text-center align-middle whitespace-nowrap">
-                      <div class="inline-flex items-center gap-1">
-                        <button type="button" onclick="toggleKtChecked(${t.id}, true)"
-                          class="px-2 py-0.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[10px] transition">
-                          ✅ Đã kiểm
-                        </button>
-                        <button type="button" onclick="openTaskDetailModal(${t.id})"
-                          class="px-1.5 py-0.5 bg-blue-50 hover:bg-blue-100 text-blue-800 rounded text-[10px] border border-blue-200">
-                          👁️
-                        </button>
-                      </div>
-                    </td>
-                  </tr>`;
-                }).join("")}
-              </tbody>
-            </table>
-          </div>
-        </div>`;
+      const desktopUnfinishedHtml = unfinishedList.length > 0
+        ? `<div class="bg-white rounded-xl shadow-sm border border-slate-300 overflow-hidden">
+            <button type="button" onclick="toggleUnfinishedKtSection()"
+              class="w-full px-3 py-2 bg-slate-100 hover:bg-slate-200/70 text-slate-700 flex items-center justify-between text-xs transition">
+              <span>⏳ Việc đang làm / chờ làm chưa kiểm (${unfinishedList.length} việc${unfinishedMoney > 0 ? " • 💰 " + formatMoney(unfinishedMoney) : ""}) — kỹ thuật chưa bấm xong</span>
+              <span class="text-blue-700 text-[11px]">${showUnfinishedInKtAudit ? "▲ Thu gọn" : "▼ Bấm để xem"}</span>
+            </button>
+            ${showUnfinishedInKtAudit ? `
+              <div class="overflow-x-auto border-t border-slate-200">
+                <table class="pvkb-table table-fixed text-left">
+                  ${tableHeadCols}
+                  <tbody class="text-xs">${renderKtAuditRowsDesktop(unfinishedList)}</tbody>
+                </table>
+              </div>` : ""}
+          </div>`
+        : "";
 
       container.innerHTML = `
-        <div class="lg:hidden space-y-3">${mobileCardsHtml}</div>
-        <div class="hidden lg:block">${desktopKtTableHtml}</div>`;
+        <div class="lg:hidden space-y-3">${mobileMainHtml}${mobileUnfinishedHtml}</div>
+        <div class="hidden lg:block space-y-3">${desktopReadyHtml}${desktopUnfinishedHtml}</div>`;
     }
 
     // ==================== GOM CỤM GPS 5 - 10 KM ====================
@@ -1909,11 +2073,31 @@
       }
     }
 
-    function showToast(msg) {
+    function showToast(msg, undoLabel = null, undoCallback = null) {
       const t = document.getElementById("toast");
-      t.textContent = msg;
+      if (toastTimer) clearTimeout(toastTimer);
+      t.innerHTML = "";
+      const span = document.createElement("span");
+      span.textContent = msg;
+      t.appendChild(span);
+      if (undoLabel && typeof undoCallback === "function") {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[11px] font-medium hover:bg-amber-300 shrink-0";
+        btn.textContent = undoLabel;
+        btn.onclick = () => {
+          t.classList.add("hidden");
+          t.classList.remove("flex");
+          undoCallback();
+        };
+        t.appendChild(btn);
+      }
       t.classList.remove("hidden");
-      setTimeout(() => t.classList.add("hidden"), 2600);
+      t.classList.add("flex");
+      toastTimer = setTimeout(() => {
+        t.classList.add("hidden");
+        t.classList.remove("flex");
+      }, undoCallback ? 4800 : 2600);
     }
 
     async function loadData() {
@@ -2078,14 +2262,15 @@
              d.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" });
     }
 
-    // ==================== THẺ CÔNG VIỆC GỌN GÀNG (CÓ ZALO KHÁCH, ĐÃ BỎ SMS) ====================
+    // ==================== THẺ CÔNG VIỆC ĐIỆN THOẠI (SIÊU GỌN, THÔNG MINH, MỞ RỘNG KHI CẦN) ====================
     function renderTaskCard(t) {
       const admin = isAdmin();
       const cardFrame = t.status === "Đã xong"
-        ? { outer: "border-emerald-300/90 hover:border-emerald-400", topBar: "bg-gradient-to-r from-emerald-50 via-teal-50/60 to-white border-b border-emerald-200/80", strip: "bg-emerald-500" }
+        ? { outer: "border-emerald-300/90", topBar: "bg-emerald-50/75 border-b border-emerald-200/70", strip: "bg-emerald-500", statusPill: "bg-emerald-100 text-emerald-800 border-emerald-200" }
         : (t.status === "Đang làm"
-          ? { outer: "border-blue-300/90 hover:border-blue-400", topBar: "bg-gradient-to-r from-blue-50 via-sky-50/70 to-white border-b border-blue-200/80", strip: "bg-blue-600" }
-          : { outer: "border-amber-300/90 hover:border-amber-400", topBar: "bg-gradient-to-r from-amber-50 via-orange-50/40 to-white border-b border-amber-200/80", strip: "bg-amber-500" });
+          ? { outer: "border-blue-300/90", topBar: "bg-blue-50/75 border-b border-blue-200/70", strip: "bg-blue-600", statusPill: "bg-blue-100 text-blue-800 border-blue-200" }
+          : { outer: "border-amber-300/90", topBar: "bg-amber-50/75 border-b border-amber-200/70", strip: "bg-amber-500", statusPill: "bg-amber-100 text-amber-800 border-amber-200" });
+
       const mapUrl = getMapUrl(t);
       const showMapText = t.customer_map && !/^https?:\/\//i.test(t.customer_map);
       const addressLine = [showMapText ? t.customer_map : "", t.customer_address || ""].filter(Boolean).join(" • ");
@@ -2098,30 +2283,39 @@
       const photoCount = (t.photo_site ? 1 : 0) + (t.photo_slip ? 1 : 0);
       const isExpanded = expandedTaskExtras.has(t.id);
       const zone = detectAreaZone(t);
+      const amountVal = Number(t.amount) || 0;
+      const isDone = t.status === "Đã xong";
+      const doneIso = isDone ? getTaskCompletedAt(t) : null;
+      const durShort = isDone ? formatDuration(t.created_at, doneIso, false) : "";
+      const durFull = isDone ? formatDuration(t.created_at, doneIso, true) : "";
 
-      // Tạo danh sách nút thao tác nhanh đều đẹp trên 1 hàng
+      const statusCompactLabel = isDone
+        ? `✅ Xong${durShort ? " • " + durShort : ""}`
+        : (t.status === "Đang làm" ? "🔧 Đang làm" : "⏳ Chờ làm");
+
+      // 4 nút thao tác nhanh gọn đẹp trên 1 dòng
       const actionBtns = [];
       if (hasCustPhone) {
         actionBtns.push(`
           <a href="tel:${custPhoneClean}"
-            class="py-1.5 px-2 bg-blue-700 text-white rounded-lg text-[11px] font-normal text-center active:bg-blue-800 truncate">
+            class="py-1 px-1.5 bg-blue-700 text-white rounded-lg text-[11px] font-normal text-center active:bg-blue-800 truncate">
             📞 Gọi
           </a>`);
         actionBtns.push(`
           <a href="https://zalo.me/${custZaloDigits}" target="_blank"
-            class="py-1.5 px-2 bg-cyan-50 border border-cyan-200 text-cyan-900 rounded-lg text-[11px] font-normal text-center active:bg-cyan-100 truncate">
+            class="py-1 px-1.5 bg-cyan-50 border border-cyan-200 text-cyan-900 rounded-lg text-[11px] font-normal text-center active:bg-cyan-100 truncate">
             💬 Zalo KH
           </a>`);
       }
       actionBtns.push(`
         <a href="${mapUrl}" target="_blank"
-          class="py-1.5 px-2 bg-blue-50 border border-blue-200 text-blue-900 rounded-lg text-[11px] font-normal text-center active:bg-blue-100 truncate">
+          class="py-1 px-1.5 bg-blue-50 border border-blue-200 text-blue-900 rounded-lg text-[11px] font-normal text-center active:bg-blue-100 truncate">
           🗺️ Định vị
         </a>`);
       if (admin) {
         actionBtns.push(`
           <button type="button" onclick="openZaloWithCopy(${t.id})"
-            class="py-1.5 px-2 bg-sky-100 border border-sky-200 text-sky-900 rounded-lg text-[11px] font-normal text-center active:bg-sky-200 truncate">
+            class="py-1 px-1.5 bg-sky-100 border border-sky-200 text-sky-900 rounded-lg text-[11px] font-normal text-center active:bg-sky-200 truncate">
             💬 Zalo KT
           </button>`);
       }
@@ -2132,14 +2326,14 @@
                           : "grid-cols-1";
 
       const commentsHtml = comments.length > 0
-        ? `<div class="space-y-1.5 mb-2 max-h-36 overflow-y-auto">
+        ? `<div class="space-y-1 mb-1.5 max-h-32 overflow-y-auto">
             ${comments.map(c => `
-              <div class="bg-blue-50/70 border border-blue-100 rounded-lg px-2.5 py-1.5 flex items-start justify-between gap-2">
+              <div class="bg-blue-50/70 border border-blue-100 rounded-lg px-2 py-1 flex items-start justify-between gap-2">
                 <div class="min-w-0 flex-1">
-                  <div class="text-xs text-slate-800 break-words whitespace-pre-line">
+                  <div class="text-[11px] text-slate-800 break-words whitespace-pre-line">
                     ${c.author ? `<b class="text-blue-900">${escapeHtml(c.author)}:</b> ` : ""}${escapeHtml(c.text)}
                   </div>
-                  <div class="text-[10px] text-slate-400">🕒 ${formatTime(c.created_at)}</div>
+                  <div class="text-[9.5px] text-slate-400">🕒 ${formatTime(c.created_at)}</div>
                 </div>
                 ${admin ? `<button onclick="deleteComment(${t.id}, ${c.id})" class="text-slate-300 hover:text-red-500 text-xs px-1 shrink-0">✕</button>` : ""}
               </div>
@@ -2147,139 +2341,132 @@
           </div>`
         : "";
 
-      const amountVal = Number(t.amount) || 0;
       return `
-      <div class="bg-white rounded-2xl border-2 ${cardFrame.outer} shadow-md shadow-slate-900/5 hover:shadow-lg transition-all overflow-hidden">
-        <!-- Thanh màu nhấn đỉnh đơn -->
-        <div class="h-1 w-full ${cardFrame.strip}"></div>
+      <div class="bg-white rounded-xl border ${cardFrame.outer} shadow-sm overflow-hidden">
+        <div class="h-0.5 w-full ${cardFrame.strip}"></div>
 
-        <!-- Phần đầu đơn (Header đóng khung) -->
-        <div class="${cardFrame.topBar} px-3.5 py-2 flex items-center justify-between gap-1.5">
-          <div class="flex items-center gap-1.5 flex-wrap min-w-0">
-            <span class="px-2 py-0.5 rounded-md bg-slate-900 text-white font-normal text-[10px] tracking-wide shadow-sm">${escapeHtml(t.task_type)}</span>
-            <span class="px-2 py-0.5 rounded-md ${isUnassigned ? 'bg-rose-100 text-rose-700 border border-rose-200' : 'bg-white text-blue-950 border border-blue-200/80 shadow-sm'} font-normal text-[11px]">
+        <!-- Dòng 1: Loại việc + Kỹ thuật + Khu vực + Giờ + Sửa/Xóa (1 dòng gọn) -->
+        <div class="${cardFrame.topBar} px-2.5 py-1.5 flex items-center justify-between gap-1">
+          <div class="flex items-center gap-1 flex-wrap min-w-0">
+            <span class="px-1.5 py-0.5 rounded bg-[#172554] text-white text-[10px] leading-none">${escapeHtml(t.task_type)}</span>
+            <span class="px-1.5 py-0.5 rounded ${isUnassigned ? 'bg-rose-100 text-rose-700 border border-rose-200' : 'bg-white text-blue-950 border border-blue-200/80'} text-[10.5px] leading-none">
               ${isUnassigned ? "⚠️ Chưa giao" : "👤 " + escapeHtml(techName)}
             </span>
-            <span class="px-1.5 py-0.5 rounded-md bg-white/90 text-slate-600 border border-slate-200 text-[10px] font-normal">${zone.icon} ${escapeHtml(zone.name)}</span>
+            <span class="px-1.5 py-0.5 rounded bg-white/90 text-slate-600 border border-slate-200 text-[10px] leading-none">${zone.icon} ${escapeHtml(zone.name)}</span>
           </div>
           <div class="flex items-center gap-1 shrink-0">
-            <span class="text-[10px] text-slate-500 font-normal">📥 ${formatTime(t.created_at)}</span>
+            <span class="text-[10px] text-slate-500">${formatTime(t.created_at)}</span>
             ${admin ? `
-              <button onclick="openEditTaskModal(${t.id})" class="p-1 bg-white hover:bg-blue-50 text-slate-700 border border-slate-200 rounded-lg text-[11px] shadow-sm transition" title="Sửa">✏️</button>
-              <button onclick="deleteTask(${t.id})" class="p-1 text-slate-400 hover:text-rose-600 text-[11px] transition" title="Xóa">🗑️</button>
+              <button onclick="openEditTaskModal(${t.id})" class="p-0.5 bg-white hover:bg-blue-50 text-slate-700 border border-slate-200 rounded text-[10px]" title="Sửa">✏️</button>
+              <button onclick="deleteTask(${t.id})" class="p-0.5 text-slate-400 hover:text-rose-600 text-[10px]" title="Xóa">🗑️</button>
             ` : ""}
           </div>
         </div>
 
-        <!-- Thân đơn -->
-        <div class="p-3.5 space-y-2.5">
-          <!-- Tên khách hàng + Tiền cần thu + Địa chỉ + Nội dung -->
-          <div class="space-y-1.5">
-            <div class="flex items-start justify-between gap-2">
-              <div class="font-normal text-slate-900 text-[15px] leading-snug">${escapeHtml(t.customer_name)}</div>
-              ${amountVal > 0 ? `<span class="shrink-0 px-2.5 py-0.5 rounded-lg bg-red-600 text-white shadow-sm shadow-red-600/30 text-xs font-medium">💰 ${formatMoney(amountVal)}</span>` : ""}
-            </div>
-            ${addressLine ? `<div class="text-xs text-slate-600 leading-snug">📍 ${escapeHtml(addressLine)}</div>` : ""}
-            ${t.note ? `<div class="text-xs text-slate-800 bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl whitespace-pre-line font-medium">📝 ${escapeHtml(t.note)}</div>` : ""}
+        <!-- Phần hiển thị chính (nhỏ gọn, luôn thấy) -->
+        <div class="px-2.5 py-2 space-y-1.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="text-slate-900 text-[13.5px] leading-snug font-normal">${escapeHtml(t.customer_name)}</div>
+            ${amountVal > 0 ? `<span class="shrink-0 px-2 py-0.5 rounded-md bg-red-600 text-white text-[11px] font-medium">💰 ${formatMoney(amountVal)}</span>` : ""}
           </div>
 
-          <!-- Thanh nút thao tác nhanh (Gọi | Zalo KH | Định vị | Zalo KT) -->
-          <div class="grid ${gridColsClass} gap-1.5">
+          ${addressLine ? `<div class="text-[11px] text-slate-500 leading-tight ${isExpanded ? '' : 'truncate'}">📍 ${escapeHtml(addressLine)}</div>` : ""}
+
+          ${t.note ? `<div class="text-[11.5px] text-slate-700 bg-slate-50 border border-slate-200/80 px-2 py-1 rounded-lg ${isExpanded ? 'whitespace-pre-line' : 'line-clamp-2'}">📝 ${escapeHtml(t.note)}</div>` : ""}
+
+          <!-- 4 nút thao tác nhanh (Gọi | Zalo KH | Định vị | Zalo KT) -->
+          <div class="grid ${gridColsClass} gap-1 pt-0.5">
             ${actionBtns.join("")}
           </div>
+        </div>
 
+        <!-- Thanh tóm tắt & nút Mở rộng (chạm cả dòng để mở/thu gọn) -->
+        <div onclick="toggleTaskExtras(${t.id})"
+          class="px-2.5 py-1.5 bg-slate-50/90 border-t border-slate-100 flex items-center justify-between gap-2 text-[10.5px] cursor-pointer active:bg-blue-50/60 select-none">
+          <div class="flex items-center gap-1.5 min-w-0 overflow-hidden">
+            <span class="px-1.5 py-0.5 rounded border ${cardFrame.statusPill} text-[10px] leading-none shrink-0">${statusCompactLabel}</span>
+            ${t.kt_checked
+              ? `<span class="text-emerald-700 shrink-0" title="Kế toán đã kiểm tra">🧾✓</span>`
+              : `<span class="text-slate-400 shrink-0" title="Kế toán chưa kiểm tra">🧾</span>`}
+            <span class="text-slate-500 shrink-0">📷${photoCount}/2</span>
+            ${comments.length > 0 ? `<span class="text-blue-700 shrink-0">💬${comments.length}</span>` : ""}
+          </div>
+          <span class="text-[#172554] font-medium shrink-0">${isExpanded ? "▲ Thu gọn" : "▼ Mở rộng"}</span>
+        </div>
+
+        <!-- Phần mở rộng: Đổi trạng thái + Kế toán kiểm tra + Copy + Ảnh + Bình luận -->
+        ${isExpanded ? `
+        <div class="px-2.5 pb-2.5 pt-2 space-y-2 bg-slate-50/70 border-t border-dashed border-slate-200">
           <!-- 3 nút trạng thái -->
           <div class="grid grid-cols-3 gap-1.5">
             <button onclick="updateStatus(${t.id}, 'Chờ làm')"
-              class="py-1.5 rounded-xl text-[11px] font-normal transition border ${t.status === 'Chờ làm' ? 'bg-amber-500 text-white border-amber-600 shadow-sm' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'}">
+              class="py-1.5 rounded-lg text-[11px] font-normal transition border ${t.status === 'Chờ làm' ? 'bg-amber-500 text-white border-amber-600 shadow-xs' : 'bg-white text-slate-600 border-slate-200'}">
               ⏳ Chờ làm
             </button>
             <button onclick="updateStatus(${t.id}, 'Đang làm')"
-              class="py-1.5 rounded-xl text-[11px] font-normal transition border ${t.status === 'Đang làm' ? 'bg-blue-700 text-white border-blue-800 shadow-sm' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'}">
+              class="py-1.5 rounded-lg text-[11px] font-normal transition border ${t.status === 'Đang làm' ? 'bg-blue-700 text-white border-blue-800 shadow-xs' : 'bg-white text-slate-600 border-slate-200'}">
               🔧 Đang làm
             </button>
             <button onclick="updateStatus(${t.id}, 'Đã xong')"
-              class="py-1.5 rounded-xl text-[11px] font-normal transition border ${t.status === 'Đã xong' ? 'bg-emerald-600 text-white border-emerald-700 shadow-sm' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'}">
+              class="py-1.5 rounded-lg text-[11px] font-normal transition border ${t.status === 'Đã xong' ? 'bg-emerald-600 text-white border-emerald-700 shadow-xs' : 'bg-white text-slate-600 border-slate-200'}">
               ✅ Đã xong
             </button>
           </div>
 
-          ${t.status === "Đã xong" ? (() => {
-            const doneIso = getTaskCompletedAt(t);
-            const durText = formatDuration(t.created_at, doneIso, true);
-            return `
-            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-900">
-              <span>✅ Xong lúc: <b>${formatTime(doneIso)}</b></span>
-              <span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white font-medium text-[10px]">⏱️ ${durText}</span>
-            </div>`;
-          })() : ""}
-        </div>
+          ${isDone ? `
+          <div class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-[10.5px] text-emerald-900">
+            <span>✅ Xong lúc: <b>${formatTime(doneIso)}</b></span>
+            <span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px]">⏱️ ${durFull}</span>
+          </div>` : ""}
 
-        <!-- Mục Kế toán kiểm tra (Thu phiếu / Thu tiền) -->
-        <div class="px-3.5 py-2 border-t border-slate-200/80 ${t.kt_checked ? 'bg-emerald-50/80' : 'bg-white'} flex items-center justify-between gap-2">
-          ${admin ? `
-            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
-              <input type="checkbox" ${t.kt_checked ? "checked" : ""} onchange="toggleKtChecked(${t.id}, this.checked)"
-                class="w-4 h-4 rounded accent-emerald-600 cursor-pointer" />
-              <span class="text-xs font-medium ${t.kt_checked ? 'text-emerald-700' : 'text-slate-700'}">
-                ${t.kt_checked ? "✅ Kế toán đã kiểm tra (phiếu & tiền)" : "🧾 Kế toán kiểm tra (chưa tích)"}
+          <!-- Kế toán kiểm tra + nút Copy -->
+          <div class="px-2.5 py-1.5 rounded-lg border ${t.kt_checked ? 'bg-emerald-50/90 border-emerald-200' : 'bg-white border-slate-200'} flex items-center justify-between gap-2">
+            ${admin ? `
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input type="checkbox" ${t.kt_checked ? "checked" : ""} onchange="toggleKtChecked(${t.id}, this.checked)"
+                  class="w-4 h-4 rounded accent-emerald-600 cursor-pointer" />
+                <span class="text-[11px] ${t.kt_checked ? 'text-emerald-700' : 'text-slate-700'}">
+                  ${t.kt_checked ? "✅ KT đã kiểm tra" : "🧾 Kế toán kiểm tra"}
+                </span>
+              </label>
+            ` : `
+              <span class="text-[11px] ${t.kt_checked ? 'text-emerald-700' : 'text-slate-400'}">
+                ${t.kt_checked ? "✅ Kế toán đã kiểm tra" : "🧾 Kế toán chưa kiểm tra"}
               </span>
-            </label>
-          ` : `
-            <div class="text-xs font-normal ${t.kt_checked ? 'text-emerald-700' : 'text-slate-400'}">
-              ${t.kt_checked ? "✅ Kế toán đã kiểm tra" : "🧾 Kế toán chưa kiểm tra"}
-            </div>
-          `}
-          ${t.kt_checked ? `<span class="text-[10px] font-normal px-2 py-0.5 rounded-full bg-emerald-600 text-white shrink-0">Đã duyệt</span>` : ""}
-        </div>
+            `}
+            ${admin ? `<button type="button" onclick="copyTaskToClipboard(this, ${t.id})" class="text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-md text-[10.5px] shrink-0">📋 Copy</button>` : ""}
+          </div>
 
-        <!-- Chân đơn (Footer đóng khung riêng) -->
-        <div class="bg-slate-50/90 border-t border-slate-200/80 px-3.5 py-2 flex items-center justify-between text-[11px]">
-          <button type="button" onclick="toggleTaskExtras(${t.id})"
-            class="flex items-center gap-2 font-normal ${isExpanded ? 'text-blue-700' : 'text-slate-600'} py-0.5">
-            <span>📷 Ảnh (${photoCount}/2)</span>
-            <span class="text-slate-300">•</span>
-            <span>💬 Bình luận (${comments.length})</span>
-            <span class="text-[10px] text-blue-600">${isExpanded ? "▲ Thu gọn" : "▼ Mở"}</span>
-          </button>
-          ${admin ? `<button type="button" onclick="copyTaskToClipboard(this, ${t.id})" class="text-indigo-700 hover:bg-indigo-100 font-normal px-2.5 py-1 bg-white border border-indigo-200 rounded-lg shadow-sm transition">📋 Copy</button>` : ""}
-        </div>
-
-        <!-- Khu vực mở rộng: Ảnh + Bình luận -->
-        ${isExpanded ? `
-        <div class="px-3.5 pb-3.5 pt-2.5 space-y-2.5 bg-slate-50/60 border-t border-dashed border-slate-200">
-          <div class="grid grid-cols-2 gap-2">
-            <div class="border border-dashed border-blue-300 rounded-xl p-2 text-center bg-white">
-              <div class="text-[11px] font-normal text-blue-900 mb-1">💵 Chụp bill / tiền</div>
-              ${t.photo_site ? `
-                <img src="${t.photo_site}" onclick="viewTaskPhoto(${t.id}, 'photo_site')" class="w-full h-24 object-cover rounded-lg mb-1.5 cursor-pointer border border-blue-100" />
-              ` : ""}
-              <label class="block w-full py-1.5 bg-blue-100 hover:bg-blue-200 text-blue-900 rounded-lg text-[11px] font-normal cursor-pointer">
+          <!-- Ảnh bill/tiền & Ảnh phiếu -->
+          <div class="grid grid-cols-2 gap-1.5">
+            <div class="border border-dashed border-blue-300 rounded-lg p-1.5 text-center bg-white">
+              <div class="text-[10.5px] text-blue-900 mb-1">💵 Chụp bill / tiền</div>
+              ${t.photo_site ? `<img src="${t.photo_site}" onclick="viewTaskPhoto(${t.id}, 'photo_site')" class="w-full h-20 object-cover rounded mb-1 cursor-pointer border border-blue-100" />` : ""}
+              <label class="block w-full py-1 bg-blue-100 hover:bg-blue-200 text-blue-900 rounded text-[10.5px] cursor-pointer">
                 ${t.photo_site ? "Chụp lại" : "+ Chụp / Chọn"}
                 <input type="file" accept="image/*" class="hidden" onchange="uploadPhoto(event, ${t.id}, 'photo_site')" />
               </label>
             </div>
 
-            <div class="border border-dashed border-blue-300 rounded-xl p-2 text-center bg-white">
-              <div class="text-[11px] font-normal text-blue-900 mb-1">🧾 Ảnh phiếu</div>
-              ${t.photo_slip ? `
-                <img src="${t.photo_slip}" onclick="viewTaskPhoto(${t.id}, 'photo_slip')" class="w-full h-24 object-cover rounded-lg mb-1.5 cursor-pointer border border-blue-100" />
-              ` : ""}
-              <label class="block w-full py-1.5 bg-blue-100 hover:bg-blue-200 text-blue-900 rounded-lg text-[11px] font-normal cursor-pointer">
+            <div class="border border-dashed border-emerald-300 rounded-lg p-1.5 text-center bg-white">
+              <div class="text-[10.5px] text-emerald-900 mb-1">🧾 Ảnh phiếu</div>
+              ${t.photo_slip ? `<img src="${t.photo_slip}" onclick="viewTaskPhoto(${t.id}, 'photo_slip')" class="w-full h-20 object-cover rounded mb-1 cursor-pointer border border-emerald-100" />` : ""}
+              <label class="block w-full py-1 bg-emerald-100 hover:bg-emerald-200 text-emerald-900 rounded text-[10.5px] cursor-pointer">
                 ${t.photo_slip ? "Chụp lại" : "+ Chụp / Chọn"}
                 <input type="file" accept="image/*" class="hidden" onchange="uploadPhoto(event, ${t.id}, 'photo_slip')" />
               </label>
             </div>
           </div>
 
+          <!-- Bình luận -->
           <div>
             ${commentsHtml}
             <div class="flex gap-1.5">
               <input id="comment-input-${t.id}" type="text" placeholder="Nhập bình luận, tiến độ, linh kiện..."
                 onkeydown="if(event.key==='Enter'){ event.preventDefault(); addComment(${t.id}); }"
-                class="flex-1 px-3 py-2 text-xs rounded-xl border border-blue-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                class="flex-1 px-2.5 py-1.5 text-[11px] rounded-lg border border-blue-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
               <button type="button" onclick="addComment(${t.id})"
-                class="px-3.5 py-2 bg-blue-700 text-white text-xs font-normal rounded-xl shrink-0 shadow-sm">
+                class="px-3 py-1.5 bg-[#172554] text-white text-[11px] rounded-lg shrink-0">
                 Gửi
               </button>
             </div>
@@ -2287,7 +2474,6 @@
         </div>` : ""}
       </div>`;
     }
-
 
     // ==================== GIAO DIỆN BẢNG TRÊN MÁY TÍNH CHO ADMIN ====================
     async function quickAssignTech(taskId, newTech) {
@@ -2648,13 +2834,19 @@
       return `
         <div class="bg-white rounded-xl shadow-sm border border-slate-300 overflow-hidden">
           ${headerTitle ? `
-            <div class="px-3 py-1.5 ${headerBadgeClass} flex items-center justify-between text-xs">
+            <div class="pvkb-table-bar px-3 py-1.5 flex items-center justify-between text-xs">
               <span>${headerTitle} (${tasksList.length} việc)</span>
-              ${totalMoney > 0 ? `<span class="px-2 py-0 rounded-full bg-red-600 text-white text-[10px]">💰 Tổng thu: ${formatMoney(totalMoney)}</span>` : ""}
+              <div class="flex items-center gap-2">
+                ${totalMoney > 0 ? `<span class="px-2 py-0 rounded-full bg-red-600 text-white text-[10px]">💰 Tổng thu: ${formatMoney(totalMoney)}</span>` : ""}
+                <button type="button" onclick="openTableColorModal()" title="Đổi màu thanh tiêu đề bảng"
+                  class="px-2 py-0.5 rounded bg-white/15 hover:bg-white/25 border border-white/25 text-[10px] transition">
+                  🎨 Màu bảng
+                </button>
+              </div>
             </div>` : ""}
           <div class="overflow-x-auto">
             <table class="pvkb-table table-fixed text-left">
-              <thead class="bg-[#172554] text-white text-[11px] uppercase tracking-wide">
+              <thead class="text-[11px] uppercase tracking-wide">
                 <tr>
                   <th class="px-1.5 py-1.5 text-center w-24">STT / Nhận</th>
                   <th class="px-2.5 py-1.5 w-[40%]">Tên khách hàng</th>
@@ -2684,6 +2876,7 @@
         if (techFilter !== "ALL" && tTech !== techFilter) return false;
         if (ktFilter === "CHECKED" && !t.kt_checked) return false;
         if (ktFilter === "UNCHECKED" && t.kt_checked) return false;
+        if (ktFilter === "WAIT_KT" && !(t.status === "Đã xong" && !t.kt_checked)) return false;
         if (typeFilter !== "ALL" && t.task_type !== typeFilter) return false;
         if (keyword) {
           const commentsText = Array.isArray(t.comments) ? t.comments.map(c => c.text).join(" ") : "";
@@ -2696,7 +2889,7 @@
       const pendingList = baseFiltered.filter(t => t.status === "Chờ làm");
       const doingList = baseFiltered.filter(t => t.status === "Đang làm");
       const doneList = baseFiltered.filter(t => t.status === "Đã xong");
-      const ktUncheckedList = baseFiltered.filter(t => !t.kt_checked);
+      const ktUncheckedList = baseFiltered.filter(t => t.status === "Đã xong" && !t.kt_checked);
       const activeTotal = pendingList.length + doingList.length;
 
       document.getElementById("sumAll").textContent = baseFiltered.length;
@@ -2750,7 +2943,7 @@
               <span>${g.title}</span>
               <span>${g.items.length} việc</span>
             </div>
-            <div class="space-y-3.5">
+            <div class="space-y-2">
               ${g.items.map(renderTaskCard).join("")}
             </div>
           </section>
@@ -2780,7 +2973,7 @@
               <span>🧾 KẾ TOÁN CHƯA KIỂM TRA (${ktUncheckedList.length} việc)</span>
               ${uncheckedMoney > 0 ? `<span class="text-red-600">💰 ${formatMoney(uncheckedMoney)}</span>` : ""}
             </div>
-            <div class="space-y-3.5">${ktUncheckedList.map(renderTaskCard).join("")}</div>
+            <div class="space-y-2">${ktUncheckedList.map(renderTaskCard).join("")}</div>
           </section>`;
         if (admin) {
           container.innerHTML = `
@@ -2801,7 +2994,7 @@
           : (currentStatusFilter === "Đang làm"
             ? { title: "🔧 DANH SÁCH ĐANG LÀM", cls: "bg-[#1e3a8a] text-white" }
             : { title: "✅ DANH SÁCH ĐÃ XONG", cls: "bg-emerald-700 text-white" });
-        const mobileHtml = `<div class="space-y-3.5">${list.map(renderTaskCard).join("")}</div>`;
+        const mobileHtml = `<div class="space-y-2">${list.map(renderTaskCard).join("")}</div>`;
         if (admin) {
           container.innerHTML = `
             <div class="lg:hidden">${mobileHtml}</div>
@@ -3119,7 +3312,12 @@
           showToast("Lỗi lưu kiểm tra: " + error.message);
         }
       } else {
-        showToast(isChecked ? "✅ Đã tích: Kế toán đã kiểm tra!" : "Đã bỏ tích kiểm tra");
+        const cName = task ? task.customer_name : "";
+        if (isChecked) {
+          showToast(`✅ Đã duyệt kiểm tra: ${cName}`, "Hoàn tác", () => toggleKtChecked(taskId, false));
+        } else {
+          showToast("Đã chuyển lại: Chưa kiểm tra");
+        }
       }
     }
 
@@ -3706,6 +3904,72 @@
       return `#${[r, g, b].map(x => x.toString(16).padStart(2, "0")).join("")}`;
     }
 
+    function lightenHex(hex, percent = 15) {
+      const m = String(hex || "").replace("#", "");
+      if (m.length !== 6) return "#1e3a8a";
+      const r = Math.min(255, Math.round(parseInt(m.slice(0, 2), 16) + (255 - parseInt(m.slice(0, 2), 16)) * (percent / 100)));
+      const g = Math.min(255, Math.round(parseInt(m.slice(2, 4), 16) + (255 - parseInt(m.slice(2, 4), 16)) * (percent / 100)));
+      const b = Math.min(255, Math.round(parseInt(m.slice(4, 6), 16) + (255 - parseInt(m.slice(4, 6), 16)) * (percent / 100)));
+      return `#${[r, g, b].map(x => x.toString(16).padStart(2, "0")).join("")}`;
+    }
+
+    function isLightHexColor(hex) {
+      const m = String(hex || "").replace("#", "");
+      if (m.length !== 6) return false;
+      const r = parseInt(m.slice(0, 2), 16);
+      const g = parseInt(m.slice(2, 4), 16);
+      const b = parseInt(m.slice(4, 6), 16);
+      return (0.299 * r + 0.587 * g + 0.114 * b) > 165;
+    }
+
+    function renderTableColorSwatches(containerId) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      const cur = (appSettings.tableHeaderColor || "#172554").toLowerCase();
+      box.innerHTML = TABLE_COLOR_PRESETS.map(c => {
+        const active = c.hex.toLowerCase() === cur;
+        const textClr = isLightHexColor(c.hex) ? "#0f172a" : "#ffffff";
+        return `
+          <button type="button" onclick="setTableHeaderColor('${c.hex}')" title="${escapeHtml(c.name)}"
+            class="flex flex-col items-center gap-1 p-1.5 rounded-xl border ${active ? 'border-blue-600 bg-blue-50 shadow-sm' : 'border-slate-200 bg-white hover:border-slate-300'} transition">
+            <span class="w-full h-5 rounded-md flex items-center justify-center text-[10px]" style="background:${c.hex}; color:${textClr};">
+              ${active ? "✓" : ""}
+            </span>
+            <span class="text-[10px] text-slate-700 truncate w-full text-center">${escapeHtml(c.name)}</span>
+          </button>`;
+      }).join("");
+    }
+
+    function setTableHeaderColor(hex) {
+      appSettings.tableHeaderColor = hex;
+      const inp1 = document.getElementById("customTableHeaderColor");
+      const inp2 = document.getElementById("quickTableColorInput");
+      const hexLbl = document.getElementById("quickTableColorHex");
+      if (inp1) inp1.value = hex;
+      if (inp2) inp2.value = hex;
+      if (hexLbl) hexLbl.textContent = hex.toUpperCase();
+      saveLocalAppSettings();
+      applyAppAppearance();
+      renderTableColorSwatches("tableColorSwatchGrid");
+      renderTableColorSwatches("quickTableColorGrid");
+    }
+
+    function openTableColorModal() {
+      const cur = appSettings.tableHeaderColor || "#172554";
+      const inp = document.getElementById("quickTableColorInput");
+      const hexLbl = document.getElementById("quickTableColorHex");
+      if (inp) inp.value = cur;
+      if (hexLbl) hexLbl.textContent = cur.toUpperCase();
+      renderTableColorSwatches("quickTableColorGrid");
+      const m = document.getElementById("tableColorModal");
+      if (m) { m.classList.remove("hidden"); m.classList.add("flex"); }
+    }
+
+    function closeTableColorModal() {
+      const m = document.getElementById("tableColorModal");
+      if (m) { m.classList.add("hidden"); m.classList.remove("flex"); }
+    }
+
     function applyAppAppearance() {
       const preset = THEME_PRESETS.find(p => p.id === appSettings.themeId);
       const h1 = preset ? preset.header1 : darkenHex(appSettings.headerColor, 28);
@@ -3727,6 +3991,16 @@
 
       const filterPanel = document.getElementById("filterPanel");
       if (filterPanel) filterPanel.style.backgroundColor = h1;
+
+      // Áp dụng màu thanh tiêu đề bảng do người dùng tự chọn
+      const tblHex = appSettings.tableHeaderColor || "#172554";
+      const isLightTbl = isLightHexColor(tblHex);
+      const barBg = isLightTbl ? darkenHex(tblHex, 8) : lightenHex(tblHex, 14);
+      const borderBg = isLightTbl ? darkenHex(tblHex, 18) : lightenHex(tblHex, 18);
+      document.documentElement.style.setProperty("--pvkb-th-bg", tblHex);
+      document.documentElement.style.setProperty("--pvkb-bar-bg", barBg);
+      document.documentElement.style.setProperty("--pvkb-th-border", borderBg);
+      document.documentElement.style.setProperty("--pvkb-th-text", isLightTbl ? "#0f172a" : "#ffffff");
 
       // Logo ở Header & Màn hình đăng nhập
       const logoUrl = (appSettings.logoUrl || "").trim();
@@ -3756,8 +4030,11 @@
 
     function openThemeModal() {
       renderThemePresetGrid();
+      renderTableColorSwatches("tableColorSwatchGrid");
       document.getElementById("customHeaderColor").value = appSettings.headerColor || "#172554";
       document.getElementById("customBgColor").value = appSettings.bgColor || "#e2e8f0";
+      const tblInp = document.getElementById("customTableHeaderColor");
+      if (tblInp) tblInp.value = appSettings.tableHeaderColor || "#172554";
       const urlInp = document.getElementById("customLogoUrlInput");
       if (urlInp) urlInp.value = appSettings.logoUrl || "";
       document.getElementById("logoUploadStatus").classList.add("hidden");
@@ -3811,6 +4088,7 @@
 
     function resetDefaultTheme() {
       selectThemePreset("navy");
+      setTableHeaderColor("#172554");
       showToast("Đã đặt về màu Xanh Navy mặc định (bấm Lưu để đồng bộ)");
     }
 
@@ -3888,7 +4166,8 @@
       const themeJson = JSON.stringify({
         themeId: appSettings.themeId,
         headerColor: appSettings.headerColor,
-        bgColor: appSettings.bgColor
+        bgColor: appSettings.bgColor,
+        tableHeaderColor: appSettings.tableHeaderColor || "#172554"
       });
 
       const { error } = await sb.from("technicians").upsert(
