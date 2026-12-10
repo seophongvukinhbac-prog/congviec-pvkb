@@ -285,19 +285,47 @@
       <form id="newTaskForm" class="space-y-3">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-xs font-normal text-blue-900 mb-1">Loại công việc *</label>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-normal text-blue-900">Loại công việc *</label>
+              <button type="button" onclick="toggleManageTaskTypes()"
+                class="text-[11px] font-normal text-blue-700 bg-blue-100 hover:bg-blue-200 px-2 py-0.5 rounded-md transition">
+                ⚙️ Thêm / Xóa
+              </button>
+            </div>
             <select id="taskType" required class="w-full p-2.5 rounded-xl border border-blue-200 bg-blue-50/40 text-sm font-medium"></select>
           </div>
           <div>
             <div class="flex items-center justify-between mb-1">
               <label class="text-xs font-normal text-blue-900">Kỹ thuật nhận</label>
               <button type="button" onclick="toggleQuickTech()"
-                class="text-[11px] font-normal text-blue-700 bg-blue-100 px-2 py-0.5 rounded-md">
+                class="text-[11px] font-normal text-blue-700 bg-blue-100 hover:bg-blue-200 px-2 py-0.5 rounded-md transition">
                 + Thêm NV
               </button>
             </div>
             <select id="taskTech" class="w-full p-2.5 rounded-xl border border-blue-200 bg-blue-50/40 text-sm font-medium"></select>
           </div>
+        </div>
+
+        <!-- Hộp tùy chỉnh Thêm / Xóa Loại công việc -->
+        <div id="manageTaskTypeBox" class="hidden bg-blue-50/90 border border-blue-200 rounded-xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-medium text-blue-950">📋 Tùy chỉnh Loại công việc</div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="resetDefaultTaskTypes()" class="text-[10.5px] text-slate-500 hover:text-blue-700 underline">Khôi phục mặc định</button>
+              <button type="button" onclick="toggleManageTaskTypes()" class="text-xs text-slate-500 hover:text-slate-800 px-1">Đóng ✕</button>
+            </div>
+          </div>
+          <div class="flex gap-1.5">
+            <input id="newTaskTypeInput" type="text" placeholder="Nhập tên loại công việc mới..."
+              onkeydown="if(event.key==='Enter'){ event.preventDefault(); addCustomTaskType(); }"
+              class="flex-1 px-2.5 py-1.5 rounded-lg border border-blue-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <button type="button" onclick="addCustomTaskType()"
+              class="shrink-0 px-3 py-1.5 bg-[#172554] hover:bg-blue-900 text-white text-xs rounded-lg transition">
+              + Thêm
+            </button>
+          </div>
+          <div id="manageTaskTypeList" class="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto pt-0.5"></div>
+          <div class="text-[10.5px] text-slate-500">Bấm dấu <b>✕</b> ở từng loại để xóa. Danh sách tự lưu đồng bộ cho cả máy tính & điện thoại.</div>
         </div>
 
         <div id="editStatusRow" class="hidden">
@@ -699,6 +727,7 @@
 
     const ADMIN_RECORD_NAME = "__ADMIN_ACCOUNT__";
     const APP_SETTINGS_RECORD_NAME = "__APP_SETTINGS__";
+    const TASK_TYPES_RECORD_NAME = "__TASK_TYPES__";
 
     const THEME_PRESETS = [
       { id: "navy", name: "Xanh Navy", header1: "#0b192c", header2: "#172554", bg: "#e2e8f0", btn1: "#1d4ed8", btn2: "#0284c7" },
@@ -738,12 +767,32 @@
 
     const HQ_COORDS = { lat: 21.1755, lng: 106.0625, label: "Võ Cường, TP Bắc Ninh" };
 
-    const TASK_TYPES = [
+    const DEFAULT_TASK_TYPES = [
       "SC dịch vụ", "Giao máy thuê", "KL cửa hàng", "Hướng dẫn online",
       "Giao máy tính", "SC máy thuê", "Giao hàng", "Giao máy bán photocopy",
       "Bảo hành", "Thu hồi máy thuê", "Giao máy in", "Giao bán hàng #",
       "Hỗ trợ sau bán", "ĐÒI NỢ", "Sửa máy tính", "Sửa máy in", "SC Máy photocopy DV"
     ];
+
+    let allTaskTypes = [...DEFAULT_TASK_TYPES];
+
+    function loadLocalTaskTypes() {
+      try {
+        const raw = localStorage.getItem("pvkb_task_types");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            allTaskTypes = parsed.map(x => String(x || "").trim()).filter(Boolean);
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveLocalTaskTypes() {
+      try {
+        localStorage.setItem("pvkb_task_types", JSON.stringify(allTaskTypes));
+      } catch (e) {}
+    }
 
     const DEFAULT_TECHS = [
       { name: "Tạ Đình Vũ", phone: "0888995686" },
@@ -1066,6 +1115,18 @@
               }
               saveLocalAppSettings();
               applyAppAppearance();
+            } catch (e) {}
+            return;
+          }
+          if (name === TASK_TYPES_RECORD_NAME) {
+            try {
+              if (t.username && t.username.trim().startsWith("[")) {
+                const parsed = JSON.parse(t.username.trim());
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                  allTaskTypes = parsed.map(x => String(x || "").trim()).filter(Boolean);
+                  saveLocalTaskTypes();
+                }
+              }
             } catch (e) {}
             return;
           }
@@ -1452,9 +1513,9 @@
           <td class="px-2.5 py-1 align-middle">
             <div class="flex items-center gap-1.5 flex-wrap">
               <span class="text-slate-900 text-xs break-words">${escapeHtml(t.customer_name)}</span>
-              <span class="px-1.5 py-0 rounded bg-slate-100 text-slate-600 border border-slate-200 text-[10px]">${escapeHtml(t.task_type)}</span>
               ${photoCount > 0 ? `<span class="text-emerald-700 text-[10px]">📷${photoCount} ảnh</span>` : `<span class="text-amber-700 text-[10px]">Chưa ảnh</span>`}
             </div>
+            ${t.note && t.note.trim() ? `<div class="mt-0.5 text-[11px] text-slate-600 truncate" title="${escapeHtml(t.note)}">📝 ${escapeHtml(String(t.note).replace(/\s+/g, " ").trim())}</div>` : ""}
           </td>
           <td class="px-2 py-1 align-middle truncate">
             <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-50/80 border border-blue-200/80 text-blue-950 text-[11px]">
@@ -2013,22 +2074,115 @@
       }
     }
 
-    function initTaskTypeDropdown(extraType = null) {
-      const list = [...TASK_TYPES];
+    function initTaskTypeDropdown(extraType = null, selectedVal = null) {
+      const sel = document.getElementById("taskType");
+      const prev = selectedVal !== null ? selectedVal : (sel ? sel.value : "");
+      const list = [...allTaskTypes];
       if (extraType && !list.includes(extraType)) list.unshift(extraType);
-      document.getElementById("taskType").innerHTML = list.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
+      if (sel) {
+        sel.innerHTML = list.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
+        if (prev && list.includes(prev)) sel.value = prev;
+      }
     }
 
     function renderTypeFilterDropdown() {
       const filterTypeSel = document.getElementById("filterType");
       const prevVal = filterTypeSel.value || "ALL";
-      const list = [...TASK_TYPES];
+      const list = [...allTaskTypes];
       allTasks.forEach(t => {
         if (t.task_type && !list.includes(t.task_type)) list.push(t.task_type);
       });
       filterTypeSel.innerHTML = `<option value="ALL">📋 Tất cả loại việc</option>` +
         list.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
       if (prevVal === "ALL" || list.includes(prevVal)) filterTypeSel.value = prevVal;
+    }
+
+    function toggleManageTaskTypes() {
+      const box = document.getElementById("manageTaskTypeBox");
+      box.classList.toggle("hidden");
+      if (!box.classList.contains("hidden")) {
+        renderManageTaskTypeList();
+        const inp = document.getElementById("newTaskTypeInput");
+        if (inp) { inp.value = ""; inp.focus(); }
+      }
+    }
+
+    function renderManageTaskTypeList() {
+      const box = document.getElementById("manageTaskTypeList");
+      if (!box) return;
+      box.innerHTML = allTaskTypes.map((typeName, idx) => `
+        <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-blue-200 text-slate-800 text-[11px] shadow-xs">
+          <span>${escapeHtml(typeName)}</span>
+          <button type="button" onclick="deleteCustomTaskType(${idx})" title="Xóa loại này"
+            class="text-slate-400 hover:text-rose-600 px-0.5 leading-none transition">✕</button>
+        </span>
+      `).join("");
+    }
+
+    async function saveTaskTypesToCloud() {
+      saveLocalTaskTypes();
+      const { error } = await sb.from("technicians").upsert(
+        {
+          name: TASK_TYPES_RECORD_NAME,
+          phone: "",
+          username: JSON.stringify(allTaskTypes),
+          password: ""
+        },
+        { onConflict: "name" }
+      );
+      if (error) {
+        showToast("Đã lưu trên máy này (lỗi đồng bộ mạng: " + error.message + ")");
+      }
+    }
+
+    async function addCustomTaskType() {
+      const inp = document.getElementById("newTaskTypeInput");
+      if (!inp) return;
+      const val = inp.value.trim();
+      if (!val) {
+        inp.focus();
+        return;
+      }
+      const existing = allTaskTypes.find(x => x.toLowerCase() === val.toLowerCase());
+      if (existing) {
+        initTaskTypeDropdown(null, existing);
+        inp.value = "";
+        showToast("Loại này đã có sẵn, đã tự chọn: " + existing);
+        return;
+      }
+      allTaskTypes.push(val);
+      inp.value = "";
+      initTaskTypeDropdown(null, val);
+      renderTypeFilterDropdown();
+      renderManageTaskTypeList();
+      await saveTaskTypesToCloud();
+      showToast("✅ Đã thêm loại việc: " + val);
+    }
+
+    async function deleteCustomTaskType(idx) {
+      const target = allTaskTypes[idx];
+      if (!target) return;
+      if (allTaskTypes.length <= 1) {
+        alert("Cần giữ lại ít nhất 1 loại công việc!");
+        return;
+      }
+      if (!confirm(`Xóa loại công việc "${target}" khỏi danh sách chọn?`)) return;
+      allTaskTypes.splice(idx, 1);
+      initTaskTypeDropdown();
+      renderTypeFilterDropdown();
+      renderManageTaskTypeList();
+      await saveTaskTypesToCloud();
+      showToast("Đã xóa loại việc: " + target);
+    }
+
+    async function resetDefaultTaskTypes() {
+      if (!confirm("Khôi phục danh sách loại công việc về mặc định ban đầu?")) return;
+      allTaskTypes = [...DEFAULT_TASK_TYPES];
+      initTaskTypeDropdown();
+      renderTypeFilterDropdown();
+      renderManageTaskTypeList();
+      await saveTaskTypesToCloud();
+      showToast("↺ Đã khôi phục danh sách loại việc mặc định!");
     }
 
     function renderTechDropdowns(selectedName = null) {
@@ -2763,15 +2917,15 @@
               <span class="text-[10px] text-slate-400 ml-1">${formatTime(t.created_at)}</span>
             </td>
 
-            <!-- 2. Tên khách hàng (Cột rộng nhất, 1 dòng gọn gàng) -->
+            <!-- 2. Tên khách hàng & Nội dung / Ghi chú -->
             <td class="px-2.5 py-1 align-middle">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="text-slate-900 text-xs break-words">${escapeHtml(t.customer_name)}</span>
-                <span class="px-1.5 py-0 rounded bg-slate-100 text-slate-600 border border-slate-200 text-[10px]">${escapeHtml(t.task_type)}</span>
                 ${amountVal > 0 ? `<span class="px-1.5 py-0 rounded bg-red-600 text-white text-[10px]">${formatMoney(amountVal)}</span>` : ""}
                 ${photoCount > 0 ? `<span class="text-emerald-700 text-[10px]">📷${photoCount}</span>` : ""}
                 ${commentsCount > 0 ? `<span class="text-blue-700 text-[10px]">💬${commentsCount}</span>` : ""}
               </div>
+              ${t.note && t.note.trim() ? `<div class="mt-0.5 text-[11px] text-slate-600 truncate" title="${escapeHtml(t.note)}">📝 ${escapeHtml(String(t.note).replace(/\s+/g, " ").trim())}</div>` : ""}
             </td>
 
             <!-- 3. Cụm địa điểm -->
@@ -3451,6 +3605,7 @@
       document.getElementById("custMap").value = map_link;
       document.getElementById("custAddress").value = address;
       document.getElementById("quickCustBox").classList.add("hidden");
+      document.getElementById("manageTaskTypeBox")?.classList.add("hidden");
       showToast("Đã lưu khách mới vào danh bạ!");
     }
 
@@ -3513,6 +3668,7 @@
       document.getElementById("editStatusRow").classList.add("hidden");
       document.getElementById("quickTechBox").classList.add("hidden");
       document.getElementById("quickCustBox").classList.add("hidden");
+      document.getElementById("manageTaskTypeBox")?.classList.add("hidden");
       document.getElementById("newTaskModal").classList.remove("hidden");
       document.getElementById("newTaskModal").classList.add("flex");
     }
@@ -3531,8 +3687,9 @@
       document.getElementById("editStatusRow").classList.remove("hidden");
       document.getElementById("quickTechBox").classList.add("hidden");
       document.getElementById("quickCustBox").classList.add("hidden");
+      document.getElementById("manageTaskTypeBox")?.classList.add("hidden");
 
-      document.getElementById("taskType").value = t.task_type || TASK_TYPES[0];
+      document.getElementById("taskType").value = t.task_type || allTaskTypes[0] || "";
       document.getElementById("taskTech").value = techVal;
       document.getElementById("taskStatusEdit").value = t.status || "Chờ làm";
       document.getElementById("custName").value = t.customer_name || "";
@@ -4213,6 +4370,7 @@
     syncPublicAppearance();
 
 
+    loadLocalTaskTypes();
     initTaskTypeDropdown();
     renderTypeFilterDropdown();
     renderTechDropdowns();
