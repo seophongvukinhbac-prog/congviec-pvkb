@@ -946,6 +946,41 @@
       return normalizePhone(phone).replace(/\D/g, "");
     }
 
+    function getEffectiveCustPhone(t) {
+      if (!t) return "";
+      const direct = normalizePhone(t.customer_phone);
+      if (direct.replace(/\D/g, "").length >= 9) return direct;
+
+      // Tự tìm SĐT nếu ghi kèm trong tên khách hoặc ghi chú
+      const combined = `${t.customer_name || ""} ${t.note || ""}`;
+      const match = combined.match(/(?:\+?84|0)[35789](?:[\s.-]?\d){8}/);
+      if (match) {
+        const extracted = normalizePhone(match[0]);
+        if (extracted.replace(/\D/g, "").length >= 9) return extracted;
+      }
+
+      // Tìm bổ sung trong danh bạ khách hàng (nếu có)
+      if (Array.isArray(allCustomers) && allCustomers.length > 0 && t.customer_name) {
+        const target = t.customer_name.trim().toLowerCase();
+        const found = allCustomers.find(c => (c.name || "").trim().toLowerCase() === target && c.phone);
+        if (found) {
+          const dirPhone = normalizePhone(found.phone);
+          if (dirPhone.replace(/\D/g, "").length >= 9) return dirPhone;
+        }
+      }
+      return "";
+    }
+
+    function handleMissingCustZalo(taskId) {
+      if (isAdmin()) {
+        if (confirm("Khách hàng này chưa có SĐT để mở Zalo. Bạn có muốn mở Sửa đơn để thêm SĐT ngay không?")) {
+          openEditTaskModal(taskId);
+        }
+      } else {
+        showToast("⚠️ Đơn này chưa có SĐT khách hàng!");
+      }
+    }
+
     function parseAmount(val) {
       const digits = String(val || "").replace(/\D/g, "");
       return digits ? parseInt(digits, 10) : 0;
@@ -1550,72 +1585,77 @@
       const doneIso = isDone ? getTaskCompletedAt(t) : null;
       const durShort = isDone ? formatDuration(t.created_at, doneIso, false) : "";
       const statusBadge = isDone
-        ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px]">✅ ${formatTime(doneIso)} (${durShort})</span>`
+        ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10.5px]">✅ ${formatTime(doneIso)} (${durShort})</span>`
         : (isDoing
-          ? `<span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px]">🔧 Đang làm</span>`
-          : `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px]">⏳ Chờ làm</span>`);
+          ? `<span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 text-[10.5px]">🔧 Đang làm</span>`
+          : `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10.5px]">⏳ Chờ làm</span>`);
       const amountVal = Number(t.amount) || 0;
-      const custPhoneClean = normalizePhone(t.customer_phone);
+      const custPhoneClean = getEffectiveCustPhone(t);
+      const custZaloDigits = getZaloDigits(custPhoneClean);
+      const hasCustPhone = custZaloDigits.length >= 9;
       const techName = t.technician || UNASSIGNED_LABEL;
       const photoCount = (t.photo_site ? 1 : 0) + (t.photo_slip ? 1 : 0);
       const hasPhotos = photoCount > 0;
       const isExpanded = expandedTaskExtras.has(t.id);
 
       return `
-      <div class="bg-white rounded-xl border ${isDone ? 'border-blue-300' : 'border-slate-200'} shadow-sm overflow-hidden">
-        <div class="px-2.5 py-1.5 ${isDone ? 'bg-blue-50/70 border-b border-blue-100' : 'bg-slate-50 border-b border-slate-100'} flex items-center justify-between gap-1">
-          <div class="flex items-center gap-1 flex-wrap min-w-0">
+      <div class="bg-white rounded-2xl border ${isDone ? 'border-blue-300' : 'border-slate-200'} shadow-sm overflow-hidden">
+        <div class="px-3 py-1.5 ${isDone ? 'bg-blue-50/75 border-b border-blue-100' : 'bg-slate-50 border-b border-slate-100'} flex items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1.5 flex-wrap min-w-0">
             ${statusBadge}
-            <span class="px-1.5 py-0.5 rounded bg-[#172554] text-white text-[10px]">${escapeHtml(t.task_type)}</span>
+            <span class="px-2 py-0.5 rounded-md bg-[#172554] text-white text-[10.5px]">${escapeHtml(t.task_type)}</span>
             <span class="text-[11px] text-slate-700 truncate">👤 ${escapeHtml(techName)}</span>
           </div>
-          <span class="text-[10px] text-slate-500 shrink-0">${formatTime(t.created_at)}</span>
+          <span class="text-[10.5px] text-slate-500 shrink-0">${formatTime(t.created_at)}</span>
         </div>
 
-        <div class="px-2.5 py-2 space-y-1.5">
+        <div class="px-3 py-2.5 space-y-2">
           <div class="flex items-start justify-between gap-2">
-            <div class="text-slate-900 text-[13.5px] leading-snug">${escapeHtml(t.customer_name)}</div>
-            ${amountVal > 0 ? `<span class="shrink-0 px-2 py-0.5 rounded-md bg-red-600 text-white text-[11px] font-medium">💰 ${formatMoney(amountVal)}</span>` : `<span class="shrink-0 px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px]">Không thu</span>`}
+            <div class="text-[#0f172a] text-[15.5px] leading-snug font-semibold tracking-tight">${escapeHtml(t.customer_name)}</div>
+            ${amountVal > 0 ? `<span class="shrink-0 px-2.5 py-0.5 rounded-lg bg-red-600 text-white text-xs font-medium">💰 ${formatMoney(amountVal)}</span>` : `<span class="shrink-0 px-2 py-0.5 rounded bg-slate-100 text-slate-500 text-[10.5px]">Không thu</span>`}
           </div>
 
-          ${t.note ? `<div class="text-[11px] text-slate-700 bg-slate-50 border border-slate-200 px-2 py-1 rounded-lg ${isExpanded ? 'whitespace-pre-line' : 'line-clamp-2'}">📝 ${escapeHtml(t.note)}</div>` : ""}
+          ${t.note ? `<div class="text-[13px] text-slate-900 font-medium bg-amber-50/95 border border-amber-300 border-l-4 border-l-amber-500 px-2.5 py-1.5 rounded-xl leading-snug ${isExpanded ? 'whitespace-pre-line' : 'line-clamp-3'}">📝 ${escapeHtml(t.note)}</div>` : ""}
 
-          <div class="flex items-center gap-1.5 pt-0.5">
-            <label class="flex-1 py-1.5 px-2.5 bg-white hover:bg-emerald-50 border border-slate-300 hover:border-emerald-500 text-slate-700 rounded-lg text-[11px] flex items-center justify-center gap-2 cursor-pointer select-none transition">
+          <div class="flex items-center gap-2 pt-0.5">
+            <label class="flex-1 py-2 px-3 bg-white active:bg-emerald-50 border border-slate-300 text-slate-700 rounded-xl text-xs font-medium flex items-center justify-center gap-2 cursor-pointer select-none transition">
               <input type="checkbox" ${t.kt_checked ? "checked" : ""} onchange="toggleKtChecked(${t.id}, this.checked)"
                 class="w-4 h-4 rounded border border-slate-400 accent-emerald-600 cursor-pointer" />
               <span>Chưa kiểm tra</span>
             </label>
             <button type="button" onclick="toggleTaskExtras(${t.id})"
-              class="px-2.5 py-1.5 bg-slate-100 text-[#172554] rounded-lg text-[11px] border border-slate-200 shrink-0">
+              class="px-3 py-2 bg-slate-100 active:bg-slate-200 text-[#172554] rounded-xl text-xs font-medium border border-slate-200 shrink-0">
               📷${photoCount} ${isExpanded ? "▲" : "▼"}
             </button>
           </div>
         </div>
 
         ${isExpanded ? `
-        <div class="px-2.5 pb-2.5 pt-1.5 space-y-2 bg-slate-50/70 border-t border-dashed border-slate-200">
+        <div class="px-3 pb-3 pt-2 space-y-2.5 bg-slate-50/70 border-t border-dashed border-slate-200">
           ${hasPhotos ? `
-            <div class="grid grid-cols-2 gap-1.5">
+            <div class="grid grid-cols-2 gap-2">
               ${t.photo_site ? `
-                <div onclick="viewTaskPhoto(${t.id}, 'photo_site')" class="cursor-pointer border border-slate-200 rounded-lg p-1 bg-white text-center">
-                  <img src="${t.photo_site}" class="w-full h-20 object-cover rounded mb-0.5" />
-                  <div class="text-[10px] text-slate-600">💵 Ảnh bill / tiền</div>
+                <div onclick="viewTaskPhoto(${t.id}, 'photo_site')" class="cursor-pointer border border-slate-200 rounded-xl p-1.5 bg-white text-center">
+                  <img src="${t.photo_site}" class="w-full h-24 object-cover rounded-lg mb-1" />
+                  <div class="text-[11px] text-slate-600">💵 Ảnh bill / tiền</div>
                 </div>` : ""}
               ${t.photo_slip ? `
-                <div onclick="viewTaskPhoto(${t.id}, 'photo_slip')" class="cursor-pointer border border-emerald-200 rounded-lg p-1 bg-emerald-50/40 text-center">
-                  <img src="${t.photo_slip}" class="w-full h-20 object-cover rounded mb-0.5" />
-                  <div class="text-[10px] text-emerald-800">🧾 Ảnh phiếu thu</div>
+                <div onclick="viewTaskPhoto(${t.id}, 'photo_slip')" class="cursor-pointer border border-emerald-200 rounded-xl p-1.5 bg-emerald-50/40 text-center">
+                  <img src="${t.photo_slip}" class="w-full h-24 object-cover rounded-lg mb-1" />
+                  <div class="text-[11px] text-emerald-800">🧾 Ảnh phiếu thu</div>
                 </div>` : ""}
             </div>
-          ` : `<div class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200/70 px-2 py-1 rounded-lg">⚠️ Kỹ thuật chưa chụp ảnh phiếu / bill tiền</div>`}
+          ` : `<div class="text-xs text-amber-700 bg-amber-50 border border-amber-200/70 px-2.5 py-1.5 rounded-xl">⚠️ Kỹ thuật chưa chụp ảnh phiếu / bill tiền</div>`}
 
-          <div class="flex items-center gap-1.5">
+          <div class="grid ${hasCustPhone ? 'grid-cols-3' : 'grid-cols-2'} gap-1.5">
             <button type="button" onclick="openEditTaskModal(${t.id})"
-              class="flex-1 py-1.5 bg-white text-slate-700 rounded-lg text-[11px] border border-slate-200">
+              class="py-2 bg-white text-slate-700 rounded-xl text-xs font-medium border border-slate-200">
               ✏️ Sửa đơn
             </button>
-            ${custPhoneClean ? `<a href="tel:${custPhoneClean}" class="flex-1 py-1.5 bg-blue-50 text-blue-800 rounded-lg text-[11px] border border-blue-200 text-center">📞 Gọi khách</a>` : ""}
+            ${hasCustPhone ? `<a href="tel:${custPhoneClean}" class="py-2 bg-blue-700 text-white rounded-xl text-xs font-medium text-center">📞 Gọi KH</a>` : ""}
+            ${hasCustPhone
+              ? `<a href="https://zalo.me/${custZaloDigits}" target="_blank" class="py-2 bg-cyan-600 text-white rounded-xl text-xs font-medium text-center">💬 Zalo KH</a>`
+              : `<button type="button" onclick="handleMissingCustZalo(${t.id})" class="py-2 bg-cyan-50 text-cyan-800 border border-dashed border-cyan-300 rounded-xl text-xs font-medium text-center">💬 Zalo KH</button>`}
           </div>
         </div>` : ""}
       </div>`;
@@ -2414,22 +2454,22 @@
              d.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" });
     }
 
-    // ==================== THẺ CÔNG VIỆC ĐIỆN THOẠI (SIÊU GỌN, THÔNG MINH, MỞ RỘNG KHI CẦN) ====================
+    // ==================== THẺ CÔNG VIỆC ĐIỆN THOẠI (RÕ NÉT, NỔI BẬT, NÚT TO DỄ BẤM) ====================
     function renderTaskCard(t) {
       const admin = isAdmin();
       const cardFrame = t.status === "Đã xong"
-        ? { outer: "border-emerald-300/90", topBar: "bg-emerald-50/75 border-b border-emerald-200/70", strip: "bg-emerald-500", statusPill: "bg-emerald-100 text-emerald-800 border-emerald-200" }
+        ? { outer: "border-emerald-300/90", topBar: "bg-emerald-50/80 border-b border-emerald-200/80", strip: "bg-emerald-500", statusPill: "bg-emerald-100 text-emerald-800 border-emerald-200" }
         : (t.status === "Đang làm"
-          ? { outer: "border-blue-300/90", topBar: "bg-blue-50/75 border-b border-blue-200/70", strip: "bg-blue-600", statusPill: "bg-blue-100 text-blue-800 border-blue-200" }
-          : { outer: "border-amber-300/90", topBar: "bg-amber-50/75 border-b border-amber-200/70", strip: "bg-amber-500", statusPill: "bg-amber-100 text-amber-800 border-amber-200" });
+          ? { outer: "border-blue-300/90", topBar: "bg-blue-50/80 border-b border-blue-200/80", strip: "bg-blue-600", statusPill: "bg-blue-100 text-blue-800 border-blue-200" }
+          : { outer: "border-amber-300/90", topBar: "bg-amber-50/80 border-b border-amber-200/80", strip: "bg-amber-500", statusPill: "bg-amber-100 text-amber-800 border-amber-200" });
 
       const mapUrl = getMapUrl(t);
       const showMapText = t.customer_map && !/^https?:\/\//i.test(t.customer_map);
       const addressLine = [showMapText ? t.customer_map : "", t.customer_address || ""].filter(Boolean).join(" • ");
       const techName = t.technician || UNASSIGNED_LABEL;
       const isUnassigned = techName === UNASSIGNED_LABEL;
-      const custPhoneClean = normalizePhone(t.customer_phone);
-      const custZaloDigits = getZaloDigits(t.customer_phone);
+      const custPhoneClean = getEffectiveCustPhone(t);
+      const custZaloDigits = getZaloDigits(custPhoneClean);
       const hasCustPhone = custZaloDigits.length >= 9;
       const comments = Array.isArray(t.comments) ? t.comments : [];
       const photoCount = (t.photo_site ? 1 : 0) + (t.photo_slip ? 1 : 0);
@@ -2445,47 +2485,54 @@
         ? `✅ Xong${durShort ? " • " + durShort : ""}`
         : (t.status === "Đang làm" ? "🔧 Đang làm" : "⏳ Chờ làm");
 
-      // 4 nút thao tác nhanh gọn đẹp trên 1 dòng
+      // Các nút thao tác to, rõ, dễ bấm bằng ngón tay (luôn hiện nút Zalo KH cho KT bấm)
       const actionBtns = [];
       if (hasCustPhone) {
         actionBtns.push(`
           <a href="tel:${custPhoneClean}"
-            class="py-1 px-1.5 bg-blue-700 text-white rounded-lg text-[11px] font-normal text-center active:bg-blue-800 truncate">
-            📞 Gọi
+            class="py-2.5 px-2 bg-blue-700 active:bg-blue-800 text-white rounded-xl text-xs font-medium text-center shadow-xs flex items-center justify-center gap-1 truncate">
+            <span>📞</span><span>Gọi khách</span>
           </a>`);
         actionBtns.push(`
           <a href="https://zalo.me/${custZaloDigits}" target="_blank"
-            class="py-1 px-1.5 bg-cyan-50 border border-cyan-200 text-cyan-900 rounded-lg text-[11px] font-normal text-center active:bg-cyan-100 truncate">
-            💬 Zalo KH
+            class="py-2.5 px-2 bg-cyan-600 active:bg-cyan-700 text-white rounded-xl text-xs font-medium text-center shadow-xs flex items-center justify-center gap-1 truncate">
+            <span>💬</span><span>Zalo khách</span>
           </a>`);
+      } else {
+        actionBtns.push(`
+          <button type="button" onclick="handleMissingCustZalo(${t.id})"
+            class="py-2.5 px-2 bg-cyan-50/80 active:bg-cyan-100 border border-dashed border-cyan-300 text-cyan-800 rounded-xl text-xs font-medium text-center flex items-center justify-center gap-1 truncate">
+            <span>💬</span><span>Zalo khách</span>
+          </button>`);
       }
       actionBtns.push(`
         <a href="${mapUrl}" target="_blank"
-          class="py-1 px-1.5 bg-blue-50 border border-blue-200 text-blue-900 rounded-lg text-[11px] font-normal text-center active:bg-blue-100 truncate">
-          🗺️ Định vị
+          class="py-2.5 px-2 bg-blue-50 active:bg-blue-100 border border-blue-300 text-blue-950 rounded-xl text-xs font-medium text-center flex items-center justify-center gap-1 truncate">
+          <span>🗺️</span><span>Định vị</span>
         </a>`);
       if (admin) {
         actionBtns.push(`
           <button type="button" onclick="openZaloWithCopy(${t.id})"
-            class="py-1 px-1.5 bg-sky-100 border border-sky-200 text-sky-900 rounded-lg text-[11px] font-normal text-center active:bg-sky-200 truncate">
-            💬 Zalo KT
+            class="py-2.5 px-2 bg-sky-100 active:bg-sky-200 border border-sky-300 text-sky-950 rounded-xl text-xs font-medium text-center flex items-center justify-center gap-1 truncate">
+            <span>💬</span><span>Zalo KT</span>
           </button>`);
       }
 
-      const gridColsClass = actionBtns.length === 4 ? "grid-cols-4"
+      // 4 nút -> chia 2x2 to rộng dễ bấm; 3 nút -> 3 cột; 2 nút -> 2 cột
+      const gridColsClass = actionBtns.length === 4 ? "grid-cols-2"
                           : actionBtns.length === 3 ? "grid-cols-3"
                           : actionBtns.length === 2 ? "grid-cols-2"
                           : "grid-cols-1";
 
       const commentsHtml = comments.length > 0
-        ? `<div class="space-y-1 mb-1.5 max-h-32 overflow-y-auto">
+        ? `<div class="space-y-1.5 mb-2 max-h-36 overflow-y-auto">
             ${comments.map(c => `
-              <div class="bg-blue-50/70 border border-blue-100 rounded-lg px-2 py-1 flex items-start justify-between gap-2">
+              <div class="bg-blue-50/70 border border-blue-100 rounded-lg px-2.5 py-1.5 flex items-start justify-between gap-2">
                 <div class="min-w-0 flex-1">
-                  <div class="text-[11px] text-slate-800 break-words whitespace-pre-line">
+                  <div class="text-xs text-slate-800 break-words whitespace-pre-line">
                     ${c.author ? `<b class="text-blue-900">${escapeHtml(c.author)}:</b> ` : ""}${escapeHtml(c.text)}
                   </div>
-                  <div class="text-[9.5px] text-slate-400">🕒 ${formatTime(c.created_at)}</div>
+                  <div class="text-[10px] text-slate-400">🕒 ${formatTime(c.created_at)}</div>
                 </div>
                 ${admin ? `<button onclick="deleteComment(${t.id}, ${c.id})" class="text-slate-300 hover:text-red-500 text-xs px-1 shrink-0">✕</button>` : ""}
               </div>
@@ -2494,116 +2541,119 @@
         : "";
 
       return `
-      <div class="bg-white rounded-xl border ${cardFrame.outer} shadow-sm overflow-hidden">
-        <div class="h-0.5 w-full ${cardFrame.strip}"></div>
+      <div class="bg-white rounded-2xl border ${cardFrame.outer} shadow-sm overflow-hidden">
+        <div class="h-1 w-full ${cardFrame.strip}"></div>
 
-        <!-- Dòng 1: Loại việc + Kỹ thuật + Khu vực + Giờ + Sửa/Xóa (1 dòng gọn) -->
-        <div class="${cardFrame.topBar} px-2.5 py-1.5 flex items-center justify-between gap-1">
-          <div class="flex items-center gap-1 flex-wrap min-w-0">
-            <span class="px-1.5 py-0.5 rounded bg-[#172554] text-white text-[10px] leading-none">${escapeHtml(t.task_type)}</span>
-            <span class="px-1.5 py-0.5 rounded ${isUnassigned ? 'bg-rose-100 text-rose-700 border border-rose-200' : 'bg-white text-blue-950 border border-blue-200/80'} text-[10.5px] leading-none">
+        <!-- Dòng 1: Loại việc + Kỹ thuật + Khu vực + Giờ + Sửa/Xóa -->
+        <div class="${cardFrame.topBar} px-3 py-1.5 flex items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+            <span class="px-2 py-0.5 rounded-md bg-[#172554] text-white text-[10.5px] leading-tight">${escapeHtml(t.task_type)}</span>
+            <span class="px-2 py-0.5 rounded-md ${isUnassigned ? 'bg-rose-100 text-rose-700 border border-rose-200' : 'bg-white text-blue-950 border border-blue-200/80'} text-[11px] leading-tight">
               ${isUnassigned ? "⚠️ Chưa giao" : "👤 " + escapeHtml(techName)}
             </span>
-            <span class="px-1.5 py-0.5 rounded bg-white/90 text-slate-600 border border-slate-200 text-[10px] leading-none">${zone.icon} ${escapeHtml(zone.name)}</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-white/90 text-slate-600 border border-slate-200 text-[10.5px] leading-tight">${zone.icon} ${escapeHtml(zone.name)}</span>
           </div>
           <div class="flex items-center gap-1 shrink-0">
-            <span class="text-[10px] text-slate-500">${formatTime(t.created_at)}</span>
+            <span class="text-[10.5px] text-slate-500">${formatTime(t.created_at)}</span>
             ${admin ? `
-              <button onclick="openEditTaskModal(${t.id})" class="p-0.5 bg-white hover:bg-blue-50 text-slate-700 border border-slate-200 rounded text-[10px]" title="Sửa">✏️</button>
-              <button onclick="deleteTask(${t.id})" class="p-0.5 text-slate-400 hover:text-rose-600 text-[10px]" title="Xóa">🗑️</button>
+              <button onclick="openEditTaskModal(${t.id})" class="px-1.5 py-1 bg-white active:bg-blue-50 text-slate-700 border border-slate-200 rounded-md text-xs" title="Sửa">✏️</button>
+              <button onclick="deleteTask(${t.id})" class="px-1 py-1 text-slate-400 active:text-rose-600 text-xs" title="Xóa">🗑️</button>
             ` : ""}
           </div>
         </div>
 
-        <!-- Phần hiển thị chính (nhỏ gọn, luôn thấy) -->
-        <div class="px-2.5 py-2 space-y-1.5">
+        <!-- Phần hiển thị chính: Tên khách nổi bật + Nội dung công việc nổi bật + Nút thao tác to -->
+        <div class="px-3 py-2.5 space-y-2">
           <div class="flex items-start justify-between gap-2">
-            <div class="text-slate-900 text-[13.5px] leading-snug font-normal">${escapeHtml(t.customer_name)}</div>
-            ${amountVal > 0 ? `<span class="shrink-0 px-2 py-0.5 rounded-md bg-red-600 text-white text-[11px] font-medium">💰 ${formatMoney(amountVal)}</span>` : ""}
+            <div class="text-[#0f172a] text-[16px] leading-snug font-semibold tracking-tight">${escapeHtml(t.customer_name)}</div>
+            ${amountVal > 0 ? `<span class="shrink-0 px-2.5 py-1 rounded-lg bg-red-600 text-white text-xs font-medium shadow-xs">💰 ${formatMoney(amountVal)}</span>` : ""}
           </div>
 
-          ${addressLine ? `<div class="text-[11px] text-slate-500 leading-tight ${isExpanded ? '' : 'truncate'}">📍 ${escapeHtml(addressLine)}</div>` : ""}
+          ${addressLine ? `<div class="text-xs text-slate-600 leading-snug ${isExpanded ? '' : 'truncate'}">📍 ${escapeHtml(addressLine)}</div>` : ""}
 
-          ${t.note ? `<div class="text-[11.5px] text-slate-700 bg-slate-50 border border-slate-200/80 px-2 py-1 rounded-lg ${isExpanded ? 'whitespace-pre-line' : 'line-clamp-2'}">📝 ${escapeHtml(t.note)}</div>` : ""}
+          ${t.note ? `
+          <div class="text-[13.5px] text-slate-900 font-medium bg-amber-50/95 border border-amber-300 border-l-4 border-l-amber-500 px-3 py-2 rounded-xl leading-snug shadow-xs ${isExpanded ? 'whitespace-pre-line' : 'line-clamp-3'}">
+            📝 ${escapeHtml(t.note)}
+          </div>` : ""}
 
-          <!-- 4 nút thao tác nhanh (Gọi | Zalo KH | Định vị | Zalo KT) -->
-          <div class="grid ${gridColsClass} gap-1 pt-0.5">
+          <!-- Các nút thao tác nhanh to, rõ -->
+          <div class="grid ${gridColsClass} gap-1.5 pt-0.5">
             ${actionBtns.join("")}
           </div>
         </div>
 
-        <!-- Thanh tóm tắt & nút Mở rộng (chạm cả dòng để mở/thu gọn) -->
+        <!-- Thanh tóm tắt & nút Mở rộng -->
         <div onclick="toggleTaskExtras(${t.id})"
-          class="px-2.5 py-1.5 bg-slate-50/90 border-t border-slate-100 flex items-center justify-between gap-2 text-[10.5px] cursor-pointer active:bg-blue-50/60 select-none">
-          <div class="flex items-center gap-1.5 min-w-0 overflow-hidden">
-            <span class="px-1.5 py-0.5 rounded border ${cardFrame.statusPill} text-[10px] leading-none shrink-0">${statusCompactLabel}</span>
+          class="px-3 py-2 bg-slate-50 border-t border-slate-200/70 flex items-center justify-between gap-2 text-xs cursor-pointer active:bg-blue-50/70 select-none">
+          <div class="flex items-center gap-2 min-w-0 overflow-hidden">
+            <span class="px-2 py-0.5 rounded-md border ${cardFrame.statusPill} text-[11px] leading-tight shrink-0">${statusCompactLabel}</span>
             ${t.kt_checked
               ? `<span class="text-emerald-700 shrink-0" title="Kế toán đã kiểm tra">🧾✓</span>`
               : `<span class="text-slate-400 shrink-0" title="Kế toán chưa kiểm tra">🧾</span>`}
-            <span class="text-slate-500 shrink-0">📷${photoCount}/2</span>
-            ${comments.length > 0 ? `<span class="text-blue-700 shrink-0">💬${comments.length}</span>` : ""}
+            <span class="text-slate-500 text-[11px] shrink-0">📷${photoCount}/2</span>
+            ${comments.length > 0 ? `<span class="text-blue-700 text-[11px] shrink-0">💬${comments.length}</span>` : ""}
           </div>
           <span class="text-[#172554] font-medium shrink-0">${isExpanded ? "▲ Thu gọn" : "▼ Mở rộng"}</span>
         </div>
 
         <!-- Phần mở rộng: Đổi trạng thái + Kế toán kiểm tra + Copy + Ảnh + Bình luận -->
         ${isExpanded ? `
-        <div class="px-2.5 pb-2.5 pt-2 space-y-2 bg-slate-50/70 border-t border-dashed border-slate-200">
-          <!-- 3 nút trạng thái -->
+        <div class="px-3 pb-3 pt-2.5 space-y-2.5 bg-slate-50/70 border-t border-dashed border-slate-200">
+          <!-- 3 nút trạng thái to hơn -->
           <div class="grid grid-cols-3 gap-1.5">
             <button onclick="updateStatus(${t.id}, 'Chờ làm')"
-              class="py-1.5 rounded-lg text-[11px] font-normal transition border ${t.status === 'Chờ làm' ? 'bg-amber-500 text-white border-amber-600 shadow-xs' : 'bg-white text-slate-600 border-slate-200'}">
+              class="py-2.5 px-1.5 rounded-xl text-xs font-medium transition border ${t.status === 'Chờ làm' ? 'bg-amber-500 text-white border-amber-600 shadow-xs' : 'bg-white text-slate-600 border-slate-200 active:bg-slate-100'}">
               ⏳ Chờ làm
             </button>
             <button onclick="updateStatus(${t.id}, 'Đang làm')"
-              class="py-1.5 rounded-lg text-[11px] font-normal transition border ${t.status === 'Đang làm' ? 'bg-blue-700 text-white border-blue-800 shadow-xs' : 'bg-white text-slate-600 border-slate-200'}">
+              class="py-2.5 px-1.5 rounded-xl text-xs font-medium transition border ${t.status === 'Đang làm' ? 'bg-blue-700 text-white border-blue-800 shadow-xs' : 'bg-white text-slate-600 border-slate-200 active:bg-slate-100'}">
               🔧 Đang làm
             </button>
             <button onclick="updateStatus(${t.id}, 'Đã xong')"
-              class="py-1.5 rounded-lg text-[11px] font-normal transition border ${t.status === 'Đã xong' ? 'bg-emerald-600 text-white border-emerald-700 shadow-xs' : 'bg-white text-slate-600 border-slate-200'}">
+              class="py-2.5 px-1.5 rounded-xl text-xs font-medium transition border ${t.status === 'Đã xong' ? 'bg-emerald-600 text-white border-emerald-700 shadow-xs' : 'bg-white text-slate-600 border-slate-200 active:bg-slate-100'}">
               ✅ Đã xong
             </button>
           </div>
 
           ${isDone ? `
-          <div class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-[10.5px] text-emerald-900">
+          <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
             <span>✅ Xong lúc: <b>${formatTime(doneIso)}</b></span>
-            <span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px]">⏱️ ${durFull}</span>
+            <span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[11px]">⏱️ ${durFull}</span>
           </div>` : ""}
 
           <!-- Kế toán kiểm tra + nút Copy -->
-          <div class="px-2.5 py-1.5 rounded-lg border ${t.kt_checked ? 'bg-emerald-50/90 border-emerald-200' : 'bg-white border-slate-200'} flex items-center justify-between gap-2">
+          <div class="px-3 py-2 rounded-xl border ${t.kt_checked ? 'bg-emerald-50/90 border-emerald-200' : 'bg-white border-slate-200'} flex items-center justify-between gap-2">
             ${admin ? `
-              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+              <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
                 <input type="checkbox" ${t.kt_checked ? "checked" : ""} onchange="toggleKtChecked(${t.id}, this.checked)"
-                  class="w-4 h-4 rounded accent-emerald-600 cursor-pointer" />
-                <span class="text-[11px] ${t.kt_checked ? 'text-emerald-700' : 'text-slate-700'}">
+                  class="w-5 h-5 rounded accent-emerald-600 cursor-pointer" />
+                <span class="text-xs ${t.kt_checked ? 'text-emerald-700 font-medium' : 'text-slate-700'}">
                   ${t.kt_checked ? "✅ KT đã kiểm tra" : "Chưa kiểm tra"}
                 </span>
               </label>
             ` : `
-              <span class="text-[11px] ${t.kt_checked ? 'text-emerald-700' : 'text-slate-400'}">
+              <span class="text-xs ${t.kt_checked ? 'text-emerald-700' : 'text-slate-400'}">
                 ${t.kt_checked ? "✅ Kế toán đã kiểm tra" : "🧾 Kế toán chưa kiểm tra"}
               </span>
             `}
-            ${admin ? `<button type="button" onclick="copyTaskToClipboard(this, ${t.id})" class="text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-md text-[10.5px] shrink-0">📋 Copy</button>` : ""}
+            ${admin ? `<button type="button" onclick="copyTaskToClipboard(this, ${t.id})" class="text-indigo-700 bg-indigo-50 active:bg-indigo-100 border border-indigo-200 px-3 py-1.5 rounded-lg text-xs font-medium shrink-0">📋 Copy</button>` : ""}
           </div>
 
           <!-- Ảnh bill/tiền & Ảnh phiếu -->
-          <div class="grid grid-cols-2 gap-1.5">
-            <div class="border border-dashed border-blue-300 rounded-lg p-1.5 text-center bg-white">
-              <div class="text-[10.5px] text-blue-900 mb-1">💵 Chụp bill / tiền</div>
-              ${t.photo_site ? `<img src="${t.photo_site}" onclick="viewTaskPhoto(${t.id}, 'photo_site')" class="w-full h-20 object-cover rounded mb-1 cursor-pointer border border-blue-100" />` : ""}
-              <label class="block w-full py-1 bg-blue-100 hover:bg-blue-200 text-blue-900 rounded text-[10.5px] cursor-pointer">
+          <div class="grid grid-cols-2 gap-2">
+            <div class="border border-dashed border-blue-300 rounded-xl p-2 text-center bg-white">
+              <div class="text-xs text-blue-900 mb-1.5">💵 Chụp bill / tiền</div>
+              ${t.photo_site ? `<img src="${t.photo_site}" onclick="viewTaskPhoto(${t.id}, 'photo_site')" class="w-full h-24 object-cover rounded-lg mb-1.5 cursor-pointer border border-blue-100" />` : ""}
+              <label class="block w-full py-2 bg-blue-100 active:bg-blue-200 text-blue-900 rounded-lg text-xs font-medium cursor-pointer">
                 ${t.photo_site ? "Chụp lại" : "+ Chụp / Chọn"}
                 <input type="file" accept="image/*" class="hidden" onchange="uploadPhoto(event, ${t.id}, 'photo_site')" />
               </label>
             </div>
 
-            <div class="border border-dashed border-emerald-300 rounded-lg p-1.5 text-center bg-white">
-              <div class="text-[10.5px] text-emerald-900 mb-1">🧾 Ảnh phiếu</div>
-              ${t.photo_slip ? `<img src="${t.photo_slip}" onclick="viewTaskPhoto(${t.id}, 'photo_slip')" class="w-full h-20 object-cover rounded mb-1 cursor-pointer border border-emerald-100" />` : ""}
-              <label class="block w-full py-1 bg-emerald-100 hover:bg-emerald-200 text-emerald-900 rounded text-[10.5px] cursor-pointer">
+            <div class="border border-dashed border-emerald-300 rounded-xl p-2 text-center bg-white">
+              <div class="text-xs text-emerald-900 mb-1.5">🧾 Ảnh phiếu</div>
+              ${t.photo_slip ? `<img src="${t.photo_slip}" onclick="viewTaskPhoto(${t.id}, 'photo_slip')" class="w-full h-24 object-cover rounded-lg mb-1.5 cursor-pointer border border-emerald-100" />` : ""}
+              <label class="block w-full py-2 bg-emerald-100 active:bg-emerald-200 text-emerald-900 rounded-lg text-xs font-medium cursor-pointer">
                 ${t.photo_slip ? "Chụp lại" : "+ Chụp / Chọn"}
                 <input type="file" accept="image/*" class="hidden" onchange="uploadPhoto(event, ${t.id}, 'photo_slip')" />
               </label>
@@ -2616,9 +2666,9 @@
             <div class="flex gap-1.5">
               <input id="comment-input-${t.id}" type="text" placeholder="Nhập bình luận, tiến độ, linh kiện..."
                 onkeydown="if(event.key==='Enter'){ event.preventDefault(); addComment(${t.id}); }"
-                class="flex-1 px-2.5 py-1.5 text-[11px] rounded-lg border border-blue-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                class="flex-1 px-3 py-2 text-xs rounded-xl border border-blue-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
               <button type="button" onclick="addComment(${t.id})"
-                class="px-3 py-1.5 bg-[#172554] text-white text-[11px] rounded-lg shrink-0">
+                class="px-4 py-2 bg-[#172554] active:bg-blue-900 text-white text-xs font-medium rounded-xl shrink-0">
                 Gửi
               </button>
             </div>
