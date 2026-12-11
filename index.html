@@ -1348,7 +1348,7 @@
     }
 
     // ==================== THÔNG BÁO ĐẨY RA MÀN HÌNH CHÍNH (PWA WEB PUSH) ====================
-    const PUSH_FUNCTION_URL = `${SUPABASE_URL}/functions/v1/send-push`;
+    const PUSH_FUNCTION_URL = `${SUPABASE_URL}/functions/v1/smart-action`;
     let swRegistration = null;
     let isPushSubscribed = false;
 
@@ -1537,18 +1537,19 @@
         swRegistration = swRegistration || await navigator.serviceWorker.register("./sw.js");
         await navigator.serviceWorker.ready;
 
-        // Lấy khóa công khai VAPID từ Edge Function send-push
+        // Lấy khóa công khai VAPID từ Edge Function smart-action
         const keyRes = await fetch(PUSH_FUNCTION_URL, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "apikey": SUPABASE_KEY
+            "apikey": SUPABASE_KEY,
+            "Authorization": `Bearer ${SUPABASE_KEY}`
           },
           body: JSON.stringify({ action: "get_public_key" })
         });
         const keyData = await keyRes.json().catch(() => ({}));
         if (!keyRes.ok || !keyData.publicKey) {
-          throw new Error(keyData.error || `Không kết nối được hàm send-push (mã ${keyRes.status}). Kiểm tra đã tắt Verify JWT trên Supabase chưa.`);
+          throw new Error(keyData.error || `Không kết nối được hàm smart-action (mã ${keyRes.status}). Kiểm tra đã tắt Verify JWT trên Supabase chưa.`);
         }
 
         let sub = await swRegistration.pushManager.getSubscription();
@@ -1626,7 +1627,8 @@
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "apikey": SUPABASE_KEY
+            "apikey": SUPABASE_KEY,
+            "Authorization": `Bearer ${SUPABASE_KEY}`
           },
           body: JSON.stringify({
             action: "send",
