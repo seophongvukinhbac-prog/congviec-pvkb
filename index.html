@@ -4,7 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Việc PVKB" />
+  <meta name="theme-color" content="#172554" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/1055/1055687.png" />
   <title>Công Việc Kỹ Thuật - PVKB</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -101,6 +106,10 @@
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="openPushModal()" id="btnPushNotify" title="Bật / Kiểm tra thông báo điện thoại"
+            class="px-2.5 py-1 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-lg text-xs font-medium flex items-center gap-1 shadow-xs transition whitespace-nowrap">
+            <span id="btnPushIcon">🔔</span><span id="btnPushText">Bật TB</span>
+          </button>
           <button onclick="toggleFilterPanel()" id="btnFilterToggle" title="Lọc & Tìm kiếm"
             class="lg:hidden px-2.5 py-1 bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg text-xs font-normal flex items-center gap-1 transition">
             <span>🔍</span><span>Lọc</span>
@@ -742,6 +751,61 @@
     </div>
   </div>
 
+  <!-- MODAL BẬT / QUẢN LÝ THÔNG BÁO ĐẨY (PUSH NOTIFICATION) -->
+  <div id="pushModal" onclick="if(event.target===this) closePushModal()" class="fixed inset-0 z-50 bg-black/60 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-2xl sm:rounded-2xl shadow-2xl p-4 sm:p-5 space-y-3.5 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <h3 class="font-medium text-blue-950 text-base flex items-center gap-1.5"><span>🔔</span><span>Thông Báo Màn Hình Chính</span></h3>
+        <button onclick="closePushModal()" class="text-slate-400 hover:text-slate-600 text-2xl leading-none px-2">&times;</button>
+      </div>
+
+      <div id="pushStatusBanner" class="rounded-xl p-3 border text-xs space-y-1 bg-slate-50 border-slate-200 text-slate-700">
+        Đang kiểm tra trạng thái thiết bị...
+      </div>
+
+      <!-- Hướng dẫn riêng cho iPhone chưa ghim ra Màn hình chính -->
+      <div id="pushIosGuide" class="hidden rounded-xl p-3 bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-1.5">
+        <div class="font-medium">📱 Cách bật thông báo trên iPhone (làm 1 lần):</div>
+        <div>1. Mở trang web này bằng trình duyệt <b>Safari</b>.</div>
+        <div>2. Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên hướng lên ở đáy màn hình) -> chọn <b>Thêm vào MH chính</b> -> bấm <b>Thêm</b>.</div>
+        <div>3. Thoát Safari, bấm vào biểu tượng <b>Việc PVKB</b> vừa tạo ngoài màn hình chính rồi bấm nút <b>🔔 Bật TB</b> ở đây.</div>
+      </div>
+
+      <div class="space-y-2">
+        <button id="btnEnablePushAction" type="button" onclick="enablePushNotifications()"
+          class="w-full py-2.5 px-4 bg-[#172554] hover:bg-blue-900 active:scale-[0.99] text-white rounded-xl text-xs font-medium shadow transition">
+          🔔 Bật nhận thông báo trên máy này
+        </button>
+
+        <div id="pushEnabledActions" class="hidden grid grid-cols-2 gap-2">
+          <button id="btnTestPushAction" type="button" onclick="sendTestPushToSelf()"
+            class="py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-medium shadow-xs transition">
+            🔔 Gửi thử thông báo
+          </button>
+          <button type="button" onclick="disablePushNotifications()"
+            class="py-2.5 px-3 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 rounded-xl text-xs font-medium transition">
+            🔕 Tắt trên máy này
+          </button>
+        </div>
+      </div>
+
+      <!-- Danh sách thiết bị đã bật thông báo (Chỉ Admin thấy để biết kỹ thuật nào đã bật) -->
+      <div id="pushDevicesAdminBox" class="hidden pt-2 border-t border-slate-100 space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-700">📱 Nhân viên đã bật thông báo:</span>
+          <button type="button" onclick="loadRegisteredPushDevices()" class="text-[11px] text-blue-700 underline">Làm mới</button>
+        </div>
+        <div id="pushDevicesList" class="text-xs text-slate-600 space-y-1 max-h-36 overflow-y-auto"></div>
+      </div>
+
+      <div class="text-[11px] text-slate-500 pt-1 border-t border-slate-100 leading-relaxed">
+        • <b>Kỹ thuật:</b> nhận chuông ngay khi được giao việc mới hoặc có bình luận mới.<br/>
+        • <b>Điều phối:</b> nhận chuông khi kỹ thuật bấm <b>Đã xong</b> hoặc bình luận.<br/>
+        • Chạm thẳng vào thông báo ngoài màn hình khóa để mở ngay app PVKB.
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL PHÓNG TO ẢNH -->
   <div id="imageViewer" onclick="this.classList.add('hidden')" class="fixed inset-0 z-50 bg-black/90 hidden items-center justify-center p-4">
     <img id="viewerImg" src="" class="max-w-full max-h-[90vh] rounded-xl shadow-2xl object-contain" />
@@ -1266,6 +1330,7 @@
             document.getElementById("bottomBar")?.classList.remove("hidden");
             applyRoleUI();
             loadData();
+            initPushServiceWorker();
             return;
           }
         } catch (e) {}
@@ -1275,9 +1340,306 @@
         localStorage.setItem("pvkb_session", JSON.stringify(currentSession));
         document.getElementById("loginScreen").classList.add("hidden");
         document.getElementById("appScreen").classList.remove("hidden");
-            document.getElementById("bottomBar")?.classList.remove("hidden");
+        document.getElementById("bottomBar")?.classList.remove("hidden");
         applyRoleUI();
         loadData();
+        initPushServiceWorker();
+      }
+    }
+
+    // ==================== THÔNG BÁO ĐẨY RA MÀN HÌNH CHÍNH (PWA WEB PUSH) ====================
+    const PUSH_FUNCTION_URL = `${SUPABASE_URL}/functions/v1/send-push`;
+    let swRegistration = null;
+    let isPushSubscribed = false;
+
+    function isStandalonePWA() {
+      return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    }
+
+    function urlBase64ToUint8Array(base64String) {
+      const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+      const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+      const rawData = window.atob(base64);
+      const outputArray = new Uint8Array(rawData.length);
+      for (let i = 0; i < rawData.length; ++i) {
+        outputArray[i] = rawData.charCodeAt(i);
+      }
+      return outputArray;
+    }
+
+    function updatePushButtonUI() {
+      const btn = document.getElementById("btnPushNotify");
+      const icon = document.getElementById("btnPushIcon");
+      const txt = document.getElementById("btnPushText");
+      if (!btn || !icon || !txt) return;
+
+      if (isPushSubscribed) {
+        btn.className = "px-2.5 py-1 bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-300/40 text-emerald-100 rounded-lg text-xs font-normal flex items-center gap-1 transition whitespace-nowrap";
+        icon.textContent = "🔔";
+        txt.textContent = "Đã bật";
+      } else {
+        btn.className = "px-2.5 py-1 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-lg text-xs font-medium flex items-center gap-1 shadow-xs transition whitespace-nowrap";
+        icon.textContent = "🔔";
+        txt.textContent = "Bật TB";
+      }
+    }
+
+    async function syncSubscriptionToSupabase(subscription) {
+      if (!subscription || !currentSession || !currentSession.name) return;
+      const subJson = subscription.toJSON ? subscription.toJSON() : JSON.parse(JSON.stringify(subscription));
+      if (!subJson || !subJson.endpoint) return;
+      const { error } = await sb.from("push_subscriptions").upsert(
+        {
+          user_name: currentSession.name,
+          role: currentSession.role || "TECH",
+          endpoint: subJson.endpoint,
+          subscription: subJson,
+          updated_at: new Date().toISOString()
+        },
+        { onConflict: "endpoint" }
+      );
+      if (error) {
+        console.warn("Lỗi lưu push_subscriptions:", error.message);
+      }
+    }
+
+    async function initPushServiceWorker() {
+      if (!("serviceWorker" in navigator)) {
+        updatePushButtonUI();
+        return;
+      }
+      try {
+        swRegistration = await navigator.serviceWorker.register("./sw.js");
+        if ("PushManager" in window && "Notification" in window && Notification.permission === "granted") {
+          const existingSub = await swRegistration.pushManager.getSubscription();
+          if (existingSub) {
+            isPushSubscribed = true;
+            await syncSubscriptionToSupabase(existingSub);
+          } else {
+            isPushSubscribed = false;
+          }
+        } else {
+          isPushSubscribed = false;
+        }
+      } catch (e) {
+        console.warn("Service Worker error:", e);
+        isPushSubscribed = false;
+      }
+      updatePushButtonUI();
+    }
+
+    async function renderPushModalState() {
+      const banner = document.getElementById("pushStatusBanner");
+      const iosGuide = document.getElementById("pushIosGuide");
+      const enableBtn = document.getElementById("btnEnablePushAction");
+      const enabledActions = document.getElementById("pushEnabledActions");
+      const adminBox = document.getElementById("pushDevicesAdminBox");
+
+      const needIosHomeScreen = isIOSDevice() && !isStandalonePWA();
+      const pushSupported = ("serviceWorker" in navigator) && ("PushManager" in window) && ("Notification" in window);
+
+      iosGuide.classList.toggle("hidden", !needIosHomeScreen);
+
+      if (isPushSubscribed) {
+        banner.className = "rounded-xl p-3 border text-xs space-y-1 bg-emerald-50 border-emerald-200 text-emerald-900";
+        banner.innerHTML = `<div class="font-medium">✅ Thiết bị này ĐÃ BẬT thông báo!</div><div>Tài khoản nhận chuông: <b>${escapeHtml(currentSession ? currentSession.name : "")}</b></div>`;
+        enableBtn.classList.add("hidden");
+        enabledActions.classList.remove("hidden");
+      } else if (needIosHomeScreen) {
+        banner.className = "rounded-xl p-3 border text-xs space-y-1 bg-amber-50 border-amber-200 text-amber-900";
+        banner.innerHTML = `<div class="font-medium">⚠️ Bạn đang mở bằng trình duyệt Safari trên iPhone</div><div>Cần thêm web ra <b>Màn hình chính</b> theo 3 bước bên dưới thì iPhone mới cho phép hiện thông báo.</div>`;
+        enableBtn.classList.add("hidden");
+        enabledActions.classList.add("hidden");
+      } else if (!pushSupported) {
+        banner.className = "rounded-xl p-3 border text-xs space-y-1 bg-rose-50 border-rose-200 text-rose-800";
+        banner.innerHTML = `<div class="font-medium">⚠️ Trình duyệt hiện tại chưa hỗ trợ thông báo đẩy</div><div>Hãy mở bằng <b>Chrome</b> (Android/Máy tính) hoặc <b>Safari (đã Thêm vào MH chính)</b> trên iPhone iOS 16.4 trở lên.</div>`;
+        enableBtn.classList.add("hidden");
+        enabledActions.classList.add("hidden");
+      } else if (Notification.permission === "denied") {
+        banner.className = "rounded-xl p-3 border text-xs space-y-1 bg-rose-50 border-rose-200 text-rose-800";
+        banner.innerHTML = `<div class="font-medium">🚫 Trình duyệt đang CHẶN thông báo cho trang này</div><div>Vào phần Cài đặt thông báo của điện thoại / trình duyệt để bật <b>Cho phép thông báo</b> cho Việc PVKB rồi thử lại.</div>`;
+        enableBtn.classList.add("hidden");
+        enabledActions.classList.add("hidden");
+      } else {
+        banner.className = "rounded-xl p-3 border text-xs space-y-1 bg-blue-50 border-blue-200 text-blue-950";
+        banner.innerHTML = `<div class="font-medium">🔕 Thiết bị này chưa bật thông báo</div><div>Bấm nút bên dưới và chọn <b>Cho phép (Allow)</b> để nhận chuông ngay ngoài màn hình chính khi có việc mới.</div>`;
+        enableBtn.classList.remove("hidden");
+        enabledActions.classList.add("hidden");
+      }
+
+      if (isAdmin()) {
+        adminBox.classList.remove("hidden");
+        loadRegisteredPushDevices();
+      } else {
+        adminBox.classList.add("hidden");
+      }
+    }
+
+    async function loadRegisteredPushDevices() {
+      const box = document.getElementById("pushDevicesList");
+      if (!box) return;
+      box.innerHTML = `<div class="text-slate-400">Đang tải danh sách...</div>`;
+      const { data, error } = await sb.from("push_subscriptions")
+        .select("user_name, role, updated_at")
+        .order("updated_at", { ascending: false });
+      if (error) {
+        box.innerHTML = `<div class="text-rose-600">Chưa đọc được bảng push_subscriptions (${escapeHtml(error.message)})</div>`;
+        return;
+      }
+      if (!data || data.length === 0) {
+        box.innerHTML = `<div class="text-slate-400 italic">Chưa có thiết bị nào bật thông báo.</div>`;
+        return;
+      }
+      const counts = new Map();
+      data.forEach(r => {
+        const key = `${r.user_name}__${r.role}`;
+        if (!counts.has(key)) counts.set(key, { name: r.user_name, role: r.role, count: 0 });
+        counts.get(key).count++;
+      });
+      box.innerHTML = Array.from(counts.values()).map(item => `
+        <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200/80">
+          <span class="text-slate-800">${item.role === "ADMIN" ? "👑" : "👷"} <b>${escapeHtml(item.name)}</b></span>
+          <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px]">${item.count} thiết bị</span>
+        </div>
+      `).join("");
+    }
+
+    async function openPushModal() {
+      const m = document.getElementById("pushModal");
+      if (!m) return;
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+      await initPushServiceWorker();
+      await renderPushModalState();
+    }
+
+    function closePushModal() {
+      const m = document.getElementById("pushModal");
+      if (!m) return;
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    async function enablePushNotifications() {
+      const btn = document.getElementById("btnEnablePushAction");
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ Đang kích hoạt thông báo..."; }
+
+      try {
+        if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+          throw new Error("Thiết bị hoặc trình duyệt này chưa hỗ trợ thông báo đẩy.");
+        }
+
+        const permission = await Notification.requestPermission();
+        if (permission !== "granted") {
+          throw new Error("Bạn chưa bấm Cho phép (Allow) thông báo.");
+        }
+
+        swRegistration = swRegistration || await navigator.serviceWorker.register("./sw.js");
+        await navigator.serviceWorker.ready;
+
+        // Lấy khóa công khai VAPID từ Edge Function send-push
+        const keyRes = await fetch(PUSH_FUNCTION_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_KEY
+          },
+          body: JSON.stringify({ action: "get_public_key" })
+        });
+        const keyData = await keyRes.json().catch(() => ({}));
+        if (!keyRes.ok || !keyData.publicKey) {
+          throw new Error(keyData.error || `Không kết nối được hàm send-push (mã ${keyRes.status}). Kiểm tra đã tắt Verify JWT trên Supabase chưa.`);
+        }
+
+        let sub = await swRegistration.pushManager.getSubscription();
+        if (!sub) {
+          sub = await swRegistration.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(keyData.publicKey)
+          });
+        }
+
+        await syncSubscriptionToSupabase(sub);
+        isPushSubscribed = true;
+        updatePushButtonUI();
+        await renderPushModalState();
+        showToast("✅ Đã bật thông báo thành công!");
+
+        // Bắn luôn 1 thông báo chào mừng để kiểm tra chuông
+        sendPushNotification({
+          target_name: currentSession.name,
+          title: "✅ Đã bật thông báo PVKB!",
+          message: `Xin chào ${currentSession.name}, từ giờ có việc mới máy sẽ báo chuông ngay.`
+        });
+      } catch (err) {
+        alert("Chưa bật được thông báo: " + (err.message || err));
+        await renderPushModalState();
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "🔔 Bật nhận thông báo trên máy này"; }
+      }
+    }
+
+    async function disablePushNotifications() {
+      if (!confirm("Tắt thông báo trên thiết bị này?")) return;
+      try {
+        swRegistration = swRegistration || await navigator.serviceWorker.getRegistration("./sw.js");
+        const sub = swRegistration ? await swRegistration.pushManager.getSubscription() : null;
+        if (sub) {
+          const endpoint = sub.endpoint;
+          await sub.unsubscribe();
+          if (endpoint) {
+            await sb.from("push_subscriptions").delete().eq("endpoint", endpoint);
+          }
+        }
+        isPushSubscribed = false;
+        updatePushButtonUI();
+        await renderPushModalState();
+        showToast("🔕 Đã tắt thông báo trên máy này");
+      } catch (err) {
+        showToast("Lỗi tắt thông báo: " + err.message);
+      }
+    }
+
+    async function sendTestPushToSelf() {
+      if (!currentSession) return;
+      const btn = document.getElementById("btnTestPushAction");
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ Đang gửi..."; }
+      try {
+        const res = await sendPushNotification({
+          target_name: currentSession.name,
+          title: "🔔 Kiểm tra thông báo PVKB",
+          message: "Nếu bạn thấy thông báo này nghĩa là điện thoại đã nhận chuông hoàn hảo!"
+        });
+        if (res && res.sent > 0) {
+          showToast("✅ Đã gửi thử thông báo về máy!");
+        } else {
+          showToast("⚠️ Chưa gửi được, hãy thử tắt đi bật lại thông báo.");
+        }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "🔔 Gửi thử thông báo"; }
+      }
+    }
+
+    async function sendPushNotification({ target_name = "", target_role = "", title = "", message = "" }) {
+      try {
+        const res = await fetch(PUSH_FUNCTION_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_KEY
+          },
+          body: JSON.stringify({
+            action: "send",
+            target_name: target_name || undefined,
+            target_role: target_role || undefined,
+            title,
+            message,
+            url: window.location.origin + window.location.pathname
+          })
+        });
+        return await res.json().catch(() => null);
+      } catch (e) {
+        return null;
       }
     }
 
@@ -2077,6 +2439,13 @@
         return;
       }
 
+      const previewNames = cluster.items.slice(0, 3).map(x => x.task.customer_name).join(", ");
+      const moreTxt = cluster.items.length > 3 ? ` và ${cluster.items.length - 3} khách khác` : "";
+      sendPushNotification({
+        target_name: selectedTech,
+        title: `📍 Giao cụm ${cluster.items.length} việc (${cluster.name})`,
+        message: `${previewNames}${moreTxt}. Chạm để mở app xem lộ trình!`
+      });
       showToast(`Đã giao ${taskIds.length} việc cho ${selectedTech}!`);
       await loadData();
       openClusterNotifyModal(cluster, selectedTech);
@@ -2749,6 +3118,15 @@
         renderCurrentView();
         showToast("Lỗi đổi kỹ thuật: " + error.message);
       } else {
+        if (task && newTech && newTech !== UNASSIGNED_LABEL && newTech !== prev) {
+          const amtTxt = Number(task.amount) > 0 ? ` | Thu: ${formatMoney(task.amount)}` : "";
+          const noteTxt = task.note ? ` — ${task.note}` : "";
+          sendPushNotification({
+            target_name: newTech,
+            title: `🔧 Việc mới: ${task.task_type}`,
+            message: `${task.customer_name}${noteTxt}${amtTxt}`
+          });
+        }
         showToast("✅ Đã giao cho: " + newTech);
       }
     }
@@ -2787,6 +3165,19 @@
         renderCurrentView();
         alert("Lỗi lưu bình luận: " + error.message);
       } else {
+        if (isAdmin() && task.technician && task.technician !== UNASSIGNED_LABEL) {
+          sendPushNotification({
+            target_name: task.technician,
+            title: `💬 Điều phối bình luận: ${task.customer_name}`,
+            message: text
+          });
+        } else if (!isAdmin()) {
+          sendPushNotification({
+            target_role: "ADMIN",
+            title: `💬 ${currentSession.name}: ${task.customer_name}`,
+            message: text
+          });
+        }
         showToast("Đã thêm bình luận!");
       }
     }
@@ -3311,6 +3702,19 @@
         renderCurrentView();
         alert("Lỗi lưu bình luận: " + error.message);
       } else {
+        if (isAdmin() && task.technician && task.technician !== UNASSIGNED_LABEL) {
+          sendPushNotification({
+            target_name: task.technician,
+            title: `💬 Điều phối bình luận: ${task.customer_name}`,
+            message: text
+          });
+        } else if (!isAdmin()) {
+          sendPushNotification({
+            target_role: "ADMIN",
+            title: `💬 ${currentSession.name}: ${task.customer_name}`,
+            message: text
+          });
+        }
         showToast("Đã thêm bình luận!");
       }
     }
@@ -3559,6 +3963,14 @@
         showToast("Lỗi cập nhật: " + error.message);
       } else if (newStatus === "Đã xong" && task) {
         const dur = formatDuration(task.created_at, completedIso, true);
+        if (!isAdmin() && currentSession) {
+          const amtTxt = Number(task.amount) > 0 ? ` | Thu: ${formatMoney(task.amount)}` : "";
+          sendPushNotification({
+            target_role: "ADMIN",
+            title: `✅ ${currentSession.name} đã làm xong!`,
+            message: `${task.customer_name} (${task.task_type})${amtTxt}`
+          });
+        }
         showToast(`✅ Đã xong! Thời gian xử lý: ${dur}`);
       } else {
         showToast("Đã chuyển sang: " + newStatus);
@@ -4108,6 +4520,15 @@
         if (error) {
           alert("Lỗi cập nhật công việc: " + error.message);
         } else {
+          if (selectedTech !== UNASSIGNED_LABEL && (!oldTask || oldTask.technician !== selectedTech)) {
+            const amtTxt = payload.amount > 0 ? ` | Thu: ${formatMoney(payload.amount)}` : "";
+            const noteTxt = payload.note ? ` — ${payload.note}` : "";
+            sendPushNotification({
+              target_name: selectedTech,
+              title: `🔧 Việc mới: ${payload.task_type}`,
+              message: `${payload.customer_name}${noteTxt}${amtTxt}`
+            });
+          }
           closeNewTaskModal();
           showToast("Đã cập nhật công việc!");
           await loadData();
@@ -4130,6 +4551,15 @@
         if (error) {
           alert("Lỗi lưu việc: " + error.message);
         } else {
+          if (selectedTech !== UNASSIGNED_LABEL) {
+            const amtTxt = payload.amount > 0 ? ` | Thu: ${formatMoney(payload.amount)}` : "";
+            const noteTxt = payload.note ? ` — ${payload.note}` : "";
+            sendPushNotification({
+              target_name: selectedTech,
+              title: `🔧 Việc mới: ${payload.task_type}`,
+              message: `${payload.customer_name}${noteTxt}${amtTxt}`
+            });
+          }
           closeNewTaskModal();
           await loadData();
           if (selectedTech !== UNASSIGNED_LABEL) {
