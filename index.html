@@ -414,6 +414,46 @@
             class="w-full p-2.5 rounded-xl border border-blue-200 text-sm"></textarea>
         </div>
 
+        <!-- Ô LỖI MÁY: DÁN THẲNG ẢNH (CTRL+V) KHÔNG CẦN LƯU VỀ MÁY -->
+        <div>
+          <div class="flex items-center justify-between mb-1 gap-2">
+            <label class="text-xs font-normal text-rose-700">🖼️ Ảnh lỗi máy (dán trực tiếp, không cần lưu về máy)</label>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="pasteErrorPhotoFromClipboard()"
+                class="text-[11px] font-normal text-white bg-[#172554] hover:bg-blue-900 px-2.5 py-0.5 rounded-md transition">
+                📋 Dán ảnh
+              </button>
+              <label class="text-[11px] font-normal text-blue-700 bg-blue-100 hover:bg-blue-200 px-2 py-0.5 rounded-md cursor-pointer transition">
+                📁 Chọn
+                <input id="errorPhotoFileInput" type="file" accept="image/*" class="hidden" onchange="handleErrorPhotoFileSelect(event)" />
+              </label>
+            </div>
+          </div>
+
+          <div id="errorPhotoPasteZone" tabindex="0"
+            ondragover="event.preventDefault(); this.classList.add('border-blue-500','bg-blue-50');"
+            ondragleave="this.classList.remove('border-blue-500','bg-blue-50');"
+            ondrop="handleErrorPhotoDrop(event)"
+            class="rounded-xl border-2 border-dashed border-rose-300 bg-rose-50/40 focus:border-blue-600 focus:bg-blue-50/50 focus:outline-none p-2.5 text-center transition cursor-pointer">
+            <div id="errorPhotoEmptyHint" class="py-1.5 space-y-0.5">
+              <div class="text-xs text-slate-700">📋 Copy ảnh từ Zalo / chụp màn hình rồi nhấn <b>Ctrl + V</b> vào đây</div>
+              <div class="text-[10.5px] text-slate-500">(Hoặc bấm nút <b>Dán ảnh</b> / kéo thả ảnh trực tiếp vào khung này)</div>
+            </div>
+            <div id="errorPhotoUploading" class="hidden py-2 text-xs text-blue-700">⏳ Đang nén & tải ảnh lỗi máy lên...</div>
+            <div id="errorPhotoPreviewWrap" class="hidden space-y-1.5">
+              <div class="relative inline-block max-w-full">
+                <img id="errorPhotoPreviewImg" src="" onclick="viewRawPhotoUrl(this.src)"
+                  class="max-h-40 rounded-lg border border-rose-200 shadow-xs cursor-pointer object-contain mx-auto bg-white" />
+                <button type="button" onclick="clearPendingErrorPhoto()" title="Xóa ảnh lỗi này"
+                  class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs shadow flex items-center justify-center">
+                  ✕
+                </button>
+              </div>
+              <div class="text-[10.5px] text-emerald-700">✅ Đã dán ảnh lỗi máy (bấm vào ảnh để phóng to, hoặc nhấn Ctrl+V để thay ảnh khác)</div>
+            </div>
+          </div>
+        </div>
+
         <button type="submit" id="btnSaveTask"
           class="w-full py-3 bg-blue-800 hover:bg-blue-900 text-white font-normal rounded-xl shadow-md text-sm">
           LƯU & GIAO VIỆC NGAY
@@ -877,6 +917,8 @@
     let lastRenderedClusters = [];
     let expandedTaskExtras = new Set();
     let activeDetailTaskId = null;
+    let pendingErrorPhotoUrl = "";
+    let isUploadingErrorPhoto = false;
 
     function getLocalCompletedMap() {
       try {
@@ -1548,6 +1590,7 @@
           <td class="px-2.5 py-1 align-middle">
             <div class="flex items-center gap-1.5 flex-wrap">
               <span class="text-slate-900 text-xs break-words">${escapeHtml(t.customer_name)}</span>
+              ${t.photo_error ? `<button type="button" onclick="event.stopPropagation(); viewTaskPhoto(${t.id}, 'photo_error')" title="Bấm xem ảnh lỗi máy" class="px-1.5 py-0 rounded bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-200 text-[10px] transition">🖼️ Ảnh lỗi</button>` : ""}
               ${photoCount > 0 ? `<span class="text-emerald-700 text-[10px]">📷${photoCount} ảnh</span>` : `<span class="text-amber-700 text-[10px]">Chưa ảnh</span>`}
             </div>
             ${t.note && t.note.trim() ? `<div class="mt-0.5 text-[11px] text-slate-600 truncate" title="${escapeHtml(t.note)}">📝 ${escapeHtml(String(t.note).replace(/\s+/g, " ").trim())}</div>` : ""}
@@ -2392,6 +2435,7 @@
       lines.push(`🗺️ Định vị: ${getMapUrl(task)}`);
       if (Number(task.amount) > 0) lines.push(`💰 Tiền cần thu: ${formatMoney(task.amount)}`);
       if (task.note) lines.push(`📝 Nội dung: ${task.note}`);
+      if (task.photo_error) lines.push(`🖼️ Ảnh lỗi máy: ${task.photo_error}`);
       return lines.join("\n");
     }
 
@@ -2574,6 +2618,17 @@
           ${t.note ? `
           <div class="text-[13.5px] text-slate-900 font-medium bg-amber-50/95 border border-amber-300 border-l-4 border-l-amber-500 px-3 py-2 rounded-xl leading-snug shadow-xs ${isExpanded ? 'whitespace-pre-line' : 'line-clamp-3'}">
             📝 ${escapeHtml(t.note)}
+          </div>` : ""}
+
+          ${t.photo_error ? `
+          <div onclick="viewTaskPhoto(${t.id}, 'photo_error')"
+            class="flex items-center gap-2.5 p-1.5 rounded-xl bg-rose-50/80 border border-rose-200 cursor-pointer active:bg-rose-100 transition">
+            <img src="${t.photo_error}" class="w-14 h-12 object-cover rounded-lg border border-rose-200 shrink-0 bg-white" />
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-medium text-rose-900">🖼️ Ảnh lỗi máy</div>
+              <div class="text-[10.5px] text-rose-700">Chạm vào ảnh để xem phóng to</div>
+            </div>
+            <span class="text-rose-700 text-xs px-1.5 shrink-0">🔍</span>
           </div>` : ""}
 
           <!-- Các nút thao tác nhanh to, rõ -->
@@ -2901,6 +2956,27 @@
           ${t.kt_checked ? `<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-normal">Đã duyệt</span>` : ""}
         </div>
 
+        <!-- Ảnh lỗi máy (dán trực tiếp Ctrl+V hoặc xem phóng to) -->
+        <div class="border border-dashed border-rose-300 rounded-xl p-2.5 bg-rose-50/40 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-medium text-rose-900">🖼️ Ảnh lỗi máy <span class="text-[10.5px] text-slate-500 font-normal">(có thể nhấn Ctrl+V dán thẳng ảnh)</span></div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="pasteDetailErrorPhoto(${t.id})"
+                class="px-2 py-1 bg-[#172554] hover:bg-blue-900 text-white rounded-lg text-[11px]">
+                📋 Dán ảnh
+              </button>
+              <label class="px-2 py-1 bg-rose-100 hover:bg-rose-200 text-rose-900 rounded-lg text-[11px] cursor-pointer">
+                ${t.photo_error ? "Đổi ảnh" : "+ Chọn ảnh"}
+                <input type="file" accept="image/*" class="hidden" onchange="uploadPhoto(event, ${t.id}, 'photo_error')" />
+              </label>
+              ${t.photo_error && admin ? `<button type="button" onclick="removeTaskErrorPhoto(${t.id})" class="px-2 py-1 bg-white border border-rose-200 text-rose-600 rounded-lg text-[11px]">Xóa</button>` : ""}
+            </div>
+          </div>
+          ${t.photo_error
+            ? `<img src="${t.photo_error}" onclick="viewTaskPhoto(${t.id}, 'photo_error')" class="max-h-56 w-full object-contain rounded-lg border border-rose-200 bg-white cursor-pointer" />`
+            : `<div class="text-[11px] text-slate-500 text-center py-2">Chưa có ảnh lỗi máy. Copy ảnh rồi bấm <b>Ctrl+V</b> hoặc nút <b>Dán ảnh</b> để đính kèm ngay.</div>`}
+        </div>
+
         <!-- Ảnh Bill/Tiền & Ảnh Phiếu -->
         <div class="grid grid-cols-2 gap-2.5">
           <div class="border border-dashed border-blue-300 rounded-xl p-2.5 text-center bg-slate-50/60">
@@ -2972,6 +3048,7 @@
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="text-slate-900 text-xs break-words">${escapeHtml(t.customer_name)}</span>
                 ${amountVal > 0 ? `<span class="px-1.5 py-0 rounded bg-red-600 text-white text-[10px]">${formatMoney(amountVal)}</span>` : ""}
+                ${t.photo_error ? `<button type="button" onclick="event.stopPropagation(); viewTaskPhoto(${t.id}, 'photo_error')" title="Bấm xem ảnh lỗi máy" class="px-1.5 py-0 rounded bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-200 text-[10px] transition">🖼️ Ảnh lỗi</button>` : ""}
                 ${photoCount > 0 ? `<span class="text-emerald-700 text-[10px]">📷${photoCount}</span>` : ""}
                 ${commentsCount > 0 ? `<span class="text-blue-700 text-[10px]">💬${commentsCount}</span>` : ""}
               </div>
@@ -3564,7 +3641,13 @@
 
         const { data: urlData } = sb.storage.from("task-photos").getPublicUrl(fileName);
         const { error: dbErr } = await sb.from("tasks").update({ [fieldName]: urlData.publicUrl }).eq("id", taskId);
-        if (dbErr) throw dbErr;
+        if (dbErr) {
+          if (fieldName === "photo_error" && String(dbErr.message || "").toLowerCase().includes("photo_error")) {
+            alert("Bạn cần chạy 1 dòng SQL tạo cột photo_error trên Supabase trước:\n\nalter table public.tasks add column if not exists photo_error text;");
+            return;
+          }
+          throw dbErr;
+        }
 
         expandedTaskExtras.add(taskId);
         showToast("Đã lưu ảnh thành công!");
@@ -3574,13 +3657,207 @@
       }
     }
 
-    function viewTaskPhoto(taskId, field) {
-      const t = allTasks.find(x => x.id === taskId);
-      if (!t || !t[field]) return;
-      document.getElementById("viewerImg").src = t[field];
+    function viewRawPhotoUrl(url) {
+      if (!url) return;
+      document.getElementById("viewerImg").src = url;
       document.getElementById("imageViewer").classList.remove("hidden");
       document.getElementById("imageViewer").classList.add("flex");
     }
+
+    function viewTaskPhoto(taskId, field) {
+      const t = allTasks.find(x => x.id === taskId);
+      if (!t || !t[field]) return;
+      viewRawPhotoUrl(t[field]);
+    }
+
+    // ==================== DÁN ẢNH LỖI MÁY TRỰC TIẾP (CTRL+V / CLIPBOARD / KÉO THẢ) ====================
+    function renderPendingErrorPhotoUI() {
+      const emptyEl = document.getElementById("errorPhotoEmptyHint");
+      const loadingEl = document.getElementById("errorPhotoUploading");
+      const previewWrap = document.getElementById("errorPhotoPreviewWrap");
+      const previewImg = document.getElementById("errorPhotoPreviewImg");
+      if (!emptyEl || !loadingEl || !previewWrap || !previewImg) return;
+
+      if (isUploadingErrorPhoto) {
+        emptyEl.classList.add("hidden");
+        previewWrap.classList.add("hidden");
+        loadingEl.classList.remove("hidden");
+      } else if (pendingErrorPhotoUrl) {
+        emptyEl.classList.add("hidden");
+        loadingEl.classList.add("hidden");
+        previewImg.src = pendingErrorPhotoUrl;
+        previewWrap.classList.remove("hidden");
+      } else {
+        loadingEl.classList.add("hidden");
+        previewWrap.classList.add("hidden");
+        previewImg.src = "";
+        emptyEl.classList.remove("hidden");
+      }
+    }
+
+    function clearPendingErrorPhoto() {
+      pendingErrorPhotoUrl = "";
+      isUploadingErrorPhoto = false;
+      const inp = document.getElementById("errorPhotoFileInput");
+      if (inp) inp.value = "";
+      renderPendingErrorPhotoUI();
+    }
+
+    async function uploadBlobToTaskPhotos(fileOrBlob, prefix = "error") {
+      const compressedBlob = await compressImage(fileOrBlob, 1280, 0.78);
+      const fileName = `task_${prefix}_${Date.now()}_${Math.floor(Math.random() * 1000)}.jpg`;
+      const { error: uploadErr } = await sb.storage
+        .from("task-photos")
+        .upload(fileName, compressedBlob, { contentType: "image/jpeg", upsert: true });
+      if (uploadErr) throw uploadErr;
+      const { data: urlData } = sb.storage.from("task-photos").getPublicUrl(fileName);
+      return urlData.publicUrl;
+    }
+
+    async function processErrorPhotoFile(file) {
+      if (!file || !file.type || !file.type.startsWith("image/")) {
+        showToast("⚠️ Nội dung vừa dán không phải là ảnh!");
+        return;
+      }
+      isUploadingErrorPhoto = true;
+      renderPendingErrorPhotoUI();
+      try {
+        const publicUrl = await uploadBlobToTaskPhotos(file, "error");
+        pendingErrorPhotoUrl = publicUrl;
+        isUploadingErrorPhoto = false;
+        renderPendingErrorPhotoUI();
+        showToast("✅ Đã dán ảnh lỗi máy thành công!");
+      } catch (err) {
+        isUploadingErrorPhoto = false;
+        renderPendingErrorPhotoUI();
+        alert("Lỗi tải ảnh lỗi máy: " + err.message);
+      }
+    }
+
+    function handleErrorPhotoFileSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (file) processErrorPhotoFile(file);
+    }
+
+    function handleErrorPhotoDrop(event) {
+      event.preventDefault();
+      const zone = document.getElementById("errorPhotoPasteZone");
+      if (zone) zone.classList.remove("border-blue-500", "bg-blue-50");
+      const files = event.dataTransfer && event.dataTransfer.files;
+      if (files && files.length > 0) {
+        processErrorPhotoFile(files[0]);
+      }
+    }
+
+    async function readImageFromNavigatorClipboard() {
+      if (!navigator.clipboard || !navigator.clipboard.read) {
+        return { unsupported: true };
+      }
+      const items = await navigator.clipboard.read();
+      for (const item of items) {
+        const imgType = item.types.find(tp => tp.startsWith("image/"));
+        if (imgType) {
+          const blob = await item.getType(imgType);
+          return { file: new File([blob], "pasted_error.png", { type: imgType }) };
+        }
+      }
+      return { empty: true };
+    }
+
+    async function pasteErrorPhotoFromClipboard() {
+      try {
+        const res = await readImageFromNavigatorClipboard();
+        if (res.file) {
+          await processErrorPhotoFile(res.file);
+        } else if (res.empty) {
+          showToast("⚠️ Bộ nhớ tạm chưa có ảnh! Hãy copy ảnh trước rồi dán.");
+        } else {
+          const z = document.getElementById("errorPhotoPasteZone");
+          if (z) z.focus();
+          showToast("Hãy nhấn Ctrl + V (hoặc Cmd + V) để dán ảnh!");
+        }
+      } catch (err) {
+        const z = document.getElementById("errorPhotoPasteZone");
+        if (z) z.focus();
+        showToast("Hãy bấm vào khung rồi nhấn Ctrl + V để dán ảnh!");
+      }
+    }
+
+    async function uploadErrorPhotoBlobToTask(taskId, fileOrBlob) {
+      showToast("⏳ Đang nén & lưu ảnh lỗi máy...");
+      try {
+        const publicUrl = await uploadBlobToTaskPhotos(fileOrBlob, `error_${taskId}`);
+        const { error: dbErr } = await sb.from("tasks")
+          .update({ photo_error: publicUrl, updated_at: new Date().toISOString() })
+          .eq("id", taskId);
+        if (dbErr) {
+          if (String(dbErr.message || "").toLowerCase().includes("photo_error")) {
+            alert("Bạn cần chạy 1 dòng SQL tạo cột photo_error trên Supabase trước:\n\nalter table public.tasks add column if not exists photo_error text;");
+            return;
+          }
+          throw dbErr;
+        }
+        showToast("✅ Đã lưu ảnh lỗi máy!");
+        await loadData();
+      } catch (err) {
+        alert("Lỗi tải ảnh lỗi máy: " + err.message);
+      }
+    }
+
+    async function pasteDetailErrorPhoto(taskId) {
+      try {
+        const res = await readImageFromNavigatorClipboard();
+        if (res.file) {
+          await uploadErrorPhotoBlobToTask(taskId, res.file);
+        } else if (res.empty) {
+          showToast("⚠️ Bộ nhớ tạm chưa có ảnh! Hãy copy ảnh trước rồi dán.");
+        } else {
+          showToast("Hãy nhấn Ctrl + V trực tiếp để dán ảnh lỗi máy!");
+        }
+      } catch (err) {
+        showToast("Hãy nhấn Ctrl + V trực tiếp để dán ảnh lỗi máy!");
+      }
+    }
+
+    async function removeTaskErrorPhoto(taskId) {
+      if (!confirm("Xóa ảnh lỗi máy của phiếu việc này?")) return;
+      const { error } = await sb.from("tasks")
+        .update({ photo_error: null, updated_at: new Date().toISOString() })
+        .eq("id", taskId);
+      if (error) {
+        showToast("Lỗi xóa ảnh: " + error.message);
+      } else {
+        showToast("Đã xóa ảnh lỗi máy");
+        await loadData();
+      }
+    }
+
+    // Tự động bắt phím Ctrl+V / Cmd+V khi đang mở cửa sổ Giao việc hoặc Chi tiết công việc
+    document.addEventListener("paste", (e) => {
+      const items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+      let imageFile = null;
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type && items[i].type.startsWith("image/")) {
+          imageFile = items[i].getAsFile();
+          break;
+        }
+      }
+      if (!imageFile) return; // Là chữ thường -> để dán chữ bình thường
+
+      const newTaskModal = document.getElementById("newTaskModal");
+      if (newTaskModal && !newTaskModal.classList.contains("hidden")) {
+        e.preventDefault();
+        processErrorPhotoFile(imageFile);
+        return;
+      }
+
+      const detailModal = document.getElementById("taskDetailModal");
+      if (detailModal && !detailModal.classList.contains("hidden") && activeDetailTaskId !== null) {
+        e.preventDefault();
+        uploadErrorPhotoBlobToTask(activeDetailTaskId, imageFile);
+      }
+    });
 
     // ==================== THÊM NHANH NHÂN VIÊN & KHÁCH HÀNG ====================
     function toggleQuickTech() {
@@ -3719,6 +3996,7 @@
       document.getElementById("quickTechBox").classList.add("hidden");
       document.getElementById("quickCustBox").classList.add("hidden");
       document.getElementById("manageTaskTypeBox")?.classList.add("hidden");
+      clearPendingErrorPhoto();
       document.getElementById("newTaskModal").classList.remove("hidden");
       document.getElementById("newTaskModal").classList.add("flex");
     }
@@ -3748,6 +4026,9 @@
       document.getElementById("custAddress").value = t.customer_address || "";
       document.getElementById("taskAmount").value = Number(t.amount) > 0 ? Number(t.amount).toLocaleString("vi-VN") : "";
       document.getElementById("taskNote").value = t.note || "";
+      pendingErrorPhotoUrl = t.photo_error || "";
+      isUploadingErrorPhoto = false;
+      renderPendingErrorPhotoUI();
 
       document.getElementById("newTaskModal").classList.remove("hidden");
       document.getElementById("newTaskModal").classList.add("flex");
@@ -3761,6 +4042,10 @@
 
     document.getElementById("newTaskForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (isUploadingErrorPhoto) {
+        showToast("⏳ Đang tải ảnh lỗi máy lên, đợi 1 giây rồi bấm Lưu nhé!");
+        return;
+      }
       const btn = document.getElementById("btnSaveTask");
       btn.disabled = true;
       btn.textContent = "ĐANG LƯU...";
@@ -3785,6 +4070,7 @@
         customer_map: mapLink,
         amount: parseAmount(document.getElementById("taskAmount").value),
         note: document.getElementById("taskNote").value.trim(),
+        photo_error: pendingErrorPhotoUrl || null,
         updated_at: new Date().toISOString()
       };
 
@@ -3807,6 +4093,15 @@
           const retry = await sb.from("tasks").update(payload).eq("id", editingTaskId);
           error = retry.error;
         }
+        if (error && String(error.message || "").toLowerCase().includes("photo_error")) {
+          const hadErrImg = !!payload.photo_error;
+          delete payload.photo_error;
+          const retry = await sb.from("tasks").update(payload).eq("id", editingTaskId);
+          error = retry.error;
+          if (!error && hadErrImg) {
+            alert("Đã lưu công việc nhưng chưa lưu được Ảnh lỗi máy vì Supabase chưa có cột photo_error.\nHãy chạy 1 dòng SQL này trong Supabase SQL Editor:\n\nalter table public.tasks add column if not exists photo_error text;");
+          }
+        }
         btn.disabled = false;
         btn.textContent = "💾 LƯU THAY ĐỔI";
 
@@ -3819,7 +4114,16 @@
         }
       } else {
         payload.status = "Chờ làm";
-        const { error } = await sb.from("tasks").insert([payload]);
+        let { error } = await sb.from("tasks").insert([payload]);
+        if (error && String(error.message || "").toLowerCase().includes("photo_error")) {
+          const hadErrImg = !!payload.photo_error;
+          delete payload.photo_error;
+          const retry = await sb.from("tasks").insert([payload]);
+          error = retry.error;
+          if (!error && hadErrImg) {
+            alert("Đã lưu công việc nhưng chưa lưu được Ảnh lỗi máy vì Supabase chưa có cột photo_error.\nHãy chạy 1 dòng SQL này trong Supabase SQL Editor:\n\nalter table public.tasks add column if not exists photo_error text;");
+          }
+        }
         btn.disabled = false;
         btn.textContent = "LƯU & GIAO VIỆC NGAY";
 
