@@ -53,6 +53,11 @@
     .pvkb-table tbody tr:hover td { background-color: #f0f9ff; }
     .pvkb-table tbody tr.row-checked td { background-color: #ecfdf5; }
     .pvkb-table tbody tr.row-checked:hover td { background-color: #d1fae5; }
+    @keyframes pvkbSlideDown {
+      0% { opacity: 0; transform: translate(-50%, -18px) scale(0.97); }
+      100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    .pvkb-alert-pop { animation: pvkbSlideDown 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
   </style>
 </head>
 <body class="text-slate-800 font-sans min-h-screen pb-28 lg:pb-16">
@@ -799,8 +804,8 @@
       </div>
 
       <div class="text-[11px] text-slate-500 pt-1 border-t border-slate-100 leading-relaxed">
+        • <b>Điều phối:</b> nhận chuông ngay khi <b>có người tạo việc mới</b>, khi kỹ thuật bấm <b>Đã xong</b> hoặc có bình luận.<br/>
         • <b>Kỹ thuật:</b> nhận chuông ngay khi được giao việc mới hoặc có bình luận mới.<br/>
-        • <b>Điều phối:</b> nhận chuông khi kỹ thuật bấm <b>Đã xong</b> hoặc bình luận.<br/>
         • Chạm thẳng vào thông báo ngoài màn hình khóa để mở ngay app PVKB.
       </div>
     </div>
@@ -809,6 +814,32 @@
   <!-- MODAL PHÓNG TO ẢNH -->
   <div id="imageViewer" onclick="this.classList.add('hidden')" class="fixed inset-0 z-50 bg-black/90 hidden items-center justify-center p-4">
     <img id="viewerImg" src="" class="max-w-full max-h-[90vh] rounded-xl shadow-2xl object-contain" />
+  </div>
+
+  <!-- THÔNG BÁO NỔI KHI CÓ CÔNG VIỆC MỚI (HIỆN NGAY TRÊN MÀN HÌNH ĐANG MỞ) -->
+  <div id="newTaskAlertBanner" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-50 w-[94vw] max-w-md pvkb-alert-pop">
+    <div class="bg-white rounded-2xl shadow-[0_12px_36px_rgba(15,23,42,0.32)] border-2 border-amber-400 overflow-hidden">
+      <div class="bg-gradient-to-r from-[#172554] via-blue-900 to-[#172554] text-white px-3.5 py-2 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 text-xs font-medium min-w-0">
+          <span class="text-sm animate-bounce">🔔</span>
+          <span id="newTaskAlertTitle" class="truncate">CÓ CÔNG VIỆC MỚI!</span>
+        </div>
+        <button type="button" onclick="dismissNewTaskAlert()" class="text-blue-200 hover:text-white text-lg leading-none px-1">&times;</button>
+      </div>
+      <div class="p-3 space-y-2">
+        <div id="newTaskAlertBody" class="text-xs text-slate-800 space-y-1"></div>
+        <div class="flex items-center gap-2 pt-0.5">
+          <button id="btnViewNewTaskAlert" type="button" onclick="openLatestNewTaskFromAlert()"
+            class="flex-1 py-2 px-3 bg-amber-400 hover:bg-amber-300 active:scale-[0.98] text-slate-950 rounded-xl text-xs font-medium shadow-xs transition">
+            👁️ Xem công việc ngay
+          </button>
+          <button type="button" onclick="dismissNewTaskAlert()"
+            class="py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs transition">
+            Đóng
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- THÔNG BÁO NHANH -->
@@ -1331,6 +1362,7 @@
             applyRoleUI();
             loadData();
             initPushServiceWorker();
+            startNewTaskWatcher();
             return;
           }
         } catch (e) {}
@@ -1344,6 +1376,7 @@
         applyRoleUI();
         loadData();
         initPushServiceWorker();
+        startNewTaskWatcher();
       }
     }
 
@@ -1643,6 +1676,242 @@
       } catch (e) {
         return null;
       }
+    }
+
+    // ==================== TỰ ĐỘNG NHẢY THÔNG BÁO & PHÁT CHUÔNG KHI CÓ VIỆC MỚI ====================
+    const DEFAULT_PAGE_TITLE = "Công Việc Kỹ Thuật - PVKB";
+    let knownTaskIds = new Set();
+    let hasLoadedInitialTasks = false;
+    let lastLocalCreateMeta = { time: 0, customer: "" };
+    let latestAlertTaskId = null;
+    let newTaskAlertAutoHideTimer = null;
+    let newTaskPollInterval = null;
+    let realtimeTasksChannel = null;
+    let unreadNewTaskCount = 0;
+    let pvkbAudioCtx = null;
+
+    function unlockNotificationAudio() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!pvkbAudioCtx) pvkbAudioCtx = new AudioCtx();
+        if (pvkbAudioCtx.state === "suspended") pvkbAudioCtx.resume().catch(() => {});
+      } catch (e) {}
+    }
+
+    document.addEventListener("click", unlockNotificationAudio, { passive: true });
+    document.addEventListener("touchstart", unlockNotificationAudio, { passive: true });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && unreadNewTaskCount > 0) {
+        unreadNewTaskCount = 0;
+        document.title = DEFAULT_PAGE_TITLE;
+      }
+    });
+
+    function playNewTaskSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!pvkbAudioCtx) pvkbAudioCtx = new AudioCtx();
+        if (pvkbAudioCtx.state === "suspended") pvkbAudioCtx.resume().catch(() => {});
+        const now = pvkbAudioCtx.currentTime;
+        // Chuông 2 nốt thanh rõ (C6 -> E6)
+        [
+          { freq: 1046.5, start: 0, dur: 0.16 },
+          { freq: 1318.5, start: 0.15, dur: 0.28 }
+        ].forEach(n => {
+          const osc = pvkbAudioCtx.createOscillator();
+          const gain = pvkbAudioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(n.freq, now + n.start);
+          gain.gain.setValueAtTime(0.001, now + n.start);
+          gain.gain.exponentialRampToValueAtTime(0.22, now + n.start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + n.start + n.dur);
+          osc.connect(gain);
+          gain.connect(pvkbAudioCtx.destination);
+          osc.start(now + n.start);
+          osc.stop(now + n.start + n.dur + 0.02);
+        });
+      } catch (e) {}
+    }
+
+    function isLikelyCreatedByThisTab(task) {
+      if (!task) return false;
+      const elapsed = Date.now() - lastLocalCreateMeta.time;
+      if (elapsed < 6000 && lastLocalCreateMeta.customer &&
+          String(task.customer_name || "").trim().toLowerCase() === lastLocalCreateMeta.customer) {
+        return true;
+      }
+      return false;
+    }
+
+    function triggerNewTaskAlert(newTasks) {
+      if (!Array.isArray(newTasks) || newTasks.length === 0) return;
+      const latest = newTasks[0];
+      latestAlertTaskId = latest.id;
+
+      // 1. Phát chuông & rung nhẹ (nếu điện thoại hỗ trợ)
+      playNewTaskSound();
+      if (navigator.vibrate) {
+        try { navigator.vibrate([180, 80, 180]); } catch (e) {}
+      }
+
+      // 2. Hiện bảng thông báo nổi bật trên màn hình
+      const banner = document.getElementById("newTaskAlertBanner");
+      const titleEl = document.getElementById("newTaskAlertTitle");
+      const bodyEl = document.getElementById("newTaskAlertBody");
+      if (banner && titleEl && bodyEl) {
+        titleEl.textContent = newTasks.length > 1
+          ? `CÓ ${newTasks.length} CÔNG VIỆC MỚI!`
+          : `CÓ VIỆC MỚI: ${latest.task_type || "Công việc"}`;
+
+        const techLabel = (latest.technician && latest.technician !== UNASSIGNED_LABEL)
+          ? `👤 ${escapeHtml(latest.technician)}`
+          : `⚠️ Chưa phân công`;
+        const amtHtml = Number(latest.amount) > 0
+          ? `<span class="px-1.5 py-0.5 rounded bg-red-600 text-white text-[10.5px]">💰 ${formatMoney(latest.amount)}</span>`
+          : "";
+        const noteHtml = latest.note
+          ? `<div class="text-slate-700 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 line-clamp-2">📝 ${escapeHtml(latest.note)}</div>`
+          : "";
+        const moreHtml = newTasks.length > 1
+          ? `<div class="text-[11px] text-blue-700">+ và ${newTasks.length - 1} việc mới khác vừa được thêm</div>`
+          : "";
+
+        bodyEl.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="text-sm font-semibold text-slate-900 leading-snug">${escapeHtml(latest.customer_name)}</div>
+            ${amtHtml}
+          </div>
+          <div class="text-[11px] text-slate-500 flex items-center gap-2 flex-wrap">
+            <span>${techLabel}</span>
+            <span>• 🕒 ${formatTime(latest.created_at)}</span>
+          </div>
+          ${noteHtml}
+          ${moreHtml}
+        `;
+
+        banner.classList.remove("hidden");
+        if (newTaskAlertAutoHideTimer) clearTimeout(newTaskAlertAutoHideTimer);
+        newTaskAlertAutoHideTimer = setTimeout(() => {
+          banner.classList.add("hidden");
+        }, 18000);
+      }
+
+      // 3. Đổi tiêu đề tab máy tính nếu đang ở tab khác
+      if (document.hidden) {
+        unreadNewTaskCount += newTasks.length;
+        document.title = `(${unreadNewTaskCount}) 🔔 Việc mới! - PVKB`;
+
+        // Hiện thông báo hệ thống của trình duyệt nếu chưa bật Push (tránh báo đúp 2 lần)
+        if (!isPushSubscribed && "Notification" in window && Notification.permission === "granted") {
+          try {
+            const techTxt = (latest.technician && latest.technician !== UNASSIGNED_LABEL)
+              ? ` (${latest.technician})` : " (Chưa phân công)";
+            const noteTxt = latest.note ? ` — ${latest.note}` : "";
+            const n = new Notification(`🆕 Có việc mới: ${latest.task_type}`, {
+              body: `${latest.customer_name}${techTxt}${noteTxt}`,
+              icon: "https://cdn-icons-png.flaticon.com/512/1055/1055687.png",
+              tag: `pvkb-new-task-${latest.id}`
+            });
+            n.onclick = () => {
+              window.focus();
+              openLatestNewTaskFromAlert();
+              n.close();
+            };
+          } catch (e) {}
+        }
+      }
+    }
+
+    function dismissNewTaskAlert() {
+      const banner = document.getElementById("newTaskAlertBanner");
+      if (banner) banner.classList.add("hidden");
+      if (newTaskAlertAutoHideTimer) clearTimeout(newTaskAlertAutoHideTimer);
+    }
+
+    function openLatestNewTaskFromAlert() {
+      const targetId = latestAlertTaskId;
+      dismissNewTaskAlert();
+      if (!targetId) return;
+
+      if (isAdmin() && window.innerWidth >= 1024) {
+        openTaskDetailModal(targetId);
+      } else {
+        switchMainView("LIST");
+        selectStatusBox("ALL");
+        expandedTaskExtras.add(targetId);
+        renderCurrentView();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    function mergeAndNotifyIncomingTasks(incomingList) {
+      if (!hasLoadedInitialTasks || !Array.isArray(incomingList) || incomingList.length === 0) return;
+
+      const freshTasks = [];
+      incomingList.forEach(t => {
+        if (!t || !t.id) return;
+        if (!isAdmin() && currentSession && t.technician !== currentSession.name) return;
+        if (knownTaskIds.has(t.id)) return;
+
+        knownTaskIds.add(t.id);
+        if (!allTasks.some(x => x.id === t.id)) {
+          allTasks.unshift(t);
+        }
+        if (!isLikelyCreatedByThisTab(t)) {
+          freshTasks.push(t);
+        }
+      });
+
+      if (freshTasks.length > 0) {
+        allTasks.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+        renderCurrentView();
+        triggerNewTaskAlert(freshTasks);
+      }
+    }
+
+    async function checkForNewTasksSilently() {
+      if (!currentSession || !hasLoadedInitialTasks) return;
+      try {
+        let q = sb.from("tasks").select("*").order("created_at", { ascending: false }).limit(25);
+        if (!isAdmin() && currentSession.name) {
+          q = q.eq("technician", currentSession.name);
+        }
+        const { data, error } = await q;
+        if (!error && Array.isArray(data) && data.length > 0) {
+          mergeAndNotifyIncomingTasks(data);
+        }
+      } catch (e) {}
+    }
+
+    function startNewTaskWatcher() {
+      if (!currentSession) return;
+
+      // 1. Lắng nghe Realtime tức thì từ Supabase (nếu bảng tasks bật Realtime)
+      try {
+        if (realtimeTasksChannel) {
+          sb.removeChannel(realtimeTasksChannel);
+        }
+        realtimeTasksChannel = sb
+          .channel("pvkb-tasks-live")
+          .on("postgres_changes", { event: "INSERT", schema: "public", table: "tasks" }, (payload) => {
+            if (payload && payload.new) {
+              mergeAndNotifyIncomingTasks([payload.new]);
+            }
+          })
+          .on("postgres_changes", { event: "UPDATE", schema: "public", table: "tasks" }, (payload) => {
+            if (payload && payload.new && !isAdmin() && currentSession && payload.new.technician === currentSession.name) {
+              mergeAndNotifyIncomingTasks([payload.new]);
+            }
+          })
+          .subscribe();
+      } catch (e) {}
+
+      // 2. Tự động kiểm tra ngầm mỗi 12 giây (đảm bảo luôn nhảy thông báo dù chưa bật Realtime)
+      if (newTaskPollInterval) clearInterval(newTaskPollInterval);
+      newTaskPollInterval = setInterval(checkForNewTasksSilently, 12000);
     }
 
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
@@ -2737,6 +3006,8 @@
         return;
       }
       allTasks = tasksRes.data || [];
+      allTasks.forEach(t => { if (t && t.id) knownTaskIds.add(t.id); });
+      hasLoadedInitialTasks = true;
 
       const warningEl = document.getElementById("sheetWarning");
       if (isAdmin() && (sheetTechRows === "PRIVATE" || sheetCustRows === "PRIVATE")) {
@@ -4537,11 +4808,13 @@
         }
       } else {
         payload.status = "Chờ làm";
-        let { error } = await sb.from("tasks").insert([payload]);
+        lastLocalCreateMeta = { time: Date.now(), customer: name.toLowerCase() };
+        let { data: insertedRows, error } = await sb.from("tasks").insert([payload]).select("id");
         if (error && String(error.message || "").toLowerCase().includes("photo_error")) {
           const hadErrImg = !!payload.photo_error;
           delete payload.photo_error;
-          const retry = await sb.from("tasks").insert([payload]);
+          const retry = await sb.from("tasks").insert([payload]).select("id");
+          insertedRows = retry.data;
           error = retry.error;
           if (!error && hadErrImg) {
             alert("Đã lưu công việc nhưng chưa lưu được Ảnh lỗi máy vì Supabase chưa có cột photo_error.\nHãy chạy 1 dòng SQL này trong Supabase SQL Editor:\n\nalter table public.tasks add column if not exists photo_error text;");
@@ -4553,21 +4826,35 @@
         if (error) {
           alert("Lỗi lưu việc: " + error.message);
         } else {
+          if (Array.isArray(insertedRows)) {
+            insertedRows.forEach(r => { if (r && r.id) knownTaskIds.add(r.id); });
+          }
+          const amtTxt = payload.amount > 0 ? ` | Thu: ${formatMoney(payload.amount)}` : "";
+          const noteTxt = payload.note ? ` — ${payload.note}` : "";
+          const techTag = selectedTech !== UNASSIGNED_LABEL ? ` (NV: ${selectedTech})` : " (Chưa phân công)";
+
+          // 1. Luôn bắn thông báo đẩy về tất cả thiết bị Điều phối (kể cả khi chưa phân công NV)
+          sendPushNotification({
+            target_role: "ADMIN",
+            title: `🆕 Có việc mới: ${payload.task_type}`,
+            message: `${payload.customer_name}${techTag}${noteTxt}${amtTxt}`
+          });
+
+          // 2. Nếu đã chọn kỹ thuật, bắn luôn thông báo riêng tới máy kỹ thuật đó
           if (selectedTech !== UNASSIGNED_LABEL) {
-            const amtTxt = payload.amount > 0 ? ` | Thu: ${formatMoney(payload.amount)}` : "";
-            const noteTxt = payload.note ? ` — ${payload.note}` : "";
             sendPushNotification({
               target_name: selectedTech,
               title: `🔧 Việc mới: ${payload.task_type}`,
               message: `${payload.customer_name}${noteTxt}${amtTxt}`
             });
           }
+
           closeNewTaskModal();
           await loadData();
           if (selectedTech !== UNASSIGNED_LABEL) {
             openNotifyModal(payload);
           } else {
-            showToast("✅ Đã lưu việc (Chưa phân công)!");
+            showToast("✅ Đã lưu việc mới & gửi thông báo!");
           }
         }
       }
