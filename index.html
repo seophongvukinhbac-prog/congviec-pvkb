@@ -55,6 +55,46 @@
     .pvkb-table tbody tr:hover td { background-color: #f0f9ff; }
     .pvkb-table tbody tr.row-checked td { background-color: #ecfdf5; }
     .pvkb-table tbody tr.row-checked:hover td { background-color: #d1fae5; }
+    .pvkb-resizable-table { table-layout: fixed; border-collapse: collapse; }
+    .pvkb-resizable-table thead th { position: relative; overflow: visible !important; }
+    .pvkb-resizable-table tbody td { overflow: hidden; }
+    .pvkb-col-resizer {
+      position: absolute;
+      top: 0;
+      right: -6px;
+      width: 12px;
+      height: 100%;
+      cursor: col-resize;
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+    .pvkb-col-resizer.is-last { right: 0; width: 10px; }
+    .pvkb-col-resizer::after {
+      content: "";
+      width: 2px;
+      height: 54%;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.32);
+      transition: background-color 0.12s ease, height 0.12s ease;
+    }
+    .pvkb-col-resizer:hover::after,
+    .pvkb-col-resizer.is-dragging::after {
+      width: 3px;
+      height: 82%;
+      background: #fbbf24;
+    }
+    body.pvkb-resizing,
+    body.pvkb-resizing * {
+      cursor: col-resize !important;
+      user-select: none !important;
+      -webkit-user-select: none !important;
+    }
+    body.pvkb-resizing .pvkb-resizable-table tbody tr:hover td {
+      background-color: inherit !important;
+    }
     @keyframes pvkbSlideDown {
       0% { opacity: 0; transform: translate(-50%, -18px) scale(0.97); }
       100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
@@ -207,7 +247,7 @@
 
   <!-- THANH CHÂN TRANG CỐ ĐỊNH Ở ĐÁY MÀN HÌNH (GỌN 2 HÀNG TRÊN IPHONE, 1 HÀNG TRÊN MÁY TÍNH) -->
   <footer id="bottomBar" class="hidden fixed bottom-0 left-0 right-0 z-30 bg-[#172554] text-white border-t border-blue-900/80 shadow-[0_-4px_16px_rgba(15,23,42,0.18)] pb-[env(safe-area-inset-bottom)]">
-    <div class="max-w-5xl mx-auto px-2 py-1.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-1.5">
+    <div class="max-w-[1360px] mx-auto px-2 py-1.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-1.5">
       <!-- Hàng 1 (trên điện thoại) / Bên trái (trên máy tính): 2 tab chế độ xem -->
       <div class="admin-only grid grid-cols-2 lg:flex items-center gap-1 bg-slate-950/45 p-0.5 rounded-xl border border-white/10 shrink-0">
         <button onclick="switchMainView('LIST')" id="viewBtn-LIST"
@@ -1309,7 +1349,7 @@
       const filterGrid = document.getElementById("filterGrid");
       const statusBoxGrid = document.getElementById("statusBoxGrid");
       if (admin) {
-        if (appScreen) appScreen.className = "max-w-2xl lg:max-w-5xl mx-auto lg:px-4";
+        if (appScreen) appScreen.className = "max-w-2xl lg:max-w-[1360px] mx-auto lg:px-3";
         document.getElementById("headerTitle").textContent = "🔧 CÔNG VIỆC PVKB";
         filterGrid.className = "grid grid-cols-2 sm:grid-cols-3 gap-1.5 lg:w-[54%] shrink-0";
         if (statusBoxGrid) statusBoxGrid.className = "grid grid-cols-5 gap-1 lg:gap-2.5";
@@ -2049,13 +2089,251 @@
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
+    // ==================== PHÂN LOẠI DANH MỤC (MÁY THUÊ / MÁY BÁN / DỊCH VỤ) ====================
+    function getTaskCategoryInfo(task) {
+      const rawType = String((task && task.task_type) || "").trim();
+      const normType = removeAccents(rawType);
+      const normNote = removeAccents(String((task && task.note) || ""));
+
+      if (normType.includes("thue") || (!normType.includes("ban") && normNote.includes("may thue"))) {
+        return {
+          label: "Máy thuê",
+          sortKey: "1_May thue_" + rawType,
+          badgeCls: "bg-purple-100 text-purple-800 border-purple-200"
+        };
+      }
+      if (
+        normType.includes("ban") ||
+        normType.includes("giao may") ||
+        normType.includes("giao hang") ||
+        normType.includes("bao hanh") ||
+        normType.includes("cua hang")
+      ) {
+        return {
+          label: "Máy bán",
+          sortKey: "2_May ban_" + rawType,
+          badgeCls: "bg-sky-100 text-sky-800 border-sky-200"
+        };
+      }
+      if (normType.includes("doi no") || normType.includes("cong no")) {
+        return {
+          label: "Công nợ",
+          sortKey: "4_Cong no_" + rawType,
+          badgeCls: "bg-rose-100 text-rose-800 border-rose-200"
+        };
+      }
+      return {
+        label: "Dịch vụ",
+        sortKey: "3_Dich vu_" + rawType,
+        badgeCls: "bg-amber-100 text-amber-800 border-amber-200"
+      };
+    }
+
+    // ==================== KÉO / DÃN CỘT MƯỢT MÀ KHÔNG RUNG GIẬT ====================
+    const DEFAULT_COL_WIDTHS = {
+      main: [108, 175, 360, 130, 150, 185, 118],
+      kt:   [108, 170, 325, 128, 142, 105, 155, 112]
+    };
+    const WIDE_COL_WIDTHS = {
+      main: [120, 215, 480, 165, 185, 205, 130],
+      kt:   [120, 210, 445, 160, 175, 120, 175, 125]
+    };
+    const MIN_COL_WIDTHS = {
+      main: [86, 105, 170, 88, 105, 145, 96],
+      kt:   [86, 105, 165, 88, 100, 80, 120, 92]
+    };
+
+    let customColWidths = { main: null, kt: null };
+    let activeColResize = null;
+    let justFinishedColResize = false;
+    let pendingRenderAfterResize = false;
+
+    function loadSavedColWidths() {
+      try {
+        const raw = localStorage.getItem("pvkb_col_widths_v1");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.main) && parsed.main.length === DEFAULT_COL_WIDTHS.main.length) {
+            customColWidths.main = parsed.main.map(n => Math.max(70, Math.round(Number(n) || 120)));
+          }
+          if (parsed && Array.isArray(parsed.kt) && parsed.kt.length === DEFAULT_COL_WIDTHS.kt.length) {
+            customColWidths.kt = parsed.kt.map(n => Math.max(70, Math.round(Number(n) || 120)));
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveColWidths() {
+      try {
+        localStorage.setItem("pvkb_col_widths_v1", JSON.stringify(customColWidths));
+      } catch (e) {}
+    }
+
+    function getColWidths(tableKey) {
+      if (customColWidths[tableKey] && customColWidths[tableKey].length === DEFAULT_COL_WIDTHS[tableKey].length) {
+        return [...customColWidths[tableKey]];
+      }
+      return [...DEFAULT_COL_WIDTHS[tableKey]];
+    }
+
+    function renderColGroupHtml(tableKey) {
+      const widths = getColWidths(tableKey);
+      return `<colgroup>${widths.map((w, idx) => `<col data-col-idx="${idx}" style="width:${w}px;">`).join("")}</colgroup>`;
+    }
+
+    function getTableTotalWidth(tableKey) {
+      return getColWidths(tableKey).reduce((s, w) => s + w, 0);
+    }
+
+    function applyColWidthsToDom(tableKey, widths) {
+      const total = widths.reduce((s, w) => s + w, 0);
+      document.querySelectorAll(`table.pvkb-resizable-table[data-table-key="${tableKey}"]`).forEach(tbl => {
+        tbl.style.width = total + "px";
+        widths.forEach((w, i) => {
+          const col = tbl.querySelector(`col[data-col-idx="${i}"]`);
+          if (col) col.style.width = w + "px";
+        });
+      });
+    }
+
+    function toggleExpandAllCols(tableKey) {
+      const cur = getColWidths(tableKey);
+      const defTotal = DEFAULT_COL_WIDTHS[tableKey].reduce((s, w) => s + w, 0);
+      const curTotal = cur.reduce((s, w) => s + w, 0);
+      const next = (curTotal >= defTotal + 120)
+        ? [...DEFAULT_COL_WIDTHS[tableKey]]
+        : [...WIDE_COL_WIDTHS[tableKey]];
+      customColWidths[tableKey] = next;
+      saveColWidths();
+      applyColWidthsToDom(tableKey, next);
+      showToast(curTotal >= defTotal + 120 ? "↺ Đã thu về cỡ cột chuẩn" : "↔️ Đã dãn rộng các cột!");
+    }
+
+    function resetTableCols(tableKey) {
+      customColWidths[tableKey] = [...DEFAULT_COL_WIDTHS[tableKey]];
+      saveColWidths();
+      applyColWidthsToDom(tableKey, customColWidths[tableKey]);
+      showToast("↺ Đã đặt lại độ rộng cột mặc định");
+    }
+
+    function nudgeColWidth(e, tableKey, colIdx) {
+      e.preventDefault();
+      e.stopPropagation();
+      const widths = getColWidths(tableKey);
+      const defW = DEFAULT_COL_WIDTHS[tableKey][colIdx];
+      const wideW = WIDE_COL_WIDTHS[tableKey][colIdx];
+      widths[colIdx] = (widths[colIdx] >= wideW - 10) ? defW : Math.max(wideW, widths[colIdx] + 75);
+      customColWidths[tableKey] = widths;
+      saveColWidths();
+      applyColWidthsToDom(tableKey, widths);
+    }
+
+    function startColResize(e, tableKey, colIdx) {
+      if (e.button !== undefined && e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+
+      const handleEl = e.currentTarget;
+      const widths = getColWidths(tableKey);
+      const startW = widths[colIdx];
+      const startTotalW = widths.reduce((s, w) => s + w, 0);
+      const minW = (MIN_COL_WIDTHS[tableKey] && MIN_COL_WIDTHS[tableKey][colIdx]) || 80;
+
+      // Lưu sẵn danh sách DOM của các bảng cùng loại để kéo mượt 60fps không tìm DOM lại
+      const targets = [];
+      document.querySelectorAll(`table.pvkb-resizable-table[data-table-key="${tableKey}"]`).forEach(tbl => {
+        const col = tbl.querySelector(`col[data-col-idx="${colIdx}"]`);
+        if (col) targets.push({ tbl, col });
+      });
+
+      activeColResize = {
+        tableKey,
+        colIdx,
+        startX: e.clientX,
+        startW,
+        startTotalW,
+        minW,
+        currentW: startW,
+        widths,
+        targets,
+        handleEl,
+        pointerId: e.pointerId,
+        rafId: null
+      };
+
+      document.body.classList.add("pvkb-resizing");
+      if (handleEl) {
+        handleEl.classList.add("is-dragging");
+        try { handleEl.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+    }
+
+    document.addEventListener("pointermove", (e) => {
+      if (!activeColResize) return;
+      const dx = e.clientX - activeColResize.startX;
+      const nextW = Math.max(activeColResize.minW, Math.min(820, Math.round(activeColResize.startW + dx)));
+      if (nextW === activeColResize.currentW) return;
+      activeColResize.currentW = nextW;
+
+      if (activeColResize.rafId === null) {
+        activeColResize.rafId = requestAnimationFrame(() => {
+          if (!activeColResize) return;
+          activeColResize.rafId = null;
+          const w = activeColResize.currentW;
+          const newTotal = activeColResize.startTotalW + (w - activeColResize.startW);
+          for (let i = 0; i < activeColResize.targets.length; i++) {
+            const item = activeColResize.targets[i];
+            item.tbl.style.width = newTotal + "px";
+            item.col.style.width = w + "px";
+          }
+        });
+      }
+    }, { passive: true });
+
+    function finishColResize() {
+      if (!activeColResize) return;
+      const st = activeColResize;
+      if (st.rafId !== null) cancelAnimationFrame(st.rafId);
+
+      // Áp dụng độ rộng cuối cùng chính xác 100%
+      const finalW = st.currentW;
+      const newTotal = st.startTotalW + (finalW - st.startW);
+      for (let i = 0; i < st.targets.length; i++) {
+        st.targets[i].tbl.style.width = newTotal + "px";
+        st.targets[i].col.style.width = finalW + "px";
+      }
+
+      st.widths[st.colIdx] = finalW;
+      customColWidths[st.tableKey] = st.widths;
+      saveColWidths();
+
+      document.body.classList.remove("pvkb-resizing");
+      if (st.handleEl) {
+        st.handleEl.classList.remove("is-dragging");
+        try { st.handleEl.releasePointerCapture(st.pointerId); } catch (err) {}
+      }
+
+      activeColResize = null;
+      justFinishedColResize = true;
+      setTimeout(() => { justFinishedColResize = false; }, 180);
+
+      if (pendingRenderAfterResize) {
+        pendingRenderAfterResize = false;
+        renderCurrentView();
+      }
+    }
+
+    document.addEventListener("pointerup", finishColResize);
+    document.addEventListener("pointercancel", finishColResize);
+
     // ==================== SẮP XẾP A-Z / Z-A CHO TẤT CẢ CÁC CỘT DANH SÁCH ====================
     function toggleTaskSort(field) {
+      if (justFinishedColResize || activeColResize) return;
       if (taskSortField === field) {
         taskSortDir = taskSortDir === "asc" ? "desc" : "asc";
       } else {
         taskSortField = field;
-        // Các cột chữ mặc định A-Z (asc), các cột số/ngày mặc định mới nhất / lớn nhất (desc) hoặc tăng dần
+        // Các cột chữ mặc định A-Z (asc), các cột số/ngày mặc định mới nhất / lớn nhất (desc)
         taskSortDir = (field === "created_at" || field === "amount") ? "desc" : "asc";
       }
       renderCurrentView();
@@ -2076,6 +2354,10 @@
         let cmp = 0;
         if (taskSortField === "created_at") {
           cmp = (new Date(a.created_at || 0).getTime()) - (new Date(b.created_at || 0).getTime());
+        } else if (taskSortField === "category") {
+          const ca = getTaskCategoryInfo(a).sortKey;
+          const cb = getTaskCategoryInfo(b).sortKey;
+          cmp = ca.localeCompare(cb, "vi", { sensitivity: "base" });
         } else if (taskSortField === "customer_name") {
           cmp = String(a.customer_name || "").trim().localeCompare(String(b.customer_name || "").trim(), "vi", { sensitivity: "base" });
         } else if (taskSortField === "zone") {
@@ -2109,7 +2391,7 @@
       return arr;
     }
 
-    function renderSortTh(field, label, align = "left") {
+    function renderSortTh(field, label, align = "left", tableKey = "", colIdx = -1, isLast = false) {
       const isActive = taskSortField === field;
       const isAsc = taskSortDir === "asc";
       const justifyCls = align === "center" ? "justify-center" : (align === "right" ? "justify-end" : "justify-between");
@@ -2118,13 +2400,20 @@
         ? "bg-amber-400 text-slate-950 font-medium shadow-xs"
         : "bg-white/15 text-current opacity-85 hover:bg-white/30";
 
+      const resizerHtml = (tableKey && colIdx >= 0)
+        ? `<div class="pvkb-col-resizer ${isLast ? 'is-last' : ''}"
+             title="Kéo trái/phải để dãn cột (nhấp đúp để dãn nhanh)"
+             onpointerdown="startColResize(event, '${tableKey}', ${colIdx})"
+             ondblclick="nudgeColWidth(event, '${tableKey}', ${colIdx})"></div>`
+        : "";
+
       return `
         <button type="button" onclick="toggleTaskSort('${field}')"
           title="Bấm để sắp xếp A-Z / Z-A theo ${escapeHtml(label)}"
-          class="w-full inline-flex items-center ${justifyCls} gap-1 text-left cursor-pointer select-none group">
+          class="w-full pr-1.5 inline-flex items-center ${justifyCls} gap-1 text-left cursor-pointer select-none overflow-hidden min-w-0">
           <span class="truncate">${escapeHtml(label)}</span>
-          <span class="shrink-0 px-1 py-0.5 rounded text-[9px] leading-none tracking-normal normal-case transition ${badgeCls}">${badgeTxt}</span>
-        </button>`;
+          <span class="shrink-0 px-1 py-0.5 rounded text-[9px] leading-none tracking-normal normal-case ${badgeCls}">${badgeTxt}</span>
+        </button>${resizerHtml}`;
     }
 
     // ==================== CHUYỂN CHẾ ĐỘ XEM ====================
@@ -2183,6 +2472,10 @@
     }
 
     function renderCurrentView() {
+      if (activeColResize) {
+        pendingRenderAfterResize = true;
+        return;
+      }
       renderTasks();
       const totalReadyForKt = allTasks.filter(t => t.status === "Đã xong" && !t.kt_checked).length;
       const ktBadge = document.getElementById("ktAuditBadgeCount");
@@ -2207,53 +2500,61 @@
     function renderKtAuditRowsDesktop(list) {
       return list.map((t, idx) => {
         const zone = detectAreaZone(t);
+        const cat = getTaskCategoryInfo(t);
         const isDone = t.status === "Đã xong";
         const isDoing = t.status === "Đang làm";
         const doneIso = isDone ? getTaskCompletedAt(t) : null;
         const durShort = isDone ? formatDuration(t.created_at, doneIso, false) : "";
         const statusBadge = isDone
-          ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px]">✅ ${formatTime(doneIso)} (${durShort})</span>`
+          ? `<span class="inline-block max-w-full truncate px-1.5 py-[1px] rounded bg-emerald-100 text-emerald-800 text-[10px] leading-tight" title="Xong ${formatTime(doneIso)} (${durShort})">✅ ${formatTime(doneIso)} (${durShort})</span>`
           : (isDoing
-            ? `<span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px]">🔧 Đang làm</span>`
-            : `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px]">⏳ Chờ làm</span>`);
+            ? `<span class="inline-block px-1.5 py-[1px] rounded bg-blue-100 text-blue-800 text-[10px] leading-tight">🔧 Đang làm</span>`
+            : `<span class="inline-block px-1.5 py-[1px] rounded bg-amber-100 text-amber-800 text-[10px] leading-tight">⏳ Chờ làm</span>`);
         const amountVal = Number(t.amount) || 0;
         const techName = t.technician || UNASSIGNED_LABEL;
         const photoCount = (t.photo_site ? 1 : 0) + (t.photo_slip ? 1 : 0);
+        const noteCompact = t.note ? String(t.note).replace(/\s+/g, " ").trim() : "";
 
         return `
         <tr onclick="if(!event.target.closest('button,input,label')) openTaskDetailModal(${t.id})"
-          class="${isDone ? 'bg-white' : 'bg-slate-50/70'} cursor-pointer transition-colors leading-tight">
-          <td class="px-1.5 py-1 text-center align-middle whitespace-nowrap">
-            <span class="text-slate-700">${idx + 1}</span>
+          class="${isDone ? 'bg-white' : 'bg-slate-50/70'} cursor-pointer leading-tight">
+          <td class="px-1.5 py-[3px] text-center align-middle whitespace-nowrap">
+            <span class="text-slate-700 text-[11px]">${idx + 1}</span>
             <span class="text-[10px] text-slate-400 ml-1">${formatTime(t.created_at)}</span>
           </td>
-          <td class="px-2.5 py-1 align-middle">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="text-slate-900 text-xs break-words">${escapeHtml(t.customer_name)}</span>
-              ${t.photo_error ? `<button type="button" onclick="event.stopPropagation(); viewTaskPhoto(${t.id}, 'photo_error')" title="Bấm xem ảnh lỗi máy" class="px-1.5 py-0 rounded bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-200 text-[10px] transition">🖼️ Ảnh lỗi</button>` : ""}
-              ${photoCount > 0 ? `<span class="text-emerald-700 text-[10px]">📷${photoCount} ảnh</span>` : `<span class="text-amber-700 text-[10px]">Chưa ảnh</span>`}
+          <td class="px-1.5 py-[3px] align-middle">
+            <div class="flex items-center gap-1 min-w-0">
+              <span class="shrink-0 px-1.5 py-[1px] rounded border text-[9.5px] font-medium leading-tight ${cat.badgeCls}">${cat.label}</span>
+              <span class="text-[10.5px] text-slate-600 truncate" title="${escapeHtml(t.task_type)}">${escapeHtml(t.task_type)}</span>
             </div>
-            ${t.note && t.note.trim() ? `<div class="mt-0.5 text-[11px] text-slate-600 truncate" title="${escapeHtml(t.note)}">📝 ${escapeHtml(String(t.note).replace(/\s+/g, " ").trim())}</div>` : ""}
           </td>
-          <td class="px-2 py-1 align-middle truncate">
-            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-50/80 border border-blue-200/80 text-blue-950 text-[11px]">
-              <span>${zone.icon}</span><span class="truncate">${escapeHtml(zone.name)}</span>
+          <td class="px-2 py-[3px] align-middle">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="text-slate-900 text-[11.5px] font-medium truncate min-w-0 flex-1" title="${escapeHtml(t.customer_name)}">${escapeHtml(t.customer_name)}</span>
+              ${t.photo_error ? `<button type="button" onclick="event.stopPropagation(); viewTaskPhoto(${t.id}, 'photo_error')" title="Bấm xem ảnh lỗi máy" class="shrink-0 px-1 py-0 rounded bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-200 text-[9.5px]">🖼️ Lỗi</button>` : ""}
+              ${photoCount > 0 ? `<span class="shrink-0 text-emerald-700 text-[9.5px]">📷${photoCount}</span>` : `<span class="shrink-0 text-amber-600 text-[9.5px]">0 ảnh</span>`}
+            </div>
+            ${noteCompact ? `<div class="text-[10.5px] text-slate-500 truncate leading-tight mt-[1px]" title="${escapeHtml(t.note)}">📝 ${escapeHtml(noteCompact)}</div>` : ""}
+          </td>
+          <td class="px-1.5 py-[3px] align-middle">
+            <span class="inline-flex items-center gap-1 max-w-full px-1.5 py-[1px] rounded bg-blue-50/80 border border-blue-200/80 text-blue-950 text-[10.5px] leading-tight" title="${escapeHtml(zone.name)}">
+              <span class="shrink-0">${zone.icon}</span><span class="truncate">${escapeHtml(zone.name)}</span>
             </span>
           </td>
-          <td class="px-2 py-1 align-middle text-blue-950 truncate">👤 ${escapeHtml(techName)}</td>
-          <td class="px-2 py-1 text-right align-middle whitespace-nowrap">
+          <td class="px-1.5 py-[3px] align-middle text-[11px] text-blue-950 truncate" title="${escapeHtml(techName)}">👤 ${escapeHtml(techName)}</td>
+          <td class="px-1.5 py-[3px] text-right align-middle whitespace-nowrap">
             ${amountVal > 0
-              ? `<span class="inline-block px-1.5 py-0.5 rounded bg-red-600 text-white text-[10px]">${formatMoney(amountVal)}</span>`
+              ? `<span class="inline-block px-1.5 py-[1px] rounded bg-red-600 text-white text-[10px]">${formatMoney(amountVal)}</span>`
               : `<span class="text-slate-400 text-[10px]">—</span>`}
           </td>
-          <td class="px-2 py-1 text-center align-middle whitespace-nowrap">${statusBadge}</td>
-          <td class="px-2 py-1 text-center align-middle whitespace-nowrap">
-            <div class="inline-flex items-center justify-center gap-2.5">
+          <td class="px-1.5 py-[3px] text-center align-middle whitespace-nowrap">${statusBadge}</td>
+          <td class="px-1.5 py-[3px] text-center align-middle whitespace-nowrap">
+            <div class="inline-flex items-center justify-center gap-2">
               <input type="checkbox" ${t.kt_checked ? "checked" : ""} onchange="toggleKtChecked(${t.id}, this.checked)"
                 title="Tích khi kế toán đã kiểm tra"
-                class="w-4 h-4 rounded border border-slate-400 accent-emerald-600 cursor-pointer" />
+                class="w-3.5 h-3.5 rounded border border-slate-400 accent-emerald-600 cursor-pointer" />
               <button type="button" onclick="openTaskDetailModal(${t.id})" title="Xem chi tiết & ảnh bill"
-                class="px-2 py-0.5 bg-blue-50 hover:bg-blue-100 text-blue-800 rounded text-[10px] border border-blue-200">
+                class="px-1.5 py-[1px] bg-blue-50 hover:bg-blue-100 text-blue-800 rounded text-[10px] border border-blue-200">
                 👁️ Xem
               </button>
             </div>
@@ -2286,7 +2587,7 @@
         <div class="px-3 py-1.5 ${isDone ? 'bg-blue-50/75 border-b border-blue-100' : 'bg-slate-50 border-b border-slate-100'} flex items-center justify-between gap-1.5">
           <div class="flex items-center gap-1.5 flex-wrap min-w-0">
             ${statusBadge}
-            <span class="px-2 py-0.5 rounded-md bg-[#172554] text-white text-[10.5px]">${escapeHtml(t.task_type)}</span>
+            <span class="px-1.5 py-0.5 rounded-md border text-[10px] font-medium ${getTaskCategoryInfo(t).badgeCls}">${getTaskCategoryInfo(t).label}</span><span class="px-2 py-0.5 rounded-md bg-[#172554] text-white text-[10.5px]">${escapeHtml(t.task_type)}</span>
             <span class="text-[11px] text-slate-700 truncate">👤 ${escapeHtml(techName)}</span>
           </div>
           <span class="text-[10.5px] text-slate-500 shrink-0">${formatTime(t.created_at)}</span>
@@ -2403,26 +2704,37 @@
           </div>`
         : "";
 
-      // Desktop table view
+      // Desktop table view (gọn dòng + cột Danh mục + kéo dãn cột mượt không rung giật)
+      const ktTotalW = getTableTotalWidth("kt");
+      const ktColGroup = renderColGroupHtml("kt");
       const tableHeadCols = `
-        <thead class="text-[11px] uppercase tracking-wide">
+        <thead class="text-[10.5px] uppercase tracking-wide">
           <tr>
-            <th class="px-1.5 py-1.5 text-center w-28">${renderSortTh('created_at', 'STT / Nhận', 'center')}</th>
-            <th class="px-2.5 py-1.5 w-[35%]">${renderSortTh('customer_name', 'Tên khách hàng', 'left')}</th>
-            <th class="px-2 py-1.5 w-32">${renderSortTh('zone', 'Cụm địa điểm', 'left')}</th>
-            <th class="px-2 py-1.5 w-32">${renderSortTh('technician', 'Nhân viên đi', 'left')}</th>
-            <th class="px-2 py-1.5 text-right w-28">${renderSortTh('amount', 'Tiền thu', 'right')}</th>
-            <th class="px-2 py-1.5 text-center w-44">${renderSortTh('status', 'Trạng thái & Xong', 'center')}</th>
-            <th class="px-2 py-1.5 text-center w-28">${renderSortTh('kt_checked', 'KT kiểm', 'center')}</th>
+            <th class="px-1.5 py-1 text-center">${renderSortTh('created_at', 'STT / Nhận', 'center', 'kt', 0, false)}</th>
+            <th class="px-1.5 py-1">${renderSortTh('category', 'Danh mục', 'left', 'kt', 1, false)}</th>
+            <th class="px-2 py-1">${renderSortTh('customer_name', 'Tên khách hàng', 'left', 'kt', 2, false)}</th>
+            <th class="px-1.5 py-1">${renderSortTh('zone', 'Cụm địa điểm', 'left', 'kt', 3, false)}</th>
+            <th class="px-1.5 py-1">${renderSortTh('technician', 'Nhân viên đi', 'left', 'kt', 4, false)}</th>
+            <th class="px-1.5 py-1 text-right">${renderSortTh('amount', 'Tiền thu', 'right', 'kt', 5, false)}</th>
+            <th class="px-1.5 py-1 text-center">${renderSortTh('status', 'Trạng thái & Xong', 'center', 'kt', 6, false)}</th>
+            <th class="px-1.5 py-1 text-center">${renderSortTh('kt_checked', 'KT kiểm', 'center', 'kt', 7, true)}</th>
           </tr>
         </thead>`;
 
       const desktopReadyHtml = readyDoneList.length > 0
         ? `<div class="bg-white rounded-xl shadow-sm border border-slate-300 overflow-hidden">
-            <div class="pvkb-table-bar px-3 py-1.5 flex items-center justify-between text-xs">
-              <span>🧾 ĐÃ XONG — CHỜ KẾ TOÁN KIỂM TRA (${readyDoneList.length} việc)</span>
-              <div class="flex items-center gap-2">
+            <div class="pvkb-table-bar px-3 py-1.5 flex items-center justify-between text-xs gap-2">
+              <span class="truncate">🧾 ĐÃ XONG — CHỜ KẾ TOÁN KIỂM TRA (${readyDoneList.length} việc)</span>
+              <div class="flex items-center gap-1.5 shrink-0">
                 ${readyMoney > 0 ? `<span class="px-2 py-0 rounded-full bg-red-600 text-white text-[10px]">💰 Cần thu: ${formatMoney(readyMoney)}</span>` : ""}
+                <button type="button" onclick="toggleExpandAllCols('kt')" title="Bấm để dãn rộng hoặc thu gọn nhanh các cột"
+                  class="px-2 py-0.5 rounded bg-white/15 hover:bg-white/25 border border-white/25 text-[10px] transition">
+                  ↔️ Dãn cột
+                </button>
+                <button type="button" onclick="resetTableCols('kt')" title="Đặt lại độ rộng cột mặc định"
+                  class="px-2 py-0.5 rounded bg-white/15 hover:bg-white/25 border border-white/25 text-[10px] transition">
+                  ↺ Cột chuẩn
+                </button>
                 <button type="button" onclick="openTableColorModal()" title="Đổi màu thanh tiêu đề bảng"
                   class="px-2 py-0.5 rounded bg-white/15 hover:bg-white/25 border border-white/25 text-[10px] transition">
                   🎨 Màu bảng
@@ -2430,7 +2742,8 @@
               </div>
             </div>
             <div class="overflow-x-auto">
-              <table class="pvkb-table table-fixed text-left">
+              <table class="pvkb-table pvkb-resizable-table text-left" data-table-key="kt" style="width:${ktTotalW}px; min-width:100%;">
+                ${ktColGroup}
                 ${tableHeadCols}
                 <tbody class="text-xs">${renderKtAuditRowsDesktop(readyDoneList)}</tbody>
               </table>
@@ -2449,7 +2762,8 @@
             </button>
             ${showUnfinishedInKtAudit ? `
               <div class="overflow-x-auto border-t border-slate-200">
-                <table class="pvkb-table table-fixed text-left">
+                <table class="pvkb-table pvkb-resizable-table text-left" data-table-key="kt" style="width:${ktTotalW}px; min-width:100%;">
+                  ${ktColGroup}
                   ${tableHeadCols}
                   <tbody class="text-xs">${renderKtAuditRowsDesktop(unfinishedList)}</tbody>
                 </table>
@@ -2955,7 +3269,7 @@
         <!-- Dòng 1: Loại việc + Kỹ thuật + Khu vực + Giờ + Sửa/Xóa -->
         <div class="${cardFrame.topBar} px-3 py-1.5 flex items-center justify-between gap-1.5">
           <div class="flex items-center gap-1.5 flex-wrap min-w-0">
-            <span class="px-2 py-0.5 rounded-md bg-[#172554] text-white text-[10.5px] leading-tight">${escapeHtml(t.task_type)}</span>
+            <span class="px-1.5 py-0.5 rounded-md border text-[10px] font-medium leading-tight ${getTaskCategoryInfo(t).badgeCls}">${getTaskCategoryInfo(t).label}</span><span class="px-2 py-0.5 rounded-md bg-[#172554] text-white text-[10.5px] leading-tight">${escapeHtml(t.task_type)}</span>
             <span class="px-2 py-0.5 rounded-md ${isUnassigned ? 'bg-rose-100 text-rose-700 border border-rose-200' : 'bg-white text-blue-950 border border-blue-200/80'} text-[11px] leading-tight">
               ${isUnassigned ? "⚠️ Chưa giao" : "👤 " + escapeHtml(techName)}
             </span>
@@ -3404,9 +3718,12 @@
       if (!tasksList || tasksList.length === 0) return "";
       const sortedList = sortTasksList(tasksList);
       const totalMoney = sortedList.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+      const mainTotalW = getTableTotalWidth("main");
+      const mainColGroup = renderColGroupHtml("main");
 
       const rowsHtml = sortedList.map((t, idx) => {
         const zone = detectAreaZone(t);
+        const cat = getTaskCategoryInfo(t);
         const amountVal = Number(t.amount) || 0;
         const techName = t.technician || UNASSIGNED_LABEL;
         const isUnassigned = techName === UNASSIGNED_LABEL;
@@ -3415,6 +3732,7 @@
         const durShort = isDone ? formatDuration(t.created_at, doneIso, false) : "";
         const commentsCount = Array.isArray(t.comments) ? t.comments.length : 0;
         const photoCount = (t.photo_site ? 1 : 0) + (t.photo_slip ? 1 : 0);
+        const noteCompact = t.note ? String(t.note).replace(/\s+/g, " ").trim() : "";
 
         const techSelectOptions =
           `<option value="${UNASSIGNED_LABEL}" ${isUnassigned ? "selected" : ""}>⚠️ Chưa giao</option>` +
@@ -3423,71 +3741,79 @@
 
         return `
           <tr onclick="if(!event.target.closest('button,select,input,label,a')) openTaskDetailModal(${t.id})"
-            class="${t.kt_checked ? 'row-checked' : 'bg-white'} text-xs cursor-pointer transition-colors leading-tight">
-            <!-- 1. STT & Giờ nhận (1 dòng gọn) -->
-            <td class="px-1.5 py-1 text-center align-middle whitespace-nowrap">
-              <span class="text-slate-700">${idx + 1}</span>
+            class="${t.kt_checked ? 'row-checked' : 'bg-white'} text-xs cursor-pointer leading-tight">
+            <!-- 1. STT & Giờ nhận -->
+            <td class="px-1.5 py-[3px] text-center align-middle whitespace-nowrap">
+              <span class="text-slate-700 text-[11px]">${idx + 1}</span>
               <span class="text-[10px] text-slate-400 ml-1">${formatTime(t.created_at)}</span>
             </td>
 
-            <!-- 2. Tên khách hàng & Nội dung / Ghi chú -->
-            <td class="px-2.5 py-1 align-middle">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-slate-900 text-xs break-words">${escapeHtml(t.customer_name)}</span>
-                ${amountVal > 0 ? `<span class="px-1.5 py-0 rounded bg-red-600 text-white text-[10px]">${formatMoney(amountVal)}</span>` : ""}
-                ${t.photo_error ? `<button type="button" onclick="event.stopPropagation(); viewTaskPhoto(${t.id}, 'photo_error')" title="Bấm xem ảnh lỗi máy" class="px-1.5 py-0 rounded bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-200 text-[10px] transition">🖼️ Ảnh lỗi</button>` : ""}
-                ${photoCount > 0 ? `<span class="text-emerald-700 text-[10px]">📷${photoCount}</span>` : ""}
-                ${commentsCount > 0 ? `<span class="text-blue-700 text-[10px]">💬${commentsCount}</span>` : ""}
+            <!-- 2. Danh mục: Máy thuê / Máy bán / Dịch vụ -->
+            <td class="px-1.5 py-[3px] align-middle">
+              <div class="flex items-center gap-1 min-w-0">
+                <span class="shrink-0 px-1.5 py-[1px] rounded border text-[9.5px] font-medium leading-tight ${cat.badgeCls}">${cat.label}</span>
+                <span class="text-[10.5px] text-slate-600 truncate" title="${escapeHtml(t.task_type)}">${escapeHtml(t.task_type)}</span>
               </div>
-              ${t.note && t.note.trim() ? `<div class="mt-0.5 text-[11px] text-slate-600 truncate" title="${escapeHtml(t.note)}">📝 ${escapeHtml(String(t.note).replace(/\s+/g, " ").trim())}</div>` : ""}
             </td>
 
-            <!-- 3. Cụm địa điểm -->
-            <td class="px-2 py-1 align-middle truncate">
-              <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-50/80 border border-blue-200/80 text-blue-950 text-[11px]">
-                <span>${zone.icon}</span>
+            <!-- 3. Tên khách hàng & Nội dung / Ghi chú (siêu gọn tối đa 2 dòng) -->
+            <td class="px-2 py-[3px] align-middle">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-slate-900 text-[11.5px] font-medium truncate min-w-0 flex-1" title="${escapeHtml(t.customer_name)}">${escapeHtml(t.customer_name)}</span>
+                ${amountVal > 0 ? `<span class="shrink-0 px-1.5 py-0 rounded bg-red-600 text-white text-[9.5px]">${formatMoney(amountVal)}</span>` : ""}
+                ${t.photo_error ? `<button type="button" onclick="event.stopPropagation(); viewTaskPhoto(${t.id}, 'photo_error')" title="Bấm xem ảnh lỗi máy" class="shrink-0 px-1 py-0 rounded bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-200 text-[9.5px]">🖼️ Lỗi</button>` : ""}
+                ${photoCount > 0 ? `<span class="shrink-0 text-emerald-700 text-[9.5px]">📷${photoCount}</span>` : ""}
+                ${commentsCount > 0 ? `<span class="shrink-0 text-blue-700 text-[9.5px]">💬${commentsCount}</span>` : ""}
+              </div>
+              ${noteCompact ? `<div class="text-[10.5px] text-slate-500 truncate leading-tight mt-[1px]" title="${escapeHtml(t.note)}">📝 ${escapeHtml(noteCompact)}</div>` : ""}
+            </td>
+
+            <!-- 4. Cụm địa điểm -->
+            <td class="px-1.5 py-[3px] align-middle">
+              <span class="inline-flex items-center gap-1 max-w-full px-1.5 py-[1px] rounded bg-blue-50/80 border border-blue-200/80 text-blue-950 text-[10.5px] leading-tight" title="${escapeHtml(zone.name)}">
+                <span class="shrink-0">${zone.icon}</span>
                 <span class="truncate">${escapeHtml(zone.name)}</span>
               </span>
             </td>
 
-            <!-- 4. Nhân viên đi -->
-            <td class="px-1.5 py-1 align-middle">
+            <!-- 5. Nhân viên đi -->
+            <td class="px-1.5 py-[3px] align-middle">
               <select onchange="quickAssignTech(${t.id}, this.value)"
-                class="w-full px-1.5 py-0.5 rounded border text-[11px] focus:outline-none ${isUnassigned ? 'bg-rose-50 border-rose-300 text-rose-700' : 'bg-slate-50 border-slate-200 text-blue-950'}">
+                class="w-full px-1.5 py-[2px] rounded border text-[11px] focus:outline-none ${isUnassigned ? 'bg-rose-50 border-rose-300 text-rose-700' : 'bg-slate-50 border-slate-200 text-blue-950'}">
                 ${techSelectOptions}
               </select>
             </td>
 
-            <!-- 5. Trạng thái + Giờ xong & Thời gian thực hiện -->
-            <td class="px-1.5 py-1 align-middle whitespace-nowrap">
+            <!-- 6. Trạng thái + Giờ xong -->
+            <td class="px-1.5 py-[3px] align-middle whitespace-nowrap">
               <div class="flex items-center gap-1">
                 <button type="button" onclick="updateStatus(${t.id}, 'Chờ làm')"
-                  class="flex-1 py-0.5 px-1 rounded text-[10px] border transition ${t.status === 'Chờ làm' ? 'bg-amber-500 text-white border-amber-600' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'}">
+                  class="flex-1 py-[1px] px-1 rounded text-[10px] border transition ${t.status === 'Chờ làm' ? 'bg-amber-500 text-white border-amber-600' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'}">
                   Chờ
                 </button>
                 <button type="button" onclick="updateStatus(${t.id}, 'Đang làm')"
-                  class="flex-1 py-0.5 px-1 rounded text-[10px] border transition ${t.status === 'Đang làm' ? 'bg-blue-700 text-white border-blue-800' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'}">
+                  class="flex-1 py-[1px] px-1 rounded text-[10px] border transition ${t.status === 'Đang làm' ? 'bg-blue-700 text-white border-blue-800' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'}">
                   Làm
                 </button>
                 <button type="button" onclick="updateStatus(${t.id}, 'Đã xong')"
-                  class="flex-1 py-0.5 px-1 rounded text-[10px] border transition ${t.status === 'Đã xong' ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'}">
+                  class="flex-1 py-[1px] px-1 rounded text-[10px] border transition ${t.status === 'Đã xong' ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'}">
                   Xong
                 </button>
               </div>
               ${isDone ? `
-                <div class="mt-0.5 text-[10px] text-emerald-800 bg-emerald-50 border border-emerald-200 rounded px-1 py-0 text-center">
-                  ✅ ${formatTime(doneIso)} • ⏱️ ${durShort}
+                <div class="mt-[2px] text-[9.5px] leading-tight text-emerald-800 bg-emerald-50 border border-emerald-200 rounded px-1 py-[1px] text-center truncate" title="Xong ${formatTime(doneIso)} (${durShort})">
+                  ✅ ${formatTime(doneIso)} • ${durShort}
                 </div>` : ""}
             </td>
 
-            <!-- 6. KT Kiểm & Nút Xem Chi Tiết -->
-            <td class="px-2 py-1 text-center align-middle whitespace-nowrap">
-              <div class="inline-flex items-center justify-center gap-2">
+            <!-- 7. KT Kiểm & Chi tiết -->
+            <td class="px-1.5 py-[3px] text-center align-middle whitespace-nowrap">
+              <div class="inline-flex items-center justify-center gap-1.5">
                 <input type="checkbox" ${t.kt_checked ? "checked" : ""} onchange="toggleKtChecked(${t.id}, this.checked)"
                   title="${t.kt_checked ? 'Kế toán đã kiểm tra' : 'Tích khi kế toán đã kiểm tra'}"
-                  class="w-4 h-4 rounded border border-slate-400 accent-emerald-600 cursor-pointer" />
+                  class="w-3.5 h-3.5 rounded border border-slate-400 accent-emerald-600 cursor-pointer" />
                 <button type="button" onclick="openTaskDetailModal(${t.id})"
-                  class="px-2 py-0.5 rounded bg-[#1d4ed8] hover:bg-blue-800 text-white text-[10px] transition">
+                  class="px-1.5 py-[1px] rounded bg-[#1d4ed8] hover:bg-blue-800 text-white text-[10px] transition">
                   👁️ Chi tiết
                 </button>
               </div>
@@ -3498,10 +3824,18 @@
       return `
         <div class="bg-white rounded-xl shadow-sm border border-slate-300 overflow-hidden">
           ${headerTitle ? `
-            <div class="pvkb-table-bar px-3 py-1.5 flex items-center justify-between text-xs">
-              <span>${headerTitle} (${tasksList.length} việc)</span>
-              <div class="flex items-center gap-2">
+            <div class="pvkb-table-bar px-3 py-1.5 flex items-center justify-between text-xs gap-2">
+              <span class="truncate">${headerTitle} (${tasksList.length} việc)</span>
+              <div class="flex items-center gap-1.5 shrink-0">
                 ${totalMoney > 0 ? `<span class="px-2 py-0 rounded-full bg-red-600 text-white text-[10px]">💰 Tổng thu: ${formatMoney(totalMoney)}</span>` : ""}
+                <button type="button" onclick="toggleExpandAllCols('main')" title="Bấm để dãn rộng hoặc thu gọn nhanh các cột"
+                  class="px-2 py-0.5 rounded bg-white/15 hover:bg-white/25 border border-white/25 text-[10px] transition">
+                  ↔️ Dãn cột
+                </button>
+                <button type="button" onclick="resetTableCols('main')" title="Đặt lại độ rộng cột mặc định"
+                  class="px-2 py-0.5 rounded bg-white/15 hover:bg-white/25 border border-white/25 text-[10px] transition">
+                  ↺ Cột chuẩn
+                </button>
                 <button type="button" onclick="openTableColorModal()" title="Đổi màu thanh tiêu đề bảng"
                   class="px-2 py-0.5 rounded bg-white/15 hover:bg-white/25 border border-white/25 text-[10px] transition">
                   🎨 Màu bảng
@@ -3509,15 +3843,17 @@
               </div>
             </div>` : ""}
           <div class="overflow-x-auto">
-            <table class="pvkb-table table-fixed text-left">
-              <thead class="text-[11px] uppercase tracking-wide">
+            <table class="pvkb-table pvkb-resizable-table text-left" data-table-key="main" style="width:${mainTotalW}px; min-width:100%;">
+              ${mainColGroup}
+              <thead class="text-[10.5px] uppercase tracking-wide">
                 <tr>
-                  <th class="px-1.5 py-1.5 text-center w-28">${renderSortTh('created_at', 'STT / Nhận', 'center')}</th>
-                  <th class="px-2.5 py-1.5 w-[38%]">${renderSortTh('customer_name', 'Tên khách hàng', 'left')}</th>
-                  <th class="px-2 py-1.5 w-32">${renderSortTh('zone', 'Cụm địa điểm', 'left')}</th>
-                  <th class="px-1.5 py-1.5 w-32">${renderSortTh('technician', 'Nhân viên đi', 'left')}</th>
-                  <th class="px-1.5 py-1.5 text-center w-44">${renderSortTh('status', 'Trạng thái & Xong', 'center')}</th>
-                  <th class="px-2 py-1.5 text-center w-32">${renderSortTh('kt_checked', 'KT kiểm', 'center')}</th>
+                  <th class="px-1.5 py-1 text-center">${renderSortTh('created_at', 'STT / Nhận', 'center', 'main', 0, false)}</th>
+                  <th class="px-1.5 py-1">${renderSortTh('category', 'Danh mục', 'left', 'main', 1, false)}</th>
+                  <th class="px-2 py-1">${renderSortTh('customer_name', 'Tên khách hàng', 'left', 'main', 2, false)}</th>
+                  <th class="px-1.5 py-1">${renderSortTh('zone', 'Cụm địa điểm', 'left', 'main', 3, false)}</th>
+                  <th class="px-1.5 py-1">${renderSortTh('technician', 'Nhân viên đi', 'left', 'main', 4, false)}</th>
+                  <th class="px-1.5 py-1 text-center">${renderSortTh('status', 'Trạng thái & Xong', 'center', 'main', 5, false)}</th>
+                  <th class="px-1.5 py-1 text-center">${renderSortTh('kt_checked', 'KT kiểm', 'center', 'main', 6, true)}</th>
                 </tr>
               </thead>
               <tbody>
@@ -5175,6 +5511,7 @@
     syncPublicAppearance();
 
 
+    loadSavedColWidths();
     loadLocalTaskTypes();
     initTaskTypeDropdown();
     renderTypeFilterDropdown();
