@@ -9,7 +9,9 @@
   <meta name="apple-mobile-web-app-title" content="Việc PVKB" />
   <meta name="theme-color" content="#172554" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/1055/1055687.png" />
+  <link id="dynamicFavicon" rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/1055/1055687.png" />
+  <link id="dynamicShortcutIcon" rel="shortcut icon" href="https://cdn-icons-png.flaticon.com/512/1055/1055687.png" />
+  <link id="dynamicAppleIcon" rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/1055/1055687.png" />
   <title>Công Việc Kỹ Thuật - PVKB</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -197,34 +199,7 @@
     <!-- CHẾ ĐỘ 1: DANH SÁCH CÔNG VIỆC -->
     <main id="taskList" class="p-2 sm:p-2.5 space-y-2"></main>
 
-    <!-- CHẾ ĐỘ 2: GOM CỤM THEO BÁN KÍNH 5 - 10 KM (CHỈ ADMIN/ĐIỀU PHỐI) -->
-    <section id="areaView" class="hidden p-2.5 space-y-2.5">
-      <div class="bg-[#172554] text-white rounded-xl p-2.5 shadow-sm space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <div class="font-medium text-xs">📍 Gom cụm GPS theo bán kính 5 – 10 km</div>
-            <div class="text-[11px] text-blue-200">Chỉ gom việc Chờ làm / Đang làm gần nhau.</div>
-          </div>
-          <button onclick="getMyGpsLocation()" id="btnMyGps"
-            class="shrink-0 px-2.5 py-1 bg-white/15 border border-white/30 rounded-lg text-[11px] font-normal active:scale-95">
-            🎯 Vị trí tôi
-          </button>
-        </div>
-        <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-white/15">
-          <span class="text-[11px] text-blue-200">Bán kính:</span>
-          <div class="flex gap-1.5">
-            <button onclick="setClusterRadius(5)" id="radBtn-5" class="rad-btn px-3 py-0.5 rounded-lg text-xs font-medium bg-amber-400 text-blue-950 shadow">5 km</button>
-            <button onclick="setClusterRadius(7)" id="radBtn-7" class="rad-btn px-3 py-0.5 rounded-lg text-xs font-normal bg-white/15 text-white">7 km</button>
-            <button onclick="setClusterRadius(10)" id="radBtn-10" class="rad-btn px-3 py-0.5 rounded-lg text-xs font-normal bg-white/15 text-white">10 km</button>
-          </div>
-        </div>
-        <div id="gpsStatusText" class="text-[11px] text-sky-200 hidden"></div>
-      </div>
-
-      <div id="areaClusterList" class="space-y-2.5"></div>
-    </section>
-
-    <!-- CHẾ ĐỘ 3: MỤC RIÊNG NHỮNG VIỆC KẾ TOÁN CHƯA KIỂM TRA (DÙNG CHUNG THANH LỌC TRÊN ĐẦU) -->
+    <!-- CHẾ ĐỘ 2: MỤC RIÊNG NHỮNG VIỆC KẾ TOÁN CHƯA KIỂM TRA (DÙNG CHUNG THANH LỌC TRÊN ĐẦU) -->
     <section id="ktAuditView" class="hidden p-2.5 space-y-2.5">
       <div id="ktAuditList" class="space-y-2.5"></div>
     </section>
@@ -233,19 +208,14 @@
   <!-- THANH CHÂN TRANG CỐ ĐỊNH Ở ĐÁY MÀN HÌNH (GỌN 2 HÀNG TRÊN IPHONE, 1 HÀNG TRÊN MÁY TÍNH) -->
   <footer id="bottomBar" class="hidden fixed bottom-0 left-0 right-0 z-30 bg-[#172554] text-white border-t border-blue-900/80 shadow-[0_-4px_16px_rgba(15,23,42,0.18)] pb-[env(safe-area-inset-bottom)]">
     <div class="max-w-5xl mx-auto px-2 py-1.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-1.5">
-      <!-- Hàng 1 (trên điện thoại) / Bên trái (trên máy tính): 3 tab chế độ xem -->
-      <div class="admin-only grid grid-cols-3 lg:flex items-center gap-1 bg-slate-950/45 p-0.5 rounded-xl border border-white/10 shrink-0">
+      <!-- Hàng 1 (trên điện thoại) / Bên trái (trên máy tính): 2 tab chế độ xem -->
+      <div class="admin-only grid grid-cols-2 lg:flex items-center gap-1 bg-slate-950/45 p-0.5 rounded-xl border border-white/10 shrink-0">
         <button onclick="switchMainView('LIST')" id="viewBtn-LIST"
-          class="py-1 px-2 rounded-lg text-[11px] sm:text-xs font-medium bg-white text-blue-950 shadow transition truncate text-center">
+          class="py-1 px-3 rounded-lg text-[11px] sm:text-xs font-medium bg-white text-blue-950 shadow transition truncate text-center">
           📋 Danh sách
         </button>
-        <button onclick="switchMainView('AREA')" id="viewBtn-AREA"
-          class="py-1 px-2 rounded-lg text-[11px] sm:text-xs font-normal text-blue-200 transition flex items-center justify-center gap-1 truncate">
-          <span>📍 Cụm 5-10km</span>
-          <span id="areaBadgeCount" class="px-1.5 rounded-full bg-amber-400 text-blue-950 text-[10px] font-medium">0</span>
-        </button>
         <button onclick="switchMainView('KT_AUDIT')" id="viewBtn-KT_AUDIT"
-          class="py-1 px-2 rounded-lg text-[11px] sm:text-xs font-normal text-rose-200 transition flex items-center justify-center gap-1 truncate">
+          class="py-1 px-3 rounded-lg text-[11px] sm:text-xs font-normal text-rose-200 transition flex items-center justify-center gap-1 truncate">
           <span>🧾 KT chưa kiểm</span>
           <span id="ktAuditBadgeCount" class="px-1.5 rounded-full bg-rose-500 text-white text-[10px] font-medium">0</span>
         </button>
@@ -640,7 +610,7 @@
       <div class="overflow-y-auto space-y-4 flex-1 pr-0.5">
         <!-- Phần 1: Thay Logo -->
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-3">
-          <div class="text-xs font-medium text-slate-800">🖼️ Logo công ty (hiện ở đầu trang & màn hình đăng nhập)</div>
+          <div class="text-xs font-medium text-slate-800">🖼️ Logo công ty (hiện ở tab trình duyệt, đầu trang & màn hình đăng nhập)</div>
           <div class="flex items-center gap-3">
             <div class="w-16 h-16 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
               <span id="previewLogoFallback" class="text-2xl">🔧</span>
@@ -1007,9 +977,9 @@
     let ktAuditFilter = "ALL";
     let editingTaskId = null;
     let currentSummaryPeriod = "MONTH";
-    let userGpsCoords = null;
-    let clusterRadiusKm = 5;
-    let lastRenderedClusters = [];
+    let taskSortField = "created_at";
+    let taskSortDir = "desc";
+    let lastAppliedFaviconUrl = "";
     let expandedTaskExtras = new Set();
     let activeDetailTaskId = null;
     let pendingErrorPhotoUrl = "";
@@ -1223,9 +1193,11 @@
       }
       document.getElementById("filterType").value = "ALL";
       document.getElementById("searchInput").value = "";
+      taskSortField = "created_at";
+      taskSortDir = "desc";
       updateFilterDot();
       renderCurrentView();
-      showToast("Đã xóa bộ lọc");
+      showToast("Đã xóa bộ lọc & sắp xếp");
     }
 
     function toggleTaskExtras(taskId) {
@@ -1812,7 +1784,7 @@
             const noteTxt = latest.note ? ` — ${latest.note}` : "";
             const n = new Notification(`🆕 Có việc mới: ${latest.task_type}`, {
               body: `${latest.customer_name}${techTxt}${noteTxt}`,
-              icon: "https://cdn-icons-png.flaticon.com/512/1055/1055687.png",
+              icon: (appSettings.logoUrl && appSettings.logoUrl.trim()) ? appSettings.logoUrl.trim() : "https://cdn-icons-png.flaticon.com/512/1055/1055687.png",
               tag: `pvkb-new-task-${latest.id}`
             });
             n.onclick = () => {
@@ -2077,46 +2049,89 @@
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-    function getMyGpsLocation() {
-      if (!navigator.geolocation) {
-        alert("Thiết bị không hỗ trợ định vị GPS.");
-        return;
+    // ==================== SẮP XẾP A-Z / Z-A CHO TẤT CẢ CÁC CỘT DANH SÁCH ====================
+    function toggleTaskSort(field) {
+      if (taskSortField === field) {
+        taskSortDir = taskSortDir === "asc" ? "desc" : "asc";
+      } else {
+        taskSortField = field;
+        // Các cột chữ mặc định A-Z (asc), các cột số/ngày mặc định mới nhất / lớn nhất (desc) hoặc tăng dần
+        taskSortDir = (field === "created_at" || field === "amount") ? "desc" : "asc";
       }
-      const btn = document.getElementById("btnMyGps");
-      btn.textContent = "⏳...";
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          userGpsCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-          btn.textContent = "✅ Đã định vị";
-          const st = document.getElementById("gpsStatusText");
-          st.textContent = "🎯 Đang tính khoảng cách từ vị trí hiện tại của bạn.";
-          st.classList.remove("hidden");
-          renderAreaClusters();
-        },
-        () => {
-          btn.textContent = "🎯 Vị trí tôi";
-          showToast("Chưa cấp quyền vị trí. Đang tính từ Võ Cường, TP Bắc Ninh.");
-        },
-        { enableHighAccuracy: true, timeout: 8000 }
-      );
+      renderCurrentView();
     }
 
-    function setClusterRadius(km) {
-      clusterRadiusKm = km;
-      document.querySelectorAll(".rad-btn").forEach(btn => {
-        btn.className = "rad-btn px-3 py-1 rounded-lg text-xs font-normal bg-white/15 text-white";
+    function getStatusSortRank(st) {
+      if (st === "Chờ làm") return 1;
+      if (st === "Đang làm") return 2;
+      if (st === "Đã xong") return 3;
+      return 4;
+    }
+
+    function sortTasksList(list) {
+      const arr = [...list];
+      const dir = taskSortDir === "asc" ? 1 : -1;
+
+      arr.sort((a, b) => {
+        let cmp = 0;
+        if (taskSortField === "created_at") {
+          cmp = (new Date(a.created_at || 0).getTime()) - (new Date(b.created_at || 0).getTime());
+        } else if (taskSortField === "customer_name") {
+          cmp = String(a.customer_name || "").trim().localeCompare(String(b.customer_name || "").trim(), "vi", { sensitivity: "base" });
+        } else if (taskSortField === "zone") {
+          const za = detectAreaZone(a).name || "";
+          const zb = detectAreaZone(b).name || "";
+          cmp = za.localeCompare(zb, "vi", { sensitivity: "base" });
+        } else if (taskSortField === "technician") {
+          const ta = a.technician || UNASSIGNED_LABEL;
+          const tb = b.technician || UNASSIGNED_LABEL;
+          cmp = ta.localeCompare(tb, "vi", { sensitivity: "base" });
+        } else if (taskSortField === "amount") {
+          cmp = (Number(a.amount) || 0) - (Number(b.amount) || 0);
+        } else if (taskSortField === "status") {
+          const ra = getStatusSortRank(a.status);
+          const rb = getStatusSortRank(b.status);
+          if (ra !== rb) {
+            cmp = ra - rb;
+          } else {
+            const da = new Date(getTaskCompletedAt(a) || a.created_at || 0).getTime();
+            const db = new Date(getTaskCompletedAt(b) || b.created_at || 0).getTime();
+            cmp = da - db;
+          }
+        } else if (taskSortField === "kt_checked") {
+          cmp = (a.kt_checked ? 1 : 0) - (b.kt_checked ? 1 : 0);
+        }
+
+        if (cmp !== 0) return cmp * dir;
+        return (new Date(b.created_at || 0).getTime()) - (new Date(a.created_at || 0).getTime());
       });
-      const active = document.getElementById("radBtn-" + km);
-      if (active) active.className = "rad-btn px-3 py-1 rounded-lg text-xs font-medium bg-amber-400 text-blue-950 shadow";
-      renderAreaClusters();
+
+      return arr;
+    }
+
+    function renderSortTh(field, label, align = "left") {
+      const isActive = taskSortField === field;
+      const isAsc = taskSortDir === "asc";
+      const justifyCls = align === "center" ? "justify-center" : (align === "right" ? "justify-end" : "justify-between");
+      const badgeTxt = isActive ? (isAsc ? "A-Z ▲" : "Z-A ▼") : "A-Z";
+      const badgeCls = isActive
+        ? "bg-amber-400 text-slate-950 font-medium shadow-xs"
+        : "bg-white/15 text-current opacity-85 hover:bg-white/30";
+
+      return `
+        <button type="button" onclick="toggleTaskSort('${field}')"
+          title="Bấm để sắp xếp A-Z / Z-A theo ${escapeHtml(label)}"
+          class="w-full inline-flex items-center ${justifyCls} gap-1 text-left cursor-pointer select-none group">
+          <span class="truncate">${escapeHtml(label)}</span>
+          <span class="shrink-0 px-1 py-0.5 rounded text-[9px] leading-none tracking-normal normal-case transition ${badgeCls}">${badgeTxt}</span>
+        </button>`;
     }
 
     // ==================== CHUYỂN CHẾ ĐỘ XEM ====================
     function switchMainView(view, keepKtFilter = false) {
-      if (!isAdmin() && view !== "LIST") view = "LIST";
+      if (!isAdmin() || (view !== "LIST" && view !== "KT_AUDIT")) view = "LIST";
       currentMainView = view;
       const isList = view === "LIST";
-      const isArea = view === "AREA";
       const isKt = view === "KT_AUDIT";
 
       const ktSel = document.getElementById("filterKtCheck");
@@ -2131,23 +2146,18 @@
       updateFilterDot();
 
       const listBtn = document.getElementById("viewBtn-LIST");
-      const areaBtn = document.getElementById("viewBtn-AREA");
       const ktBtn = document.getElementById("viewBtn-KT_AUDIT");
-      if (listBtn && areaBtn && ktBtn) {
+      if (listBtn && ktBtn) {
         listBtn.className = isList
-          ? "py-1 px-2 rounded-lg text-[11px] sm:text-xs font-medium bg-white text-blue-950 shadow transition truncate text-center"
-          : "py-1 px-2 rounded-lg text-[11px] sm:text-xs font-normal text-blue-200 transition truncate text-center";
-        areaBtn.className = isArea
-          ? "py-1 px-2 rounded-lg text-[11px] sm:text-xs font-medium bg-white text-blue-950 shadow transition flex items-center justify-center gap-1 truncate"
-          : "py-1 px-2 rounded-lg text-[11px] sm:text-xs font-normal text-blue-200 transition flex items-center justify-center gap-1 truncate";
+          ? "py-1 px-3 rounded-lg text-[11px] sm:text-xs font-medium bg-white text-blue-950 shadow transition truncate text-center"
+          : "py-1 px-3 rounded-lg text-[11px] sm:text-xs font-normal text-blue-200 transition truncate text-center";
         ktBtn.className = isKt
-          ? "py-1 px-2 rounded-lg text-[11px] sm:text-xs font-medium bg-white text-rose-700 shadow transition flex items-center justify-center gap-1 truncate"
-          : "py-1 px-2 rounded-lg text-[11px] sm:text-xs font-normal text-rose-200 transition flex items-center justify-center gap-1 truncate";
+          ? "py-1 px-3 rounded-lg text-[11px] sm:text-xs font-medium bg-white text-rose-700 shadow transition flex items-center justify-center gap-1 truncate"
+          : "py-1 px-3 rounded-lg text-[11px] sm:text-xs font-normal text-rose-200 transition flex items-center justify-center gap-1 truncate";
       }
 
       document.getElementById("statusBarRow").classList.toggle("hidden", !isList);
       document.getElementById("taskList").classList.toggle("hidden", !isList);
-      document.getElementById("areaView").classList.toggle("hidden", !isArea);
       const ktViewEl = document.getElementById("ktAuditView");
       if (ktViewEl) ktViewEl.classList.toggle("hidden", !isKt);
 
@@ -2178,9 +2188,6 @@
       const ktBadge = document.getElementById("ktAuditBadgeCount");
       if (ktBadge) ktBadge.textContent = totalReadyForKt;
 
-      if (isAdmin() && currentMainView === "AREA") {
-        renderAreaClusters();
-      }
       if (isAdmin() && currentMainView === "KT_AUDIT") {
         renderKtAuditView();
       }
@@ -2355,13 +2362,8 @@
         return true;
       });
 
-      const readyDoneList = allUnchecked
-        .filter(t => t.status === "Đã xong")
-        .sort((a, b) => new Date(getTaskCompletedAt(b) || b.created_at) - new Date(getTaskCompletedAt(a) || a.created_at));
-
-      const unfinishedList = allUnchecked
-        .filter(t => t.status !== "Đã xong")
-        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      const readyDoneList = sortTasksList(allUnchecked.filter(t => t.status === "Đã xong"));
+      const unfinishedList = sortTasksList(allUnchecked.filter(t => t.status !== "Đã xong"));
 
       const container = document.getElementById("ktAuditList");
 
@@ -2405,13 +2407,13 @@
       const tableHeadCols = `
         <thead class="text-[11px] uppercase tracking-wide">
           <tr>
-            <th class="px-1.5 py-1.5 text-center w-24">STT / Nhận</th>
-            <th class="px-2.5 py-1.5 w-[40%]">Tên khách hàng</th>
-            <th class="px-2 py-1.5 w-28">Cụm địa điểm</th>
-            <th class="px-2 py-1.5 w-32">Nhân viên đi</th>
-            <th class="px-2 py-1.5 text-right w-24">Tiền thu</th>
-            <th class="px-2 py-1.5 text-center w-40">Trạng thái & Giờ xong</th>
-            <th class="px-2 py-1.5 text-center w-32">KT kiểm & Xem</th>
+            <th class="px-1.5 py-1.5 text-center w-28">${renderSortTh('created_at', 'STT / Nhận', 'center')}</th>
+            <th class="px-2.5 py-1.5 w-[35%]">${renderSortTh('customer_name', 'Tên khách hàng', 'left')}</th>
+            <th class="px-2 py-1.5 w-32">${renderSortTh('zone', 'Cụm địa điểm', 'left')}</th>
+            <th class="px-2 py-1.5 w-32">${renderSortTh('technician', 'Nhân viên đi', 'left')}</th>
+            <th class="px-2 py-1.5 text-right w-28">${renderSortTh('amount', 'Tiền thu', 'right')}</th>
+            <th class="px-2 py-1.5 text-center w-44">${renderSortTh('status', 'Trạng thái & Xong', 'center')}</th>
+            <th class="px-2 py-1.5 text-center w-28">${renderSortTh('kt_checked', 'KT kiểm', 'center')}</th>
           </tr>
         </thead>`;
 
@@ -2460,218 +2462,6 @@
         <div class="hidden lg:block space-y-3">${desktopReadyHtml}${desktopUnfinishedHtml}</div>`;
     }
 
-    // ==================== GOM CỤM GPS 5 - 10 KM ====================
-    function renderAreaClusters() {
-      const techFilter = document.getElementById("filterTech").value;
-      const typeFilter = document.getElementById("filterType").value;
-      const keyword = removeAccents(document.getElementById("searchInput").value.trim());
-
-      const activeTasks = allTasks.filter(t => {
-        if (t.status === "Đã xong") return false;
-        if (techFilter !== "ALL" && (t.technician || UNASSIGNED_LABEL) !== techFilter) return false;
-        if (typeFilter !== "ALL" && t.task_type !== typeFilter) return false;
-        if (keyword) {
-          const commentsText = Array.isArray(t.comments) ? t.comments.map(c => c.text).join(" ") : "";
-          const hay = removeAccents(`${t.customer_name} ${t.customer_phone || ""} ${t.customer_map || ""} ${t.customer_address || ""} ${t.task_type} ${t.note || ""} ${t.technician || ""} ${commentsText}`);
-          if (!hay.includes(keyword)) return false;
-        }
-        return true;
-      });
-
-      const container = document.getElementById("areaClusterList");
-      if (activeTasks.length === 0) {
-        container.innerHTML = `
-          <div class="bg-white rounded-2xl p-8 text-center border border-blue-100 shadow-sm">
-            <div class="text-2xl mb-1">🎉</div>
-            <div class="font-normal text-blue-950 text-sm">Không có việc Chờ làm / Đang làm nào!</div>
-          </div>`;
-        lastRenderedClusters = [];
-        return;
-      }
-
-      const origin = userGpsCoords || HQ_COORDS;
-      const withCoords = [];
-      const withoutCoords = [];
-
-      activeTasks.forEach(t => {
-        const zone = detectAreaZone(t);
-        const coords = extractTaskCoords(t, zone);
-        const distFromOrigin = coords ? calcDistanceKm(origin.lat, origin.lng, coords.lat, coords.lng) : null;
-        const item = { task: t, zone, coords, distKm: distFromOrigin };
-        if (coords) withCoords.push(item);
-        else withoutCoords.push(item);
-      });
-
-      withCoords.sort((a, b) => a.distKm - b.distKm);
-
-      const visited = new Array(withCoords.length).fill(false);
-      const gpsClusters = [];
-
-      for (let i = 0; i < withCoords.length; i++) {
-        if (visited[i]) continue;
-        visited[i] = true;
-        const group = [withCoords[i]];
-
-        let added = true;
-        while (added) {
-          added = false;
-          const cLat = group.reduce((s, x) => s + x.coords.lat, 0) / group.length;
-          const cLng = group.reduce((s, x) => s + x.coords.lng, 0) / group.length;
-
-          for (let j = 0; j < withCoords.length; j++) {
-            if (visited[j]) continue;
-            const cand = withCoords[j];
-            const distToCenter = calcDistanceKm(cLat, cLng, cand.coords.lat, cand.coords.lng);
-            if (distToCenter <= clusterRadiusKm) {
-              const allWithinRadius = group.every(m =>
-                calcDistanceKm(m.coords.lat, m.coords.lng, cand.coords.lat, cand.coords.lng) <= clusterRadiusKm
-              );
-              if (allWithinRadius) {
-                group.push(cand);
-                visited[j] = true;
-                added = true;
-              }
-            }
-          }
-        }
-
-        let maxSpreadKm = 0;
-        for (let a = 0; a < group.length; a++) {
-          for (let b = a + 1; b < group.length; b++) {
-            const d = calcDistanceKm(group[a].coords.lat, group[a].coords.lng, group[b].coords.lat, group[b].coords.lng);
-            if (d > maxSpreadKm) maxSpreadKm = d;
-          }
-        }
-
-        const zoneCounts = {};
-        group.forEach(x => { zoneCounts[x.zone.name] = (zoneCounts[x.zone.name] || 0) + 1; });
-        const topZoneName = Object.entries(zoneCounts).sort((a, b) => b[1] - a[1])[0][0];
-        const minDist = Math.min(...group.map(x => x.distKm));
-
-        gpsClusters.push({
-          type: "GPS",
-          icon: group.length >= 2 ? "🧭" : "📍",
-          name: topZoneName,
-          spreadText: group.length >= 2 ? `Cách nhau tối đa ${maxSpreadKm.toFixed(1)} km` : `Cách gốc ~${minDist.toFixed(1)} km`,
-          minDist,
-          items: group
-        });
-      }
-
-      gpsClusters.sort((a, b) => {
-        if (b.items.length !== a.items.length) return b.items.length - a.items.length;
-        return a.minDist - b.minDist;
-      });
-      gpsClusters.forEach((c, idx) => {
-        c.title = `Cụm #${idx + 1} • ${c.name}`;
-      });
-
-      const textMap = new Map();
-      withoutCoords.forEach(item => {
-        const key = item.zone.id;
-        if (!textMap.has(key)) {
-          textMap.set(key, {
-            type: "TEXT",
-            icon: "📌",
-            name: item.zone.name,
-            title: `Chưa có GPS • ${item.zone.name}`,
-            spreadText: "Gom theo địa chỉ chữ",
-            minDist: null,
-            items: []
-          });
-        }
-        textMap.get(key).items.push(item);
-      });
-
-      const allClusters = [...gpsClusters, ...Array.from(textMap.values())];
-      lastRenderedClusters = allClusters;
-
-      const techOptionsHtml = `<option value="">-- Chọn kỹ thuật giao cụm --</option>` +
-        allTechs.map(t => `<option value="${escapeHtml(t.name)}">${escapeHtml(t.name)}</option>`).join("");
-
-      container.innerHTML = allClusters.map((cluster, cIdx) => {
-        const pendingCount = cluster.items.filter(x => x.task.status === "Chờ làm").length;
-        const doingCount = cluster.items.filter(x => x.task.status === "Đang làm").length;
-        const routeUrl = buildMultiStopRouteUrl(cluster.items);
-        const isMulti = cluster.items.length >= 2 && cluster.type === "GPS";
-
-        return `
-        <div class="bg-white rounded-2xl shadow-md border-2 border-pink-500 overflow-hidden">
-          <div class="bg-gradient-to-r from-pink-600 via-rose-600 to-pink-600 text-white px-3 py-2.5 border-b border-pink-700 space-y-2">
-            <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <div class="font-medium text-white text-xs flex items-center gap-1.5 flex-wrap">
-                  <span>${cluster.icon} ${escapeHtml(cluster.title)}</span>
-                  ${isMulti ? `<span class="px-1.5 py-0.5 rounded bg-white text-pink-700 text-[10px] font-normal shadow-sm">≤ ${clusterRadiusKm}km</span>` : ""}
-                </div>
-                <div class="text-[11px] text-pink-100 mt-0.5">
-                  ${escapeHtml(cluster.spreadText)} • <b class="text-amber-200">${pendingCount} chờ</b> / <b class="text-sky-200">${doingCount} đang</b>
-                </div>
-              </div>
-              <a href="${routeUrl}" target="_blank"
-                class="shrink-0 px-2.5 py-1.5 bg-white hover:bg-pink-50 text-pink-700 rounded-lg text-[11px] font-medium shadow-sm active:scale-95">
-                🗺️ Tuyến
-              </a>
-            </div>
-
-            <div class="flex items-center gap-1.5">
-              <select id="cluster-tech-${cIdx}" class="flex-1 bg-white border border-pink-300 text-slate-900 text-xs font-normal rounded-lg px-2 py-1.5 focus:outline-none">
-                ${techOptionsHtml}
-              </select>
-              <button onclick="assignClusterToTech(${cIdx})"
-                class="shrink-0 px-3 py-1.5 bg-pink-950 hover:bg-slate-900 text-white text-xs font-medium rounded-lg shadow active:scale-95">
-                ⚡ Giao (${cluster.items.length})
-              </button>
-            </div>
-          </div>
-
-          <div class="divide-y divide-blue-50">
-            ${cluster.items.map((item, idx) => {
-              const t = item.task;
-              const isDoing = t.status === "Đang làm";
-              const isUnassigned = !t.technician || t.technician === UNASSIGNED_LABEL;
-              const mapUrl = getMapUrl(t);
-              const custPhoneClean = normalizePhone(t.customer_phone);
-              const custZaloDigits = getZaloDigits(t.customer_phone);
-              return `
-              <div class="p-2.5 space-y-1.5">
-                <div class="flex items-center justify-between gap-1.5">
-                  <div class="flex items-center gap-1 flex-wrap min-w-0">
-                    <span class="w-4 h-4 rounded-full bg-blue-950 text-white text-[10px] font-normal inline-flex items-center justify-center shrink-0">${idx + 1}</span>
-                    <span class="px-1.5 py-0.5 rounded ${isDoing ? 'bg-blue-100 text-blue-900' : 'bg-amber-100 text-amber-800'} font-normal text-[10px]">
-                      ${isDoing ? "Đang làm" : "Chờ làm"}
-                    </span>
-                    <span class="text-[11px] font-normal text-slate-600 truncate">${escapeHtml(t.task_type)}</span>
-                    ${item.distKm !== null ? `<span class="text-[10px] font-normal text-sky-700">~${item.distKm.toFixed(1)}km</span>` : ""}
-                  </div>
-                  <button onclick="openEditTaskModal(${t.id})" class="text-[11px] font-normal text-blue-700 px-1.5 py-0.5 bg-blue-50 rounded border border-blue-200 shrink-0">✏️</button>
-                </div>
-
-                <div class="font-medium text-blue-950 text-sm leading-snug">${escapeHtml(t.customer_name)}</div>
-                <div class="text-[11px] text-slate-500 truncate">
-                  ${isUnassigned ? `<span class="text-rose-600 font-normal">Chưa giao NV</span>` : `👤 <b>${escapeHtml(t.technician)}</b>`}
-                  ${t.customer_map ? ` • ${escapeHtml(t.customer_map)}` : ""}
-                </div>
-                ${Number(t.amount) > 0 ? `<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-red-600 text-white text-[11px] font-medium shadow-sm">💰 Cần thu: ${formatMoney(t.amount)}</div>` : ""}
-                ${t.note ? `<div class="text-xs text-slate-700 bg-slate-50 px-2 py-1 rounded-lg border border-slate-200/70">${escapeHtml(t.note)}</div>` : ""}
-
-                <div class="flex flex-wrap gap-1.5 pt-0.5">
-                  ${custPhoneClean ? `<a href="tel:${custPhoneClean}" class="px-2 py-1 bg-blue-700 text-white rounded-md text-[11px] font-normal">📞 Gọi</a>` : ""}
-                  ${custZaloDigits.length >= 9 ? `<a href="https://zalo.me/${custZaloDigits}" target="_blank" class="px-2 py-1 bg-cyan-50 border border-cyan-200 text-cyan-900 rounded-md text-[11px] font-normal">💬 Zalo KH</a>` : ""}
-                  <a href="${mapUrl}" target="_blank" class="px-2 py-1 bg-white border border-blue-200 text-blue-800 rounded-md text-[11px] font-normal">🗺️ Maps</a>
-                  <button onclick="openZaloWithCopy(${t.id})" class="px-2 py-1 bg-sky-100 text-sky-900 rounded-md text-[11px] font-normal">💬 Zalo KT</button>
-                  <button onclick="updateStatus(${t.id}, '${isDoing ? "Đã xong" : "Đang làm"}')"
-                    class="px-2 py-1 ${isDoing ? 'bg-emerald-600 text-white' : 'bg-blue-100 text-blue-900'} rounded-md text-[11px] font-normal ml-auto">
-                    ${isDoing ? "✅ Xong" : "🔧 Làm"}
-                  </button>
-                </div>
-              </div>`;
-            }).join("")}
-          </div>
-        </div>`;
-      }).join("");
-    }
-
     function buildMultiStopRouteUrl(items) {
       if (!items || items.length === 0) return "https://www.google.com/maps";
       const points = items.map(item => {
@@ -2685,74 +2475,6 @@
       const destination = encodeURIComponent(points[points.length - 1]);
       const waypoints = points.slice(0, -1).map(encodeURIComponent).join("|");
       return `https://www.google.com/maps/dir/?api=1&destination=${destination}&waypoints=${waypoints}&travelmode=driving`;
-    }
-
-    async function assignClusterToTech(clusterIdx) {
-      const cluster = lastRenderedClusters[clusterIdx];
-      if (!cluster || cluster.items.length === 0) return;
-
-      const techSel = document.getElementById(`cluster-tech-${clusterIdx}`);
-      const selectedTech = techSel ? techSel.value : "";
-      if (!selectedTech) {
-        alert("Vui lòng chọn nhân viên kỹ thuật trước khi bấm Giao!");
-        return;
-      }
-
-      if (!confirm(`Gom giao cả ${cluster.items.length} việc của "${cluster.title}" cho ${selectedTech}?`)) return;
-
-      const taskIds = cluster.items.map(x => x.task.id);
-      const { error } = await sb.from("tasks")
-        .update({ technician: selectedTech, updated_at: new Date().toISOString() })
-        .in("id", taskIds);
-
-      if (error) {
-        alert("Lỗi giao cả cụm: " + error.message);
-        return;
-      }
-
-      const previewNames = cluster.items.slice(0, 3).map(x => x.task.customer_name).join(", ");
-      const moreTxt = cluster.items.length > 3 ? ` và ${cluster.items.length - 3} khách khác` : "";
-      sendPushNotification({
-        target_name: selectedTech,
-        title: `📍 Giao cụm ${cluster.items.length} việc (${cluster.name})`,
-        message: `${previewNames}${moreTxt}. Chạm để mở app xem lộ trình!`
-      });
-      showToast(`Đã giao ${taskIds.length} việc cho ${selectedTech}!`);
-      await loadData();
-      openClusterNotifyModal(cluster, selectedTech);
-    }
-
-    function openClusterNotifyModal(cluster, techName) {
-      const phone = getCleanTechPhone(techName);
-      const routeUrl = buildMultiStopRouteUrl(cluster.items);
-      const lines = [
-        `🔧 GIAO TUYẾN PVKB - ${cluster.title.toUpperCase()} (${cluster.items.length} việc)`,
-        `👤 Kỹ thuật: ${techName}`,
-        `----------------`
-      ];
-      cluster.items.forEach((item, idx) => {
-        const t = item.task;
-        const p = normalizePhone(t.customer_phone);
-        const amt = Number(t.amount) > 0 ? ` | Thu: ${formatMoney(t.amount)}` : "";
-        lines.push(`${idx + 1}. [${t.task_type}] ${t.customer_name}${p ? " - " + p : ""}${amt}`);
-        if (t.note) lines.push(`   📝 ${t.note}`);
-      });
-      lines.push(`----------------`);
-      lines.push(`🗺️ Lộ trình Maps: ${routeUrl}`);
-      const msgZalo = lines.join("\n");
-
-      document.getElementById("notifyTitle").textContent = `Đã giao ${cluster.items.length} việc cùng tuyến!`;
-      document.getElementById("notifyTechName").textContent = techName;
-      document.getElementById("notifyPreview").textContent = msgZalo;
-
-      document.getElementById("btnNotifyZalo").onclick = () => smartShareToZalo(msgZalo, phone);
-      document.getElementById("btnNotifyCopy").onclick = () => {
-        copyTextReliable(msgZalo);
-        showToast("✅ Đã copy danh sách tuyến!");
-      };
-
-      document.getElementById("notifyModal").classList.remove("hidden");
-      document.getElementById("notifyModal").classList.add("flex");
     }
 
     // ==================== ĐỌC GOOGLE SHEET & DỮ LIỆU ====================
@@ -3680,9 +3402,10 @@
 
     function renderDesktopAdminTable(tasksList, headerTitle = "", headerBadgeClass = "bg-[#1e3a8a] text-white") {
       if (!tasksList || tasksList.length === 0) return "";
-      const totalMoney = tasksList.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+      const sortedList = sortTasksList(tasksList);
+      const totalMoney = sortedList.reduce((s, t) => s + (Number(t.amount) || 0), 0);
 
-      const rowsHtml = tasksList.map((t, idx) => {
+      const rowsHtml = sortedList.map((t, idx) => {
         const zone = detectAreaZone(t);
         const amountVal = Number(t.amount) || 0;
         const techName = t.technician || UNASSIGNED_LABEL;
@@ -3789,12 +3512,12 @@
             <table class="pvkb-table table-fixed text-left">
               <thead class="text-[11px] uppercase tracking-wide">
                 <tr>
-                  <th class="px-1.5 py-1.5 text-center w-24">STT / Nhận</th>
-                  <th class="px-2.5 py-1.5 w-[40%]">Tên khách hàng</th>
-                  <th class="px-2 py-1.5 w-28">Cụm địa điểm</th>
-                  <th class="px-1.5 py-1.5 w-32">Nhân viên đi</th>
-                  <th class="px-1.5 py-1.5 text-center w-40">Trạng thái & Giờ xong</th>
-                  <th class="px-2 py-1.5 text-center w-32">KT kiểm & Chi tiết</th>
+                  <th class="px-1.5 py-1.5 text-center w-28">${renderSortTh('created_at', 'STT / Nhận', 'center')}</th>
+                  <th class="px-2.5 py-1.5 w-[38%]">${renderSortTh('customer_name', 'Tên khách hàng', 'left')}</th>
+                  <th class="px-2 py-1.5 w-32">${renderSortTh('zone', 'Cụm địa điểm', 'left')}</th>
+                  <th class="px-1.5 py-1.5 w-32">${renderSortTh('technician', 'Nhân viên đi', 'left')}</th>
+                  <th class="px-1.5 py-1.5 text-center w-44">${renderSortTh('status', 'Trạng thái & Xong', 'center')}</th>
+                  <th class="px-2 py-1.5 text-center w-32">${renderSortTh('kt_checked', 'KT kiểm', 'center')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -3827,10 +3550,10 @@
         return true;
       });
 
-      const pendingList = baseFiltered.filter(t => t.status === "Chờ làm");
-      const doingList = baseFiltered.filter(t => t.status === "Đang làm");
-      const doneList = baseFiltered.filter(t => t.status === "Đã xong");
-      const ktUncheckedList = baseFiltered.filter(t => t.status === "Đã xong" && !t.kt_checked);
+      const pendingList = sortTasksList(baseFiltered.filter(t => t.status === "Chờ làm"));
+      const doingList = sortTasksList(baseFiltered.filter(t => t.status === "Đang làm"));
+      const doneList = sortTasksList(baseFiltered.filter(t => t.status === "Đã xong"));
+      const ktUncheckedList = sortTasksList(baseFiltered.filter(t => t.status === "Đã xong" && !t.kt_checked));
       const activeTotal = pendingList.length + doingList.length;
 
       document.getElementById("sumAll").textContent = baseFiltered.length;
@@ -3840,8 +3563,6 @@
       const sumKtEl = document.getElementById("sumKtUnchecked");
       if (sumKtEl) sumKtEl.textContent = ktUncheckedList.length;
 
-      const badge = document.getElementById("areaBadgeCount");
-      if (badge) badge.textContent = activeTotal;
 
       if (admin) {
         document.getElementById("taskCounter").textContent =
@@ -5228,7 +4949,7 @@
       document.documentElement.style.setProperty("--pvkb-th-border", borderBg);
       document.documentElement.style.setProperty("--pvkb-th-text", isLightTbl ? "#0f172a" : "#ffffff");
 
-      // Logo ở Header & Màn hình đăng nhập
+      // Logo ở Tab trình duyệt (Favicon), Header & Màn hình đăng nhập
       const logoUrl = (appSettings.logoUrl || "").trim();
       const headerLogo = document.getElementById("headerLogoImg");
       const loginLogo = document.getElementById("loginLogoImg");
@@ -5236,6 +4957,17 @@
       const previewLogo = document.getElementById("previewLogoImg");
       const previewFallback = document.getElementById("previewLogoFallback");
       const btnRemoveLogo = document.getElementById("btnRemoveLogo");
+
+      const targetFavicon = logoUrl || "https://cdn-icons-png.flaticon.com/512/1055/1055687.png";
+      if (targetFavicon !== lastAppliedFaviconUrl) {
+        lastAppliedFaviconUrl = targetFavicon;
+        ["dynamicFavicon", "dynamicShortcutIcon", "dynamicAppleIcon"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.href = targetFavicon;
+          }
+        });
+      }
 
       if (logoUrl) {
         if (headerLogo) { headerLogo.src = logoUrl; headerLogo.classList.remove("hidden"); }
