@@ -954,54 +954,102 @@
 
     const AREA_ZONES = [
       {
-        id: "QUE_VO", name: "Quế Võ", icon: "🏭",
+        id: "QUE_VO", name: "Quế Võ", icon: "🏭", isOutsideBn: false,
         ref: { lat: 21.1530, lng: 106.1530 },
-        keywords: ["que vo", "phuong lieu", "pho moi", "phuong cau", "van duong", "nhan hoa", "bong lai", "mo dao", "viet hung", "chi lang", "dao vien"]
+        primary: ["que vo", "tx que vo", "thi xa que vo", "kcn que vo"],
+        secondary: ["phuong lieu", "pho moi", "phuong cau", "van duong", "nhan hoa", "bong lai", "mo dao", "viet hung", "chi lang", "dao vien", "dai xuan", "duc long", "chau phong", "ngoc xa", "phu luong", "que tan", "yen gia", "cach bi", "bang an"],
+        nameFallback: ["que vo", "kcn que vo", "phuong lieu", "pho moi"]
       },
       {
-        id: "YEN_PHONG", name: "Yên Phong", icon: "🏭",
+        id: "YEN_PHONG", name: "Yên Phong", icon: "🏭", isOutsideBn: false,
         ref: { lat: 21.2010, lng: 105.9750 },
-        keywords: ["yen phong", "dong tho", "tam giang", "cho", "long chau", "yen trung", "thuy hoa", "van mon", "samsung", "sev", "kcn yen phong"]
+        primary: ["yen phong", "kcn yen phong", "vsip yen phong"],
+        secondary: ["dong tho", "tam giang", "tt cho", "thi tran cho", "long chau", "yen trung", "thuy hoa", "van mon", "dung liet", "hoa tien", "tam da", "dong phong", "dong tien", "trung nghia", "yen phu", "samsung"],
+        nameFallback: ["yen phong", "kcn yen phong", "dong tho"]
       },
       {
-        id: "TIEN_DU", name: "Tiên Du", icon: "📍",
+        id: "TIEN_DU", name: "Tiên Du", icon: "📍", isOutsideBn: false,
         ref: { lat: 21.1250, lng: 106.0350 },
-        keywords: ["tien du", "tien son", "dai dong", "hoan son", "phat tich", "tan chi", "noi due", "lim", "tri phuong", "canh hung", "lien bao"]
+        primary: ["tien du", "kcn tien son", "kcn dai dong", "dai dong hoan son", "tt lim", "thi tran lim"],
+        secondary: ["tien son", "dai dong", "hoan son", "phat tich", "tan chi", "noi due", "tri phuong", "canh hung", "lien bao", "lac ve", "minh dao", "phu lam", "hien van", "viet doan", "kdt lim", "doi lim"],
+        nameFallback: ["tien du", "tien son", "dai dong", "hoan son"]
       },
       {
-        id: "TU_SON", name: "Từ Sơn", icon: "🏙️",
+        id: "TU_SON", name: "Từ Sơn", icon: "🏙️", isOutsideBn: false,
         ref: { lat: 21.1190, lng: 105.9610 },
-        keywords: ["tu son", "vsip", "dong nguyen", "dinh bang", "trang ha", "dong ky", "chau khe", "tam son", "huong mac", "phu chan", "tan hong"]
+        primary: ["tu son", "tp tu son", "vsip", "vsip bac ninh"],
+        secondary: ["dong nguyen", "dinh bang", "trang ha", "dong ky", "chau khe", "tam son", "huong mac", "phu chan", "tan hong", "phu khe", "tuong giang", "dong quang"],
+        nameFallback: ["tu son", "vsip", "dinh bang", "dong ky"]
       },
       {
-        id: "TP_BAC_NINH", name: "TP Bắc Ninh", icon: "🏢",
+        id: "TP_BAC_NINH", name: "TP Bắc Ninh", icon: "🏢", isOutsideBn: false,
         ref: { lat: 21.1861, lng: 106.0763 },
-        keywords: ["vo cuong", "suoi hoa", "ninh xa", "kinh bac", "dai phuc", "him lam", "vu ninh", "tien an", "thi cau", "ve an", "hap linh", "khac niem", "hoa long", "nam son", "kim chan", "phong khe", "ly thai to", "ly than tong", "ngo gia tu", "nguyen van cu", "tran hung dao", "nguyen gia thieu", "cat tuong", "park view", "tp bn", "tpbn", "tp bac ninh"]
+        primary: ["tp bac ninh", "thanh pho bac ninh", "tpbn", "tp bn"],
+        secondary: ["vo cuong", "suoi hoa", "ninh xa", "kinh bac", "dai phuc", "him lam", "vu ninh", "tien an", "thi cau", "ve an", "hap linh", "khac niem", "hoa long", "nam son", "kim chan", "phong khe", "dap cau", "van an", "hoa dinh", "khuc xuyen", "ly thai to", "ly than tong", "ngo gia tu", "nguyen van cu", "tran hung dao", "nguyen gia thieu", "le thai to", "huyen quang", "cat tuong", "park view"],
+        nameFallback: ["tp bac ninh", "vo cuong", "suoi hoa", "dai phuc", "hap linh", "khac niem", "nam son", "phong khe"]
       },
       {
-        id: "THUAN_THANH", name: "Thuận Thành", icon: "📍",
+        id: "THUAN_THANH", name: "Thuận Thành", icon: "📍", isOutsideBn: false,
         ref: { lat: 21.0450, lng: 106.0850 },
-        keywords: ["thuan thanh", "mao dien", "ho", "tram lo", "gia dong", "song ho", "an binh", "tri qua", "xuan lam", "ha man"]
+        primary: ["thuan thanh", "tx thuan thanh", "thi xa thuan thanh", "kcn thuan thanh", "tt ho", "thi tran ho", "phuong ho"],
+        secondary: ["mao dien", "tram lo", "gia dong", "song ho", "pho ho", "an binh", "tri qua", "xuan lam", "ha man", "ngu thai", "nguyet duc", "nghia dao", "dinh to", "dai dong thanh", "thanh khuong", "hoai thuong", "khai son"],
+        nameFallback: ["thuan thanh", "kcn thuan thanh", "mao dien"]
       },
       {
-        id: "GIA_BINH_LUONG_TAI", name: "Gia Bình – Lương Tài", icon: "📍",
+        id: "GIA_BINH_LUONG_TAI", name: "Gia Bình – Lương Tài", icon: "📍", isOutsideBn: false,
         ref: { lat: 21.0600, lng: 106.1900 },
-        keywords: ["gia binh", "luong tai", "nhan thang", "dong cuu", "binh duong", "cao duc", "thua", "trung kenh"]
+        primary: ["gia binh", "luong tai", "tt thua", "thi tran thua"],
+        secondary: ["nhan thang", "dong cuu", "binh duong", "cao duc", "trung kenh", "xuan lai", "thai bao", "van ninh", "lang ngam", "song giang", "giang son", "quynh phu", "an thinh", "phu hoa", "my huong", "trung chinh", "lam thao", "minh tan", "pho thua"],
+        nameFallback: ["gia binh", "luong tai"]
       },
       {
-        id: "BAC_GIANG", name: "Bắc Giang", icon: "🏭",
+        id: "BAC_GIANG", name: "Bắc Giang", icon: "🏭", isOutsideBn: true,
         ref: { lat: 21.2580, lng: 106.1200 },
-        keywords: ["bac giang", "viet yen", "quang chau", "van trung", "dinh tram", "hoa phu", "nenh", "bich dong", "lang giang", "hiep hoa", "xuan cam", "song khe", "noi hoang"]
+        primary: ["bac giang", "tp bac giang", "viet yen", "tx viet yen", "yen dung", "lang giang", "hiep hoa", "tan yen", "luc nam", "luc ngan", "son dong", "kcn quang chau", "kcn van trung", "kcn dinh tram", "kcn song khe", "kcn hoa phu"],
+        secondary: ["quang chau", "van trung", "dinh tram", "hoa phu", "nenh", "bich dong", "xuan cam", "song khe", "noi hoang", "tang tien", "hong thai", "my do", "xuong giang", "dinh ke", "tho xuong", "tan my"],
+        nameFallback: ["bac giang", "viet yen", "yen dung", "quang chau", "van trung", "dinh tram", "song khe", "hiep hoa", "lang giang"]
       },
       {
-        id: "HA_NOI", name: "Hà Nội", icon: "🌆",
+        id: "HA_NOI", name: "Hà Nội", icon: "🌆", isOutsideBn: true,
         ref: { lat: 21.0285, lng: 105.8542 },
-        keywords: ["ha noi", "dong anh", "gia lam", "long bien", "tay ho", "cau giay", "nam tu liem", "bac tu liem", "xuan phuong", "dai mo", "tay mo", "dong da", "hai ba trung", "thanh xuan", "hoang mai", "my dinh", "lang thuong", "cua nam", "soc son"]
+        primary: ["ha noi", "hanoi", "dong anh", "gia lam", "long bien", "soc son", "me linh", "tay ho", "cau giay", "nam tu liem", "bac tu liem", "hoang mai", "thanh xuan", "dong da", "hai ba trung", "ba dinh", "hoan kiem", "ha dong", "hoai duc", "dan phuong", "thanh tri", "thuong tin", "phu xuyen", "chuong my", "quoc oai", "thach that", "son tay"],
+        secondary: ["xuan phuong", "dai mo", "tay mo", "my dinh", "lang thuong", "cua nam", "trau quy", "yen vien", "sai dong", "ninh hiep"],
+        nameFallback: ["ha noi", "hanoi", "dong anh", "gia lam", "long bien"]
       },
       {
-        id: "THAI_NGUYEN", name: "Thái Nguyên", icon: "🗺️",
+        id: "THAI_NGUYEN", name: "Thái Nguyên", icon: "🗺️", isOutsideBn: true,
         ref: { lat: 21.4100, lng: 105.8600 },
-        keywords: ["thai nguyen", "pho yen", "yen binh", "hung yen", "hai duong", "vinh phuc"]
+        primary: ["thai nguyen", "pho yen", "tp pho yen", "song cong", "kcn yen binh", "kcn diem thuy", "phu binh", "dai tu", "dong hy"],
+        secondary: ["yen binh", "diem thuy"],
+        nameFallback: ["thai nguyen", "pho yen", "song cong"]
+      },
+      {
+        id: "HUNG_YEN", name: "Hưng Yên", icon: "🗺️", isOutsideBn: true,
+        ref: { lat: 20.9350, lng: 106.0500 },
+        primary: ["hung yen", "my hao", "van lam", "van giang", "yen my", "khoai chau", "kcn pho noi", "kcn thang long 2"],
+        secondary: ["pho noi", "ecopark", "nhu quynh", "ban yen nhan"],
+        nameFallback: ["hung yen", "my hao", "van lam", "pho noi"]
+      },
+      {
+        id: "HAI_DUONG", name: "Hải Dương", icon: "🗺️", isOutsideBn: true,
+        ref: { lat: 20.9373, lng: 106.3146 },
+        primary: ["hai duong", "chi linh", "cam giang", "kinh mon", "nam sach", "kim thanh", "kcn dai an", "kcn phuc dien"],
+        secondary: ["dai an", "lai cach", "sao do"],
+        nameFallback: ["hai duong", "chi linh", "cam giang"]
+      },
+      {
+        id: "VINH_PHUC", name: "Vĩnh Phúc", icon: "🗺️", isOutsideBn: true,
+        ref: { lat: 21.3089, lng: 105.6049 },
+        primary: ["vinh phuc", "vinh yen", "phuc yen", "binh xuyen", "kcn khai quang", "kcn ba thien"],
+        secondary: ["khai quang", "ba thien"],
+        nameFallback: ["vinh phuc", "vinh yen", "phuc yen"]
+      },
+      {
+        id: "TINH_KHAC", name: "Tỉnh khác", icon: "🗺️", isOutsideBn: true,
+        ref: { lat: 20.8449, lng: 106.6881 },
+        primary: ["hai phong", "quang ninh", "ha long", "uong bi", "dong trieu", "lang son", "phu tho", "viet tri", "ha nam", "phu ly", "ninh binh", "nam dinh", "thai binh", "thanh hoa", "nghe an"],
+        secondary: [],
+        nameFallback: ["hai phong", "quang ninh", "lang son", "phu tho", "ha nam"]
       }
     ];
 
@@ -2046,16 +2094,90 @@
       }
     }
 
-    function detectAreaZone(task) {
-      const combined = removeAccents(`${task.customer_map || ""} ${task.customer_address || ""} ${task.customer_name || ""}`);
+    function normalizeForZoneMatch(str) {
+      // Loại bỏ mã Plus Code (vd: 65PH+MFR) và link rườm rà, sau đó chuẩn hóa thành các từ cách nhau bằng dấu cách
+      const stripped = String(str || "")
+        .replace(/\b[23456789CFGHJMPQRVWX]{4,8}\+[23456789CFGHJMPQRVWX]{2,3}\b/gi, " ");
+      const cleaned = removeAccents(stripped).replace(/[^a-z0-9]+/g, " ").trim();
+      return cleaned ? ` ${cleaned} ` : " ";
+    }
+
+    function hasZoneKeyword(paddedText, keywords) {
+      if (!paddedText || paddedText.length <= 2 || !Array.isArray(keywords)) return false;
+      for (const kw of keywords) {
+        if (kw && paddedText.includes(` ${kw} `)) return true;
+      }
+      return false;
+    }
+
+    function findNearestZoneByCoords(coords, onlyBacNinh = false) {
+      if (!coords) return null;
+      let bestZone = null;
+      let bestDist = Infinity;
       for (const z of AREA_ZONES) {
-        for (const kw of z.keywords) {
-          if (combined.includes(kw)) return z;
+        if (onlyBacNinh && z.isOutsideBn) continue;
+        if (!z.ref) continue;
+        const d = calcDistanceKm(coords.lat, coords.lng, z.ref.lat, z.ref.lng);
+        if (d < bestDist) {
+          bestDist = d;
+          bestZone = z;
         }
       }
-      if (combined.includes("bac ninh")) {
+      return bestDist <= 35 ? bestZone : null;
+    }
+
+    function detectAreaZone(task) {
+      const addrRaw = `${task.customer_map || ""} ${task.customer_address || ""}`;
+      const addrPadded = normalizeForZoneMatch(addrRaw);
+      const namePadded = normalizeForZoneMatch(task.customer_name || "");
+      const hasBacNinhInAddr = addrPadded.includes(" bac ninh ");
+
+      // Bước 1: Ưu tiên khớp tên TỈNH / THÀNH / HUYỆN ngoài Bắc Ninh trong địa chỉ/định vị
+      // (tránh tên xã trùng nhau như Tiên Phong, An Bình, Việt Hưng bị kéo nhầm về Bắc Ninh)
+      if (!hasBacNinhInAddr) {
+        for (const z of AREA_ZONES) {
+          if (z.isOutsideBn && hasZoneKeyword(addrPadded, z.primary)) return z;
+        }
+      }
+
+      // Bước 2: Khớp tên HUYỆN / THỊ XÃ / THÀNH PHỐ / KCN thuộc Bắc Ninh trong địa chỉ/định vị
+      for (const z of AREA_ZONES) {
+        if (!z.isOutsideBn && hasZoneKeyword(addrPadded, z.primary)) return z;
+      }
+
+      // Bước 3: Nếu địa chỉ vẫn có cả tên tỉnh ngoài (trường hợp ghi nhầm lẫn), ưu tiên tỉnh ngoài trước xã nhỏ
+      for (const z of AREA_ZONES) {
+        if (z.isOutsideBn && hasZoneKeyword(addrPadded, z.primary)) return z;
+      }
+
+      // Bước 4: Khớp tên PHƯỜNG / XÃ / KCN / ĐƯỜNG (khớp trọn từ, không cắt ghép giữa chữ)
+      for (const z of AREA_ZONES) {
+        if (!z.isOutsideBn && hasZoneKeyword(addrPadded, z.secondary)) return z;
+      }
+      for (const z of AREA_ZONES) {
+        if (z.isOutsideBn && hasZoneKeyword(addrPadded, z.secondary)) return z;
+      }
+
+      // Bước 5: Nếu địa chỉ có tọa độ thập phân (VD: 21.153, 106.153), tìm khu vực gần nhất theo tọa độ
+      const decMatch = addrRaw.match(/(2[0-3]\.\d{3,7})\s*,\s*(10[4-7]\.\d{3,7})/);
+      if (decMatch) {
+        const near = findNearestZoneByCoords(
+          { lat: parseFloat(decMatch[1]), lng: parseFloat(decMatch[2]) },
+          hasBacNinhInAddr
+        );
+        if (near) return near;
+      }
+
+      // Bước 6: Nếu địa chỉ chỉ ghi chung "Bắc Ninh" -> mặc định TP Bắc Ninh
+      if (hasBacNinhInAddr) {
         return AREA_ZONES.find(z => z.id === "TP_BAC_NINH");
       }
+
+      // Bước 7: Chỉ khi địa chỉ trống/không rõ mới kiểm tra TÊN KHÁCH HÀNG với các địa danh rõ ràng
+      for (const z of AREA_ZONES) {
+        if (hasZoneKeyword(namePadded, z.nameFallback)) return z;
+      }
+
       return { id: "KHAC", name: "Khu vực khác", icon: "📌", ref: HQ_COORDS };
     }
 
